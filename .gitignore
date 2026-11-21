@@ -1,4 +1,5 @@
-.venv/
 models/
 __pycache__/
 *.gguf
+edge_env/tca.pdf
+results/*.log
