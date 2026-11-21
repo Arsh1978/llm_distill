@@ -17,6 +17,12 @@ from datasets import load_dataset
 from common import DATA
 
 SEED = 42
+
+# Known label errors in the source benchmarks, verified by hand: {question_prefix: corrected_answer}
+LABEL_FIXES = {
+    # Kim 430+320=750, Maryam 300+400=700 -> 430+750+300+700 = 2180 (GSM8K label says 2280)
+    "The girls are trying to raise money for a carnival.": "2180",
+}
 FINAL = "\n\nThink step by step if needed, then end your reply with a line of the form 'Final answer: <answer>'."
 
 
@@ -29,6 +35,9 @@ def gsm8k(n, rng):
     ds = load_dataset("openai/gsm8k", "main", split="test")
     for i, ex in enumerate(sample(ds, n, rng)):
         ans = ex["answer"].split("####")[-1].strip().replace(",", "")
+        for prefix, fixed in LABEL_FIXES.items():
+            if ex["question"].startswith(prefix):
+                ans = fixed
         yield dict(category="math", source="gsm8k", prompt=ex["question"] + FINAL,
                    answer=ans, scorer="numeric", max_new_tokens=384)
 
