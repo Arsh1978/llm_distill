@@ -81,6 +81,33 @@ def generate(model, tok, prompt, max_new_tokens):
                 tok_per_s=round((n_out - 1) / decode_time, 2) if n_out > 1 else None)
 
 
+@torch.inference_mode()
+def generate_batch(model, tok, prompts, max_new_tokens):
+    """Greedy-decode several prompts at once (left padding).
+
+    Decoding on CPU is memory-bandwidth bound: each step streams all weights once, so a
+    batch of B prompts costs roughly the same per step as one. Accuracy-only mode: the
+    per-item timing is batch time / B, not a latency measurement.
+    """
+    texts = [tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False,
+                                     add_generation_prompt=True) for p in prompts]
+    tok.padding_side = "left"
+    inputs = tok(texts, return_tensors="pt", padding=True)
+    t0 = time.perf_counter()
+    out = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False,
+                         temperature=None, top_p=None, top_k=None, pad_token_id=tok.pad_token_id)
+    total = time.perf_counter() - t0
+    n_in = inputs.input_ids.shape[1]
+    res = []
+    for row, mask in zip(out[:, n_in:], inputs.attention_mask):
+        text = tok.decode(row, skip_special_tokens=True)
+        n_out = int((row != tok.pad_token_id).sum())
+        res.append(dict(output=text, n_in=int(mask.sum()), n_out=n_out, ttft_s=None,
+                        total_s=round(total / len(prompts), 2), tok_per_s=None,
+                        batch_size=len(prompts)))
+    return res
+
+
 def summarize(rows, tag, model_dir, extra):
     by = defaultdict(list)
     for r in rows:
@@ -90,7 +117,7 @@ def summarize(rows, tag, model_dir, extra):
         "tag": tag, "model_dir": str(model_dir), "n": len(rows),
         "accuracy": mean([r["correct"] for r in rows]),
         "accuracy_by_category": {k: mean(v) for k, v in sorted(by.items())},
-        "avg_ttft_s": mean([r["ttft_s"] for r in rows]),
+        "avg_ttft_s": mean([r["ttft_s"] for r in rows if r["ttft_s"] is not None]),
         "avg_tok_per_s": mean([r["tok_per_s"] for r in rows if r["tok_per_s"]]),
         "avg_total_s": mean([r["total_s"] for r in rows]),
         "total_eval_s": round(sum(r["total_s"] for r in rows), 1),
@@ -103,6 +130,8 @@ def main():
     ap.add_argument("model_dir")
     ap.add_argument("tag")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--batch-size", type=int, default=1,
+                    help=">1 = accuracy-only batched mode (much faster on CPU, no latency metrics)")
     args = ap.parse_args()
 
     items = [json.loads(l) for l in open(DATA / "eval_set.jsonl", encoding="utf-8")]
@@ -119,18 +148,33 @@ def main():
     n_params = sum(p.numel() for p in model.parameters())
     proc = psutil.Process()
 
+    todo = [it for it in items if it["id"] not in done]
+    if args.batch_size > 1:
+        # batch only items with the same token limit, so every item keeps its exact limit
+        by_limit = defaultdict(list)
+        for it in todo:
+            by_limit[it["max_new_tokens"]].append(it)
+        batches = [grp[i:i + args.batch_size] for grp in by_limit.values()
+                   for i in range(0, len(grp), args.batch_size)]
+    else:
+        batches = [[it] for it in todo]
+
     with open(out_path, "a", encoding="utf-8") as f:
-        for it in items:
-            if it["id"] in done:
-                continue
-            g = generate(model, tok, it["prompt"], it["max_new_tokens"])
-            row = {"id": it["id"], "category": it["category"], "source": it["source"],
-                   "answer": it["answer"], "correct": score(it, g["output"]), **g}
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        for b, batch in enumerate(batches, 1):
+            if len(batch) == 1 and args.batch_size == 1:
+                gens = [generate(model, tok, batch[0]["prompt"], batch[0]["max_new_tokens"])]
+            else:
+                gens = generate_batch(model, tok, [it["prompt"] for it in batch],
+                                      batch[0]["max_new_tokens"])
+            for it, g in zip(batch, gens):
+                row = {"id": it["id"], "category": it["category"], "source": it["source"],
+                       "answer": it["answer"], "correct": score(it, g["output"]), **g}
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                done[it["id"]] = row
+                print(f"[{it['id']:02d}] {it['category']:<12} {'OK ' if row['correct'] else 'BAD'} "
+                      f"{g['n_out']:>3} tok {g['total_s']:>6.1f}s", flush=True)
             f.flush()
-            done[it["id"]] = row
-            print(f"[{it['id']:02d}] {it['category']:<12} {'OK ' if row['correct'] else 'BAD'} "
-                  f"{g['n_out']:>3} tok {g['total_s']:>6.1f}s {g['tok_per_s']} tok/s", flush=True)
+            print(f"--- batch {b}/{len(batches)} done ({len(done)}/{len(items)} items)", flush=True)
 
     rows = [done[it["id"]] for it in items if it["id"] in done]
     mi = proc.memory_info()
