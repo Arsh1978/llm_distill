@@ -1,0 +1,20 @@
+{
+  "tag": "exp_hybrid_block4_minitron9472_ls_self",
+  "model_dir": "../models/exp_hybrid_block4_minitron9472_ls_self",
+  "n": 50,
+  "accuracy": 0.26,
+  "accuracy_by_category": {
+    "knowledge_if": 0.4,
+    "logic": 0.4,
+    "math": 0.133,
+    "multistep": 0.1
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 1.672,
+  "total_eval_s": 83.6,
+  "params": 2475640832,
+  "peak_ram_gb": 2.18,
+  "dtype": "float32",
+  "threads": 1
+}

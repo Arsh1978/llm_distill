@@ -1,0 +1,20 @@
+{
+  "tag": "exp_depth_greedy8_self",
+  "model_dir": "../models/exp_depth_greedy8_self",
+  "n": 50,
+  "accuracy": 0.22,
+  "accuracy_by_category": {
+    "knowledge_if": 0.4,
+    "logic": 0.333,
+    "math": 0.133,
+    "multistep": 0.0
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 1.567,
+  "total_eval_s": 78.4,
+  "params": 2469322752,
+  "peak_ram_gb": 2.12,
+  "dtype": "float32",
+  "threads": 1
+}

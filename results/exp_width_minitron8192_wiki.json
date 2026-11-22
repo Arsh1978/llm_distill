@@ -1,0 +1,20 @@
+{
+  "experiment": "width_minitron8192_wiki",
+  "description": "same as width_minitron8192_self but calibrated on generic text (calibration ablation)",
+  "source": "qwen2.5-3b-instruct",
+  "params_before": 3085938688,
+  "params_after": 2463084544,
+  "params_removed_pct": 20.18,
+  "num_layers": 36,
+  "intermediate_size": 8192,
+  "baseline_heldout_ppl": 5.5818,
+  "heldout_ppl": 9.6687,
+  "baseline_self_heldout_ppl": 1.2135,
+  "self_heldout_ppl": 1.6051,
+  "calibration": "generic",
+  "calib_examples": 128,
+  "seq_len": 512,
+  "minutes": 4.0,
+  "importance": "minitron",
+  "ls_compensation": false
+}

@@ -1,0 +1,20 @@
+{
+  "tag": "exp_width_minitron8192_ls_self",
+  "model_dir": "../models/exp_width_minitron8192_ls_self",
+  "n": 50,
+  "accuracy": 0.7,
+  "accuracy_by_category": {
+    "knowledge_if": 0.9,
+    "logic": 0.6,
+    "math": 0.867,
+    "multistep": 0.4
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 1.498,
+  "total_eval_s": 74.9,
+  "params": 2463084544,
+  "peak_ram_gb": 2.27,
+  "dtype": "float32",
+  "threads": 1
+}
