@@ -64,7 +64,8 @@ def run(name, model, tok, calib, log):
         P.remove_layers(model, remove)
         info["removed_layers"] = remove
     elif name.startswith("depth_greedy8"):
-        remove, trace = P.greedy_ppl_removal(model, tok, calib[:32], 8, log=log)
+        # protect the attention-sink layers measured on this model: 0-3 form it, 34-35 cancel it
+        remove, trace = P.greedy_ppl_removal(model, tok, calib[:32], 8, protect=(0, 1, 2, 3, 34), log=log)
         P.remove_layers(model, remove)
         info.update(removed_layers=remove, greedy_trace=trace)
     elif name.startswith("width_minitron8192"):
