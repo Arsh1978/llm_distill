@@ -1,0 +1,20 @@
+{
+  "tag": "B2_pruned8_v2_gpu",
+  "model_dir": "../models/qwen2.5-3b-pruned8-v2",
+  "n": 50,
+  "accuracy": 0.14,
+  "accuracy_by_category": {
+    "knowledge_if": 0.3,
+    "logic": 0.267,
+    "math": 0.0,
+    "multistep": 0.0
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 1.622,
+  "total_eval_s": 81.1,
+  "params": 2469322752,
+  "peak_ram_gb": 2.01,
+  "dtype": "float32",
+  "threads": 1
+}
