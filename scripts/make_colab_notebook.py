@@ -11,7 +11,8 @@ from common import DATA, ROOT
 SCRIPTS = ["common.py", "download_models.py", "run_eval.py", "rescore.py",
            "layer_importance.py", "prune_layers.py", "compare_layer_selection.py",
            "build_eval_set.py", "pruning.py", "make_self_calibration.py",
-           "run_pruning_experiment.py", "massive_activations.py"]
+           "run_pruning_experiment.py", "massive_activations.py",
+           "make_distill_data.py", "recover_lora.py"]
 
 PART3_EXPERIMENTS = ["depth_block8_self", "depth_block8_replaceme_self", "depth_greedy8_self",
                      "width_minitron8192_self", "width_minitron8192_ls_self", "width_minitron8192_wiki",
@@ -143,3 +144,38 @@ kcells[0] = md("# Part 3d on Kaggle: top-3 pruning candidates at 35% and 45%\n"
 outk = ROOT / "notebooks" / "kaggle_part3d.ipynb"
 outk.write_text(json.dumps(dict(nb, cells=kcells), indent=1, ensure_ascii=False), encoding="utf-8")
 print("wrote", outk, len(kcells), "cells")
+
+# ---- Kaggle notebook: Stage C, LoRA self-distillation recovery of the width+LS models
+REC = [8192, 6144, 4864]
+ksetup = json.loads(json.dumps(cells_3d[1:n_setup + 4]).replace(BASE, KBASE))   # setup, writefile, install, self-calib
+ksetup[n_setup] = code(f"!pip install -q -U transformers accelerate datasets huggingface_hub peft\n"
+                       f"%cd {KBASE}\n!python scripts/download_models.py\n!ls models\n!df -h /kaggle/working")
+rc = [md("# Stage C on Kaggle: LoRA self-distillation recovery (width + LS, 20/35/45%)\n"
+         "Settings: **Accelerator = GPU T4 x2**, **Internet = On**. Best: **Save Version -> Save & Run All** "
+         "(runs in the background, up to 12 h, ~6-7 h needed). Then open the version, download the notebook "
+         "(save as notebooks/kaggle_recovery.ipynb) and the Output folder `edge-compute/results/lora_*` (adapters).")] + ksetup
+rc += [md("## Distillation data: teacher answers, both GPUs in parallel (~1.5-2 h)"),
+       code(f"%cd {KBASE}/scripts\n"
+            "!CUDA_VISIBLE_DEVICES=0 python make_distill_data.py --shard 0/2 --out ../data/distill_0.jsonl > ../data/gen0.log 2>&1 &\n"
+            "!CUDA_VISIBLE_DEVICES=1 python make_distill_data.py --shard 1/2 --out ../data/distill_1.jsonl > ../data/gen1.log 2>&1 &\n"
+            "import time, subprocess\n"
+            "while subprocess.run(['pgrep', '-f', 'make_distill_data.py --shard'], capture_output=True).stdout:\n"
+            "    time.sleep(120); print(subprocess.run('tail -n 1 ../data/gen0.log ../data/gen1.log', shell=True, capture_output=True, text=True).stdout, flush=True)\n"
+            "!tail -n 3 ../data/gen0.log ../data/gen1.log\n"
+            "!cat ../data/distill_0.jsonl ../data/distill_1.jsonl > ../data/distill.jsonl && wc -l ../data/distill.jsonl")]
+for s in REC:
+    e = f"width_minitron{s}_ls_self"
+    rc += [md(f"## {e}: prune -> LoRA recovery -> eval"),
+           code(f"%cd {KBASE}/scripts\n!python run_pruning_experiment.py {e}\n"
+                f"!python recover_lora.py ../models/exp_{e} ../models/rec_{e} --tag {e}\n"
+                f"!python run_eval.py ../models/rec_{e} C_{e} --batch-size 16 | tail -n 25\n"
+                f"!rm -rf ../models/exp_{e} ../models/rec_{e}")]
+rc += [md("## Print results"),
+       code("!wc -l ../data/distill.jsonl\n!python -c \"import json,collections;print(collections.Counter(json.loads(l)['source'] for l in open('../data/distill.jsonl')))\"\n"
+            + "".join(f"!echo ===REC width_minitron{s}_ls_self===\n!cat ../results/recover_width_minitron{s}_ls_self.json\n"
+                      f"!echo ===EVAL C_width_minitron{s}_ls_self===\n!cat ../results/eval_C_width_minitron{s}_ls_self_summary.json\n"
+                      f"!echo ===JSONL C_width_minitron{s}_ls_self===\n!cat ../results/eval_C_width_minitron{s}_ls_self.jsonl\n" for s in REC)
+            + "!ls -la ../results/lora_*")]
+outr = ROOT / "notebooks" / "kaggle_recovery.ipynb"
+outr.write_text(json.dumps(dict(nb, cells=rc), indent=1, ensure_ascii=False), encoding="utf-8")
+print("wrote", outr, len(rc), "cells")
