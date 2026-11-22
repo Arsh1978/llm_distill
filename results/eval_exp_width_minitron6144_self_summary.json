@@ -1,0 +1,20 @@
+{
+  "tag": "exp_width_minitron6144_self",
+  "model_dir": "../models/exp_width_minitron6144_self",
+  "n": 50,
+  "accuracy": 0.44,
+  "accuracy_by_category": {
+    "knowledge_if": 0.4,
+    "logic": 0.533,
+    "math": 0.533,
+    "multistep": 0.2
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 1.577,
+  "total_eval_s": 78.8,
+  "params": 2010099712,
+  "peak_ram_gb": 2.23,
+  "dtype": "float32",
+  "threads": 2
+}

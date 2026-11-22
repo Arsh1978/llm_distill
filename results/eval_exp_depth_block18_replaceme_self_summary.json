@@ -1,0 +1,20 @@
+{
+  "tag": "exp_depth_block18_replaceme_self",
+  "model_dir": "../models/exp_depth_block18_replaceme_self",
+  "n": 50,
+  "accuracy": 0.02,
+  "accuracy_by_category": {
+    "knowledge_if": 0.1,
+    "logic": 0.0,
+    "math": 0.0,
+    "multistep": 0.0
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.933,
+  "total_eval_s": 46.6,
+  "params": 1698552832,
+  "peak_ram_gb": 1.86,
+  "dtype": "float32",
+  "threads": 2
+}
