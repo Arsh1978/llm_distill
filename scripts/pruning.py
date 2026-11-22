@@ -24,17 +24,36 @@ import torch
 
 
 # ------------------------------------------------------------------ helpers
-def _ids(tok, text, seq_len, device):
-    return tok(text, return_tensors="pt", truncation=True, max_length=seq_len).input_ids.to(device)
+def _encode(tok, ex, seq_len, device):
+    """ex is plain text (loss on all tokens) or {"prompt", "response"} (chat-formatted,
+    loss on response tokens only, as in RESP / self-data distillation)."""
+    if isinstance(ex, str):
+        ids = tok(ex, return_tensors="pt", truncation=True, max_length=seq_len).input_ids.to(device)
+        return ids, ids
+    prompt = tok.apply_chat_template([{"role": "user", "content": ex["prompt"]}], tokenize=False,
+                                     add_generation_prompt=True)
+    p_ids = tok(prompt, add_special_tokens=False).input_ids
+    r_ids = tok(ex["response"] + tok.eos_token, add_special_tokens=False).input_ids
+    ids = torch.tensor([(p_ids + r_ids)[:seq_len]], device=device)
+    labels = ids.clone()
+    labels[0, :min(len(p_ids), seq_len)] = -100
+    return ids, labels
+
+
+def _ids(tok, ex, seq_len, device):
+    return _encode(tok, ex, seq_len, device)[0]
 
 
 @torch.inference_mode()
 def perplexity(model, tok, texts, seq_len=512):
+    """exp(mean token NLL); for {"prompt","response"} examples only response tokens count."""
     nll, count = 0.0, 0
     for t in texts:
-        ids = _ids(tok, t, seq_len, model.device)
-        out = model(input_ids=ids, labels=ids, use_cache=False)
-        n = ids.shape[1] - 1
+        ids, labels = _encode(tok, t, seq_len, model.device)
+        out = model(input_ids=ids, labels=labels, use_cache=False)
+        n = int((labels[0, 1:] != -100).sum())
+        if n == 0:
+            continue
         nll += out.loss.float().item() * n
         count += n
     return math.exp(nll / count)
@@ -161,12 +180,14 @@ def mlp_neuron_scores(model, tok, texts, seq_len=512):
     layers = model.model.layers
     I = model.config.intermediate_size
     sq = [torch.zeros(I, dtype=torch.float64, device=model.device) for _ in layers]
+    mt = [torch.zeros(I, dtype=torch.float64, device=model.device) for _ in layers]
     count = [0]
     hooks = []
     for li, layer in enumerate(layers):
         def pre(mod, args, li=li):
             a = args[0][0].double()
             sq[li] += (a * a).sum(0)
+            mt[li] += a.abs().mean(0) ** 2        # Minitron: (mean over sequence |a|)^2, summed over samples
         hooks.append(layer.mlp.down_proj.register_forward_pre_hook(pre))
     try:
         for t in texts:
@@ -180,8 +201,49 @@ def mlp_neuron_scores(model, tok, texts, seq_len=512):
     for li, layer in enumerate(layers):
         act = (sq[li] / count[0]).sqrt().float()
         wnorm = layer.mlp.down_proj.weight.float().norm(dim=0)
-        out.append({"act_l2": act, "wanda": act * wnorm})
+        out.append({"act_l2": act, "wanda": act * wnorm, "minitron": mt[li].sqrt().float()})
     return out
+
+
+@torch.inference_mode()
+def compensate_down_proj(model, tok, texts, keep_per_layer, seq_len=512, layers_per_pass=4, ridge=1e-3):
+    """Bias-free least-squares compensation (FASP / SlimGPT-style), done BEFORE slicing.
+
+    For each layer with dense down_proj input a (all I neurons) and kept subset k, find
+    W' = argmin ||a_k W'^T - a W^T||^2  =>  W'^T = (A_k^T A_k + lam I)^-1 A_k^T A W^T
+    so the kept neurons reproduce the full MLP output as closely as possible.
+    Needs the full I x I Gram matrix per layer, so layers are processed a few at a time.
+    """
+    layers = model.model.layers
+    for g0 in range(0, len(layers), layers_per_pass):
+        group = list(range(g0, min(g0 + layers_per_pass, len(layers))))
+        I = model.config.intermediate_size
+        gram = {li: torch.zeros(I, I, dtype=torch.float32, device=model.device) for li in group}
+        hooks = []
+        for li in group:
+            def pre(mod, args, li=li):
+                a = args[0][0].float()
+                gram[li] += a.T @ a
+            hooks.append(layers[li].mlp.down_proj.register_forward_pre_hook(pre))
+        try:
+            for t in texts:
+                model(input_ids=_ids(tok, t, seq_len, model.device), use_cache=False)
+        finally:
+            for h in hooks:
+                h.remove()
+        for li in group:
+            k = keep_per_layer[li].to(model.device).sort().values
+            G = gram.pop(li)
+            Gkk = G[k][:, k]
+            Gkk += ridge * Gkk.diagonal().mean() * torch.eye(len(k), device=G.device)
+            W = layers[li].mlp.down_proj.weight                     # [H, I]
+            rhs = G[k] @ W.data.float().T                           # [k, H]
+            Wk = torch.linalg.solve(Gkk, rhs).T                     # [H, k]
+            newW = W.data.clone()
+            newW[:, k] = Wk.to(W.dtype)
+            W.data = newW
+            del G, Gkk, rhs
+        torch.cuda.empty_cache() if torch.cuda.is_available() else None
 
 
 def prune_mlp_neurons(model, keep_per_layer):

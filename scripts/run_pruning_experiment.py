@@ -1,15 +1,22 @@
-"""Run one pruning experiment at a fixed parameter budget and save the pruned model.
+"""Run one pruning experiment at a fixed ~20% parameter budget and save the pruned model.
 
 Usage:
   python scripts/run_pruning_experiment.py <experiment> [--src models/qwen2.5-3b-instruct]
   python scripts/run_pruning_experiment.py --list
 
 Writes models/exp_<experiment>/ (HF format, bf16) and results/exp_<experiment>.json with the
-removed components, parameter counts and held-out perplexity. Then evaluate with:
-  python scripts/run_eval.py models/exp_<experiment> exp_<experiment> --batch-size 16
+removed components, parameter counts and two perplexities:
+  heldout_ppl       generic text (wikitext-2 test + GSM8K train Q&A), all tokens
+  self_heldout_ppl  the original model's own held-out reasoning answers, response tokens only
+Then evaluate:  python scripts/run_eval.py models/exp_<experiment> exp_<experiment> --batch-size 16
 
-All experiments remove ~20% of parameters (8 of 36 layers = 616.6M params, or the equivalent
-MLP width 11008 -> 8192 = 622.9M) so they are compared at an equal budget.
+Budget: 8 of 36 layers = 616.6M params (20.0%); MLP 11008 -> 8192 = 622.9M (20.2%);
+hybrid 4 layers + MLP 9472 in the other 32 = 609.3M (19.7%). 8192 and 9472 are multiples of 256
+(llama.cpp k-quant block size).
+
+Calibration ("_self" experiments): data/self_calib.jsonl from make_self_calibration.py, i.e. the
+dense model's own correct answers to GSM8K-train / ARC-train prompts, loss on response tokens.
+"_wiki" experiments use generic text (wikitext-2 train + GSM8K train Q&A) for comparison.
 """
 import argparse
 import json
@@ -22,16 +29,27 @@ import pruning as P
 from common import MODELS, RESULTS, TEACHER, load
 from compare_layer_selection import heldout_texts
 from layer_importance import calibration_texts
+from make_self_calibration import load_self_calib
 
 EXPERIMENTS = {
-    "depth_block8": "8 consecutive layers with smallest angular distance (Gromov et al.)",
-    "depth_block8_replaceme": "depth_block8 + ReplaceMe linear map folded into preceding down_proj",
-    "depth_greedy8": "iterative greedy removal: each step drop the layer that raises calib ppl least (SLEB-style)",
-    "depth_last8": "remove the 8 layers before the final layer (27-34), reverse-order pruning (Lu et al.)",
-    "width_act8192": "MLP neurons 11008 -> 8192 in every layer, importance = activation L2 (Minitron-style)",
-    "width_wanda8192": "MLP neurons 11008 -> 8192, importance = activation L2 x ||W_down column|| (Wanda-sp)",
-    "hybrid_block4_wanda9472": "4-layer angular block + MLP 11008 -> 9472 (Wanda-sp) in the remaining layers",
+    "depth_block8_self": "8 consecutive layers with smallest angular distance (Gromov et al.)",
+    "depth_block8_replaceme_self": "same block + ReplaceMe least-squares linear map folded into the preceding down_proj",
+    "depth_greedy8_self": "iterative greedy removal: each step drop the layer whose removal raises the "
+                          "response-token loss on self-generated reasoning the least (SLEB / task-driven)",
+    "width_minitron8192_self": "MLP 11008 -> 8192 in every layer, Minitron activation importance",
+    "width_minitron8192_ls_self": "same + bias-free least-squares compensation of down_proj (FASP/SlimGPT-style)",
+    "width_minitron8192_wiki": "same as width_minitron8192_self but calibrated on generic text (calibration ablation)",
+    "hybrid_block4_minitron9472_ls_self": "4-layer angular block + MLP 11008 -> 9472 (Minitron + LS compensation)",
 }
+
+
+def width(model, tok, calib, size, compensate, log):
+    scores = P.mlp_neuron_scores(model, tok, calib)
+    keep = P.topk_keep([s["minitron"] for s in scores], size)
+    if compensate:
+        log("  least-squares compensation of down_proj ...")
+        P.compensate_down_proj(model, tok, calib, keep)
+    P.prune_mlp_neurons(model, keep)
 
 
 def run(name, model, tok, calib, log):
@@ -40,32 +58,24 @@ def run(name, model, tok, calib, log):
         start, dist = P.block_by_angular_distance(model, tok, calib, 8)
         remove = list(range(start, start + 8))
         info["block_angular_distance"] = {k: round(v, 5) for k, v in dist.items()}
-        if name.endswith("replaceme"):
+        if "replaceme" in name:
             P.replaceme_fold(model, tok, calib, start, 8)
             info["replaceme_folded_into_layer"] = start - 1
         P.remove_layers(model, remove)
         info["removed_layers"] = remove
-    elif name == "depth_greedy8":
-        remove, trace = P.greedy_ppl_removal(model, tok, calib[:16], 8, log=log)
+    elif name.startswith("depth_greedy8"):
+        remove, trace = P.greedy_ppl_removal(model, tok, calib[:32], 8, log=log)
         P.remove_layers(model, remove)
         info.update(removed_layers=remove, greedy_trace=trace)
-    elif name == "depth_last8":
-        L = model.config.num_hidden_layers
-        remove = list(range(L - 9, L - 1))
-        P.remove_layers(model, remove)
-        info["removed_layers"] = remove
-    elif name.startswith("width_"):
-        key = "act_l2" if "act" in name else "wanda"
-        scores = P.mlp_neuron_scores(model, tok, calib)
-        P.prune_mlp_neurons(model, P.topk_keep([s[key] for s in scores], 8192))
-        info.update(importance=key, intermediate_size=8192)
-    elif name == "hybrid_block4_wanda9472":
+    elif name.startswith("width_minitron8192"):
+        width(model, tok, calib, 8192, "_ls" in name, log)
+        info.update(importance="minitron", intermediate_size=8192, ls_compensation="_ls" in name)
+    elif name.startswith("hybrid_block4"):
         start, _ = P.block_by_angular_distance(model, tok, calib, 4)
         remove = list(range(start, start + 4))
         P.remove_layers(model, remove)
-        scores = P.mlp_neuron_scores(model, tok, calib)
-        P.prune_mlp_neurons(model, P.topk_keep([s["wanda"] for s in scores], 9472))
-        info.update(removed_layers=remove, importance="wanda", intermediate_size=9472)
+        width(model, tok, calib, 9472, True, log)
+        info.update(removed_layers=remove, importance="minitron", intermediate_size=9472, ls_compensation=True)
     else:
         raise SystemExit(f"unknown experiment {name}; use --list")
     return info
@@ -75,27 +85,30 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("experiment", nargs="?")
     ap.add_argument("--src", default=str(TEACHER))
-    ap.add_argument("--calib", type=int, default=64)
+    ap.add_argument("--calib", type=int, default=128)
     ap.add_argument("--heldout", type=int, default=32)
     ap.add_argument("--seq-len", type=int, default=512)
     ap.add_argument("--list", action="store_true")
     args = ap.parse_args()
     if args.list or not args.experiment:
         for k, v in EXPERIMENTS.items():
-            print(f"{k:<26} {v}")
+            print(f"{k:<36} {v}")
         return
 
     t0 = time.time()
+    log = lambda s: print(s, flush=True)
     model, tok = load(args.src)
-    calib = calibration_texts(args.calib)
+    calib = calibration_texts(args.calib) if args.experiment.endswith("_wiki") else load_self_calib("calib")[: args.calib]
     held = heldout_texts(args.heldout)
+    self_held = load_self_calib("heldout")[: args.heldout]
     before = P.count_params(model)
-    base_ppl = P.perplexity(model, tok, held, args.seq_len)
-    print(f"baseline: {before:,} params, held-out ppl {base_ppl:.3f}", flush=True)
+    base = (P.perplexity(model, tok, held, args.seq_len), P.perplexity(model, tok, self_held, args.seq_len))
+    log(f"baseline: {before:,} params, held-out ppl {base[0]:.3f}, self held-out ppl {base[1]:.3f}, "
+        f"{len(calib)} calibration examples")
 
-    info = run(args.experiment, model, tok, calib, lambda s: print(s, flush=True))
+    info = run(args.experiment, model, tok, calib, log)
     after = P.count_params(model)
-    ppl = P.perplexity(model, tok, held, args.seq_len)
+    ppl = (P.perplexity(model, tok, held, args.seq_len), P.perplexity(model, tok, self_held, args.seq_len))
 
     out_dir = MODELS / f"exp_{args.experiment}"
     model.to(torch.bfloat16).save_pretrained(out_dir)
@@ -105,8 +118,10 @@ def main():
         "source": Path(args.src).name, "params_before": before, "params_after": after,
         "params_removed_pct": round(100 * (before - after) / before, 2),
         "num_layers": model.config.num_hidden_layers, "intermediate_size": model.config.intermediate_size,
-        "baseline_ppl": round(base_ppl, 4), "heldout_ppl": round(ppl, 4),
-        "calib_texts": args.calib, "heldout_texts": args.heldout, "seq_len": args.seq_len,
+        "baseline_heldout_ppl": round(base[0], 4), "heldout_ppl": round(ppl[0], 4),
+        "baseline_self_heldout_ppl": round(base[1], 4), "self_heldout_ppl": round(ppl[1], 4),
+        "calibration": "generic" if args.experiment.endswith("_wiki") else "self",
+        "calib_examples": len(calib), "seq_len": args.seq_len,
         "minutes": round((time.time() - t0) / 60, 1), **info,
     }
     RESULTS.mkdir(exist_ok=True)

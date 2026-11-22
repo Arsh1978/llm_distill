@@ -9,7 +9,13 @@ import json
 from common import DATA, ROOT
 
 SCRIPTS = ["common.py", "download_models.py", "run_eval.py", "rescore.py",
-           "layer_importance.py", "prune_layers.py", "compare_layer_selection.py"]
+           "layer_importance.py", "prune_layers.py", "compare_layer_selection.py",
+           "build_eval_set.py", "pruning.py", "make_self_calibration.py",
+           "run_pruning_experiment.py", "massive_activations.py"]
+
+PART3_EXPERIMENTS = ["depth_block8_self", "depth_block8_replaceme_self", "depth_greedy8_self",
+                     "width_minitron8192_self", "width_minitron8192_ls_self", "width_minitron8192_wiki",
+                     "hybrid_block4_minitron9472_ls_self"]
 BASE = "/content/edge-compute"
 
 
@@ -58,6 +64,31 @@ cells += [
     code("!python run_eval.py ../models/qwen2.5-3b-pruned8-v2 B2_pruned8_v2_gpu --batch-size 16"),
     code("!cat ../results/layer_selection.json\n!cat ../models/qwen2.5-3b-pruned8-v2/pruning_info.json\n"
          "!echo ===B2_JSONL===\n!cat ../results/eval_B2_pruned8_v2_gpu.jsonl"),
+]
+
+cells += [
+    md("# Part 3: pruning strategy experiments (~20% params each)\n"
+       "Parts 1-2 are done and saved locally - **skip them**.\n"
+       "Run: the setup cell (top), all `%%writefile` cells, the install/download cell "
+       "(only if the session restarted), then everything below in order. Total ~1-1.5 h; "
+       "each experiment cell is independent, so a failure in one does not block the others."),
+    md("## 3a. Diagnose massive activations (why Block Influence picked layers 2-3)"),
+    code(f"%cd {BASE}/scripts\n!python massive_activations.py ../models/qwen2.5-3b-instruct"),
+    md("## 3b. Self-calibration data: the original model's own correct answers (~10-15 min)"),
+    code("!python make_self_calibration.py --gsm8k 256 --arc 64 --batch-size 32\n!wc -l ../data/self_calib.jsonl"),
+]
+for e in PART3_EXPERIMENTS:
+    cells += [
+        md(f"## Experiment: `{e}`"),
+        code(f"!python run_pruning_experiment.py {e}\n"
+             f"!python run_eval.py ../models/exp_{e} exp_{e} --batch-size 16 | tail -n 25"),
+    ]
+cells += [
+    md("## 3c. Print all results (saved in your local .ipynb; Colab files vanish)"),
+    code("!cat ../results/massive_activations.json\n"
+         + "".join(f"!echo ===EXP {e}===\n!cat ../results/exp_{e}.json\n"
+                   f"!echo ===EVAL {e}===\n!cat ../results/eval_exp_{e}_summary.json\n"
+                   f"!echo ===JSONL {e}===\n!cat ../results/eval_exp_{e}.jsonl\n" for e in PART3_EXPERIMENTS)),
 ]
 
 nb = {"cells": cells, "metadata": {"accelerator": "GPU", "kernelspec": {"name": "python3", "display_name": "Python 3"}},
