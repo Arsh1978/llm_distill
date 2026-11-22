@@ -1,0 +1,120 @@
+{
+  "tag": "width_minitron8192_ls_self",
+  "source": "../models/exp_width_minitron8192_ls_self",
+  "examples": 4129,
+  "steps": 259,
+  "epochs": 1.0,
+  "lr": 0.0002,
+  "rank": 16,
+  "effective_batch": 16,
+  "max_len": 768,
+  "self_heldout_ppl_before": 1.3823,
+  "self_heldout_ppl_after": 1.2447,
+  "minutes": 31.9,
+  "loss_curve": [
+    {
+      "step": 10,
+      "loss": 0.3379
+    },
+    {
+      "step": 20,
+      "loss": 0.4009
+    },
+    {
+      "step": 30,
+      "loss": 0.3677
+    },
+    {
+      "step": 40,
+      "loss": 0.3184
+    },
+    {
+      "step": 50,
+      "loss": 0.3088
+    },
+    {
+      "step": 60,
+      "loss": 0.2932
+    },
+    {
+      "step": 70,
+      "loss": 0.2871
+    },
+    {
+      "step": 80,
+      "loss": 0.2892
+    },
+    {
+      "step": 90,
+      "loss": 0.3096
+    },
+    {
+      "step": 100,
+      "loss": 0.3089
+    },
+    {
+      "step": 110,
+      "loss": 0.3173
+    },
+    {
+      "step": 120,
+      "loss": 0.3001
+    },
+    {
+      "step": 130,
+      "loss": 0.2875
+    },
+    {
+      "step": 140,
+      "loss": 0.2806
+    },
+    {
+      "step": 150,
+      "loss": 0.2849
+    },
+    {
+      "step": 160,
+      "loss": 0.329
+    },
+    {
+      "step": 170,
+      "loss": 0.2133
+    },
+    {
+      "step": 180,
+      "loss": 0.2748
+    },
+    {
+      "step": 190,
+      "loss": 0.3174
+    },
+    {
+      "step": 200,
+      "loss": 0.2766
+    },
+    {
+      "step": 210,
+      "loss": 0.298
+    },
+    {
+      "step": 220,
+      "loss": 0.2788
+    },
+    {
+      "step": 230,
+      "loss": 0.3009
+    },
+    {
+      "step": 240,
+      "loss": 0.2603
+    },
+    {
+      "step": 250,
+      "loss": 0.2466
+    },
+    {
+      "step": 259,
+      "loss": 0.2912
+    }
+  ]
+}

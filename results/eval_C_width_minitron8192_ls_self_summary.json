@@ -1,0 +1,20 @@
+{
+  "tag": "C_width_minitron8192_ls_self",
+  "model_dir": "../models/rec_width_minitron8192_ls_self",
+  "n": 50,
+  "accuracy": 0.62,
+  "accuracy_by_category": {
+    "knowledge_if": 0.7,
+    "logic": 0.533,
+    "math": 0.867,
+    "multistep": 0.3
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 1.429,
+  "total_eval_s": 71.5,
+  "params": 2463084544,
+  "peak_ram_gb": 2.23,
+  "dtype": "float32",
+  "threads": 2
+}
