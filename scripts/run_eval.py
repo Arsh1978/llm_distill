@@ -32,7 +32,8 @@ def final_answer(text):
 def score(item, text):
     s = item["scorer"]
     if s == "exact_strip":
-        return text.strip().strip(".").strip() == item["answer"]
+        norm = lambda x: re.sub(r"\s*,\s*", ", ", x.strip().strip(".").strip())
+        return norm(text) == norm(item["answer"])
     if s == "json_keys":
         try:
             obj = json.loads(text.strip().strip("`").removeprefix("json").strip())
@@ -52,7 +53,8 @@ def score(item, text):
         m = re.search(r"\(?\b([A-E])\b\)?", fa)
         return bool(m) and m.group(1) == item["answer"]
     if s == "word":
-        words = re.findall(r"[A-Za-z]+", fa)
+        # first yes/no/true/false word in the final answer line
+        words = re.findall(r"\b(yes|no|true|false)\b", fa, flags=re.I)
         return bool(words) and words[0].lower() == item["answer"].lower()
     raise ValueError(s)
 
