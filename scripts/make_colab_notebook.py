@@ -133,3 +133,13 @@ nb3d = dict(nb, cells=cells_3d)
 out3d = ROOT / "notebooks" / "colab_part3d.ipynb"
 out3d.write_text(json.dumps(nb3d, indent=1, ensure_ascii=False), encoding="utf-8")
 print("wrote", out3d, len(cells_3d), "cells")
+
+# ---- Kaggle copy of Part 3d (Kaggle has no /content; /kaggle/working holds up to 20 GB)
+KBASE = "/kaggle/working/edge-compute"
+kcells = json.loads(json.dumps(cells_3d).replace(BASE, KBASE))
+kcells[0] = md("# Part 3d on Kaggle: top-3 pruning candidates at 35% and 45%\n"
+               "Settings (right panel): **Accelerator = GPU T4 x2** (or P100), **Internet = On**.\n"
+               "Run All (~1 h). Then File -> Download notebook and save it as notebooks/kaggle_part3d.ipynb.")
+outk = ROOT / "notebooks" / "kaggle_part3d.ipynb"
+outk.write_text(json.dumps(dict(nb, cells=kcells), indent=1, ensure_ascii=False), encoding="utf-8")
+print("wrote", outk, len(kcells), "cells")
