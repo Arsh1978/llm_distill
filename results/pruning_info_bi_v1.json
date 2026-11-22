@@ -1,0 +1,18 @@
+{
+  "source": "qwen2.5-3b-instruct",
+  "removed_layers": [
+    2,
+    3,
+    19,
+    20,
+    21,
+    22,
+    23,
+    34
+  ],
+  "layers_before": 36,
+  "layers_after": 28,
+  "params_before": 3085938688,
+  "params_after": 2469322752,
+  "params_removed_pct": 19.98
+}

@@ -1,0 +1,20 @@
+{
+  "tag": "A_original",
+  "model_dir": "..\\models\\qwen2.5-3b-instruct",
+  "n": 50,
+  "accuracy": 0.88,
+  "accuracy_by_category": {
+    "knowledge_if": 1.0,
+    "logic": 0.733,
+    "math": 1.0,
+    "multistep": 0.8
+  },
+  "avg_ttft_s": 5.396,
+  "avg_tok_per_s": 1.395,
+  "avg_total_s": 78.225,
+  "total_eval_s": 3911.2,
+  "params": 3085938688,
+  "peak_ram_gb": 12.94,
+  "dtype": "float32",
+  "threads": 6
+}

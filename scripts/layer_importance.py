@@ -37,7 +37,7 @@ def block_influence(model, tok, texts, seq_len):
     n_layers = model.config.num_hidden_layers
     sums, count = torch.zeros(n_layers, dtype=torch.float64), 0
     for t in texts:
-        ids = tok(t, return_tensors="pt", truncation=True, max_length=seq_len)
+        ids = tok(t, return_tensors="pt", truncation=True, max_length=seq_len).to(model.device)
         hs = model(**ids, output_hidden_states=True).hidden_states  # n_layers+1 tensors [1, T, H]
         # hs[i] = input to layer i, hs[i+1] = its output. (HF applies the final norm to the last
         # entry, so compare the last layer's output pre-norm is not available; see note below.)

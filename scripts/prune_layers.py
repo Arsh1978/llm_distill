@@ -35,11 +35,14 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--remove", type=int, nargs="*")
     ap.add_argument("--auto", type=int)
+    ap.add_argument("--selection", help="json with 'best_remove' (from compare_layer_selection.py)")
     args = ap.parse_args()
 
     model, tok = load(args.src, dtype=torch.bfloat16)   # keep original precision on disk
     n = model.config.num_hidden_layers
-    if args.auto:
+    if args.selection:
+        remove = sorted(json.loads(Path(args.selection).read_text())["best_remove"])
+    elif args.auto:
         imp = json.loads((RESULTS / f"layer_importance_{Path(args.src).name}.json").read_text())
         cand = [i for i in imp["least_important_first"] if i not in (0, n - 1)]
         remove = sorted(cand[: args.auto])

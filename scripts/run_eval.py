@@ -64,7 +64,7 @@ def score(item, text):
 def generate(model, tok, prompt, max_new_tokens):
     text = tok.apply_chat_template([{"role": "user", "content": prompt}],
                                    tokenize=False, add_generation_prompt=True)
-    inputs = tok(text, return_tensors="pt")
+    inputs = tok(text, return_tensors="pt").to(model.device)
     n_in = inputs.input_ids.shape[1]
 
     t0 = time.perf_counter()
@@ -94,7 +94,7 @@ def generate_batch(model, tok, prompts, max_new_tokens):
     texts = [tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False,
                                      add_generation_prompt=True) for p in prompts]
     tok.padding_side = "left"
-    inputs = tok(texts, return_tensors="pt", padding=True)
+    inputs = tok(texts, return_tensors="pt", padding=True).to(model.device)
     t0 = time.perf_counter()
     out = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False,
                          temperature=None, top_p=None, top_k=None, pad_token_id=tok.pad_token_id)

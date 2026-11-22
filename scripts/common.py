@@ -12,15 +12,14 @@ DATA = ROOT / "data"
 TEACHER = MODELS / "qwen2.5-3b-instruct"
 
 
-def load(model_dir, dtype=torch.float32):
-    """Load model + tokenizer from a local folder.
-
-    fp32 by default: Zen3 CPUs have no native bf16 matmul, so bf16 is much
-    slower for compute on this laptop (bf16 is fine for inspection only).
-    """
+def load(model_dir, dtype=None):
+    """Load model + tokenizer. GPU (fp16) if available, else CPU (fp32)."""
     model_dir = Path(model_dir)
     assert model_dir.exists(), f"Model folder not found: {model_dir}"
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if dtype is None:
+        dtype = torch.float16 if device == "cuda" else torch.float32
     tok = AutoTokenizer.from_pretrained(model_dir)
-    model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=dtype, low_cpu_mem_usage=True)
+    model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=dtype, low_cpu_mem_usage=True).to(device)
     model.eval()
     return model, tok
