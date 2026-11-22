@@ -52,14 +52,30 @@ def width(model, tok, calib, size, compensate, log):
     P.prune_mlp_neurons(model, keep)
 
 
+import re
+
+# Higher budgets (35% / 45%) for the top-3 candidates. Per MLP neuron across 36 layers = 221,184
+# params; per layer = 77.08M.  35%: 14 layers (35.0%) or MLP 6144 (34.9%);
+# 45%: 18 layers (45.0%) or MLP 4864 (44.0%). Widths are multiples of 256.
+for _w, _pct in ((6144, 35), (4864, 45)):
+    EXPERIMENTS[f"width_minitron{_w}_self"] = f"MLP 11008 -> {_w} (~{_pct}%), Minitron importance"
+    EXPERIMENTS[f"width_minitron{_w}_ls_self"] = f"MLP 11008 -> {_w} (~{_pct}%), Minitron + LS compensation"
+for _n, _pct in ((14, 35), (18, 45)):
+    EXPERIMENTS[f"depth_block{_n}_replaceme_self"] = f"{_n}-layer angular block (~{_pct}%) + ReplaceMe"
+
+
 def run(name, model, tok, calib, log):
     info = {}
-    if name.startswith("depth_block8"):
-        start, dist = P.block_by_angular_distance(model, tok, calib, 8)
-        remove = list(range(start, start + 8))
+    if name not in EXPERIMENTS:
+        raise SystemExit(f"unknown experiment {name}; use --list")
+    m = re.match(r"depth_block(\d+)_", name)
+    if m:
+        n = int(m.group(1))
+        start, dist = P.block_by_angular_distance(model, tok, calib, n)
+        remove = list(range(start, start + n))
         info["block_angular_distance"] = {k: round(v, 5) for k, v in dist.items()}
         if "replaceme" in name:
-            P.replaceme_fold(model, tok, calib, start, 8)
+            P.replaceme_fold(model, tok, calib, start, n)
             info["replaceme_folded_into_layer"] = start - 1
         P.remove_layers(model, remove)
         info["removed_layers"] = remove
@@ -68,9 +84,10 @@ def run(name, model, tok, calib, log):
         remove, trace = P.greedy_ppl_removal(model, tok, calib[:32], 8, protect=(0, 1, 2, 3, 34), log=log)
         P.remove_layers(model, remove)
         info.update(removed_layers=remove, greedy_trace=trace)
-    elif name.startswith("width_minitron8192"):
-        width(model, tok, calib, 8192, "_ls" in name, log)
-        info.update(importance="minitron", intermediate_size=8192, ls_compensation="_ls" in name)
+    elif name.startswith("width_minitron"):
+        size = int(re.match(r"width_minitron(\d+)_", name).group(1))
+        width(model, tok, calib, size, "_ls" in name, log)
+        info.update(importance="minitron", intermediate_size=size, ls_compensation="_ls" in name)
     elif name.startswith("hybrid_block4"):
         start, _ = P.block_by_angular_distance(model, tok, calib, 4)
         remove = list(range(start, start + 4))

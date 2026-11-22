@@ -83,6 +83,21 @@ for e in PART3_EXPERIMENTS:
         code(f"!python run_pruning_experiment.py {e}\n"
              f"!python run_eval.py ../models/exp_{e} exp_{e} --batch-size 16 | tail -n 25"),
     ]
+PART3D = ["width_minitron6144_ls_self", "width_minitron6144_self", "depth_block14_replaceme_self",
+          "width_minitron4864_ls_self", "width_minitron4864_self", "depth_block18_replaceme_self"]
+cells += [md("# Part 3d: top-3 candidates at 35% and 45% pruning\n"
+             "Parts 1-3 are saved locally - skip them. Run setup, `%%writefile` cells, install/download "
+             "(if restarted), **`make_self_calibration.py` (3b) if data/self_calib.jsonl is gone**, then below. ~45 min.")]
+for e in PART3D:
+    cells += [md(f"## `{e}`"),
+              code(f"%cd {BASE}/scripts\n!python run_pruning_experiment.py {e}\n"
+                   f"!python run_eval.py ../models/exp_{e} exp_{e} --batch-size 16 | tail -n 25\n"
+                   f"!rm -rf ../models/exp_{e}")]
+cells += [md("## 3d. Print results"),
+          code("".join(f"!echo ===EXP {e}===\n!cat ../results/exp_{e}.json\n"
+                       f"!echo ===EVAL {e}===\n!cat ../results/eval_exp_{e}_summary.json\n"
+                       f"!echo ===JSONL {e}===\n!cat ../results/eval_exp_{e}.jsonl\n" for e in PART3D))]
+
 cells += [
     md("## 3c. Print all results (saved in your local .ipynb; Colab files vanish)"),
     code("!cat ../results/massive_activations.json\n"
