@@ -206,23 +206,27 @@ def mlp_neuron_scores(model, tok, texts, seq_len=512):
 
 
 @torch.inference_mode()
-def compensate_down_proj(model, tok, texts, keep_per_layer, seq_len=512, layers_per_pass=4, ridge=1e-3):
+def compensate_down_proj(model, tok, texts, keep_per_layer, seq_len=512, layers_per_pass=4, ridge=1e-3,
+                         gram_dtype=torch.float32):
     """Bias-free least-squares compensation (FASP / SlimGPT-style), done BEFORE slicing.
 
     For each layer with dense down_proj input a (all I neurons) and kept subset k, find
     W' = argmin ||a_k W'^T - a W^T||^2  =>  W'^T = (A_k^T A_k + lam I)^-1 A_k^T A W^T
     so the kept neurons reproduce the full MLP output as closely as possible.
     Needs the full I x I Gram matrix per layer, so layers are processed a few at a time.
+    gram_dtype=torch.float64 accumulates and solves in double precision: needed when a few
+    "massive" neurons make the Gram matrix ill-conditioned (Qwen2.5-1.5B), where fp32 rounding
+    leaves it with negative eigenvalues and the solve can fail as singular.
     """
     layers = model.model.layers
     for g0 in range(0, len(layers), layers_per_pass):
         group = list(range(g0, min(g0 + layers_per_pass, len(layers))))
         I = model.config.intermediate_size
-        gram = {li: torch.zeros(I, I, dtype=torch.float32, device=model.device) for li in group}
+        gram = {li: torch.zeros(I, I, dtype=gram_dtype, device=model.device) for li in group}
         hooks = []
         for li in group:
             def pre(mod, args, li=li):
-                a = args[0][0].float()
+                a = args[0][0].to(gram_dtype)
                 gram[li] += a.T @ a
             hooks.append(layers[li].mlp.down_proj.register_forward_pre_hook(pre))
         try:
@@ -237,7 +241,7 @@ def compensate_down_proj(model, tok, texts, keep_per_layer, seq_len=512, layers_
             Gkk = G[k][:, k]
             Gkk += ridge * Gkk.diagonal().mean() * torch.eye(len(k), device=G.device)
             W = layers[li].mlp.down_proj.weight                     # [H, I]
-            rhs = G[k] @ W.data.float().T                           # [k, H]
+            rhs = G[k] @ W.data.to(gram_dtype).T                    # [k, H]
             Wk = torch.linalg.solve(Gkk, rhs).T                     # [H, k]
             newW = W.data.clone()
             newW[:, k] = Wk.to(W.dtype)

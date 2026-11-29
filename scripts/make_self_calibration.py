@@ -32,6 +32,8 @@ def main():
     ap.add_argument("--arc", type=int, default=64)
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--heldout-frac", type=float, default=0.25)
+    ap.add_argument("--out", default=str(DATA / "self_calib.jsonl"),
+                    help="output file; use a new name for another model so data/self_calib.jsonl is kept")
     args = ap.parse_args()
     rng = random.Random(7)
 
@@ -66,15 +68,18 @@ def main():
     for i, r in enumerate(rows):
         r["split"] = "heldout" if i < n_held else "calib"
     DATA.mkdir(exist_ok=True)
-    with open(DATA / "self_calib.jsonl", "w", encoding="utf-8") as f:
+    from pathlib import Path
+    assert not Path(args.out).exists(), f"{args.out} exists; refusing to overwrite"
+    with open(args.out, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     print(f"saved {len(rows)} examples ({len(rows) - n_held} calib, {n_held} heldout) of {len(items)} prompts")
 
 
-def load_self_calib(split):
-    """List of {"prompt", "response"} dicts for pruning.py (response-only loss)."""
-    rows = [json.loads(l) for l in open(DATA / "self_calib.jsonl", encoding="utf-8")]
+def load_self_calib(split, path=None):
+    """List of {"prompt", "response"} dicts for pruning.py (response-only loss).
+    path=None -> data/self_calib.jsonl (the 3B's own answers)."""
+    rows = [json.loads(l) for l in open(path or DATA / "self_calib.jsonl", encoding="utf-8")]
     return [{"prompt": r["prompt"], "response": r["response"]} for r in rows if r["split"] == split]
 
 

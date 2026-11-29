@@ -43,12 +43,15 @@ EXPERIMENTS = {
 }
 
 
+LS_DTYPE = torch.float32   # --ls-fp64 switches the LS compensation to float64
+
+
 def width(model, tok, calib, size, compensate, log):
     scores = P.mlp_neuron_scores(model, tok, calib)
     keep = P.topk_keep([s["minitron"] for s in scores], size)
     if compensate:
         log("  least-squares compensation of down_proj ...")
-        P.compensate_down_proj(model, tok, calib, keep)
+        P.compensate_down_proj(model, tok, calib, keep, gram_dtype=LS_DTYPE)
     P.prune_mlp_neurons(model, keep)
 
 
@@ -60,6 +63,9 @@ import re
 for _w, _pct in ((6144, 35), (4864, 45)):
     EXPERIMENTS[f"width_minitron{_w}_self"] = f"MLP 11008 -> {_w} (~{_pct}%), Minitron importance"
     EXPERIMENTS[f"width_minitron{_w}_ls_self"] = f"MLP 11008 -> {_w} (~{_pct}%), Minitron + LS compensation"
+# Qwen2.5-1.5B (MLP 8960): 3840 keeps 42.9% of the neurons, the multiple of 256 closest to
+# the 3B's 4864/11008 = 44.2% (3968 would not be a multiple of 256).
+EXPERIMENTS["width_minitron3840_ls_self"] = "MLP 8960 -> 3840 (Qwen2.5-1.5B), Minitron + LS compensation"
 for _n, _pct in ((14, 35), (18, 45)):
     EXPERIMENTS[f"depth_block{_n}_replaceme_self"] = f"{_n}-layer angular block (~{_pct}%) + ReplaceMe"
 
@@ -107,7 +113,13 @@ def main():
     ap.add_argument("--heldout", type=int, default=32)
     ap.add_argument("--seq-len", type=int, default=512)
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--self-calib", help="self-calibration file (default data/self_calib.jsonl, the 3B's answers)")
+    ap.add_argument("--out-suffix", default="", help="appended to models/exp_<name> and results/exp_<name>.json")
+    ap.add_argument("--ls-fp64", action="store_true", help="LS compensation in float64 (ill-conditioned models)")
     args = ap.parse_args()
+    global LS_DTYPE
+    if args.ls_fp64:
+        LS_DTYPE = torch.float64
     if args.list or not args.experiment:
         for k, v in EXPERIMENTS.items():
             print(f"{k:<36} {v}")
@@ -116,9 +128,9 @@ def main():
     t0 = time.time()
     log = lambda s: print(s, flush=True)
     model, tok = load(args.src)
-    calib = calibration_texts(args.calib) if args.experiment.endswith("_wiki") else load_self_calib("calib")[: args.calib]
+    calib = calibration_texts(args.calib) if args.experiment.endswith("_wiki") else load_self_calib("calib", args.self_calib)[: args.calib]
     held = heldout_texts(args.heldout)
-    self_held = load_self_calib("heldout")[: args.heldout]
+    self_held = load_self_calib("heldout", args.self_calib)[: args.heldout]
     before = P.count_params(model)
     base = (P.perplexity(model, tok, held, args.seq_len), P.perplexity(model, tok, self_held, args.seq_len))
     log(f"baseline: {before:,} params, held-out ppl {base[0]:.3f}, self held-out ppl {base[1]:.3f}, "
@@ -128,12 +140,13 @@ def main():
     after = P.count_params(model)
     ppl = (P.perplexity(model, tok, held, args.seq_len), P.perplexity(model, tok, self_held, args.seq_len))
 
-    out_dir = MODELS / f"exp_{args.experiment}"
+    out_dir = MODELS / f"exp_{args.experiment}{args.out_suffix}"
+    assert not out_dir.exists(), f"{out_dir} exists; refusing to overwrite"
     model.to(torch.bfloat16).save_pretrained(out_dir)
     tok.save_pretrained(out_dir)
     res = {
         "experiment": args.experiment, "description": EXPERIMENTS[args.experiment],
-        "source": Path(args.src).name, "params_before": before, "params_after": after,
+        "source": Path(args.src).name, "self_calib": args.self_calib, "ls_dtype": str(LS_DTYPE), "params_before": before, "params_after": after,
         "params_removed_pct": round(100 * (before - after) / before, 2),
         "num_layers": model.config.num_hidden_layers, "intermediate_size": model.config.intermediate_size,
         "baseline_heldout_ppl": round(base[0], 4), "heldout_ppl": round(ppl[0], 4),
@@ -143,7 +156,7 @@ def main():
         "minutes": round((time.time() - t0) / 60, 1), **info,
     }
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / f"exp_{args.experiment}.json").write_text(json.dumps(res, indent=2))
+    (RESULTS / f"exp_{args.experiment}{args.out_suffix}.json").write_text(json.dumps(res, indent=2))
     print(json.dumps({k: v for k, v in res.items() if k not in ("block_angular_distance", "greedy_trace")}, indent=2))
 
 
