@@ -411,7 +411,7 @@ The GPU work for this project cost about $1.18 per hour on a rented L40S (Brev).
 | `03_kd_small.sh` | Logit distillation round 2 (5.6M tokens). Optional, kept for completeness | `models/kd_w4864` |
 | `04_kd_big.sh` | Builds the 187M-token corpus, self-tests, distills the 44% model | `models/kdbig_w4864` (ours44-kd) |
 | `05_gguf_and_llamacpp_evals.sh` | GGUF f16/Q8_0/Q4_K_M for ours44-kd and the 1.5B, llama.cpp evals | `models/gguf/ours44-kd-*.gguf` |
-| `06_client_benchmark.sh` | rif700 at every precision, GPU speed, llama-bench | `results/eval_V_rif_*`, `eval_L_rif_*`, `speed_gpu_*` |
+| `06_final_benchmark.sh` | rif700 at every precision, GPU speed, llama-bench | `results/eval_V_rif_*`, `eval_L_rif_*`, `speed_gpu_*` |
 | `07_edge_1p5b_cut.sh` | Prunes the 1.5B, distills it on 115M tokens, GGUF, evals, speed | `models/kd15_w3840` (ours15-kd) |
 | `08_edge_comparisons.sh` | 0.5B at full and Q4, 3-bit versions of the 1.5B and of ours44-kd | comparison evals and speed |
 

@@ -1,4 +1,4 @@
-"""Accuracy tables for the client benchmark (eval_set_rif700: instruction-following + reasoning).
+"""Accuracy tables for the final benchmark (eval_set_rif700: instruction-following + reasoning).
 
 - full precision (vLLM) and Q8_0 (llama.cpp): scored on all 700 directly
 - Q4_K_M (llama.cpp): the 550 questions shared with eval_set_700 reuse the answers already

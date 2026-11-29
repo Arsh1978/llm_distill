@@ -1,6 +1,6 @@
 """Build the reasoning + instruction-following 700-question set -> data/eval_set_rif700.jsonl
 
-The client benchmark asks for "reasoning and instruction-following accuracy", so this set has
+The final benchmark measures reasoning and instruction-following accuracy, so this set has
 no knowledge questions. It is eval_set_700.jsonl minus the 150 ARC items, plus 150 new items
 from the same sources, sampled with a fixed seed from items not already in the set:
 

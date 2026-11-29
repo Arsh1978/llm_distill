@@ -1,4 +1,4 @@
-"""Speed table for the client benchmark: GPU (L40S) and laptop CPU (Ryzen 5 5600U).
+"""Speed table for the final benchmark: GPU (L40S) and laptop CPU (Ryzen 5 5600U).
 
 Reads results/run2/results/{speed,llamabench}_gpu_* and results/{speed,llamabench}_cpu_*.
 Writes results/bench_speed_all.json (results/bench_speed.json is the earlier 7-model table) and prints the tables.
