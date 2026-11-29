@@ -1,0 +1,22 @@
+# Training, pruning, Hugging Face evals and the laptop tools (Python 3.11 or 3.12).
+# Pins are the exact versions of the laptop environment. On the GPU server we confirmed
+# torch 2.15.0, transformers 5.23.0, bitsandbytes 0.50.2 and (in the second environment)
+# vLLM 0.34.0; its other packages were the newest releases on 27 Nov 2026.
+# Newer versions will probably work but were not tested.
+torch==2.15.0
+transformers==5.23.0
+accelerate==1.16.0
+datasets==5.2.0
+peft==0.22.0
+bitsandbytes==0.50.2     # 8-bit AdamW for distillation (GPU only; not needed on a laptop)
+safetensors==0.8.0
+huggingface_hub==2.4.0
+numpy==2.5.5
+psutil==7.2.2            # peak RAM in the speed benchmark
+requests==2.34.2         # talking to llama-server
+sentencepiece==0.2.3     # needed by llama.cpp's GGUF converter for Qwen tokenizers
+# IFEval scoring (the official checks come from lm-eval)
+lm-eval==0.4.13
+langdetect
+immutabledict
+nltk                     # then once: python -c "import nltk; nltk.download('punkt_tab')"

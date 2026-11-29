@@ -1,5 +1,15 @@
 models/
 __pycache__/
 *.gguf
-edge_env/tca.pdf
+edge_env/
+tca.pdf
 results/*.log
+tools/
+backups/
+data/kd_mix/
+# model weights never go to GitHub (checksums are in checksums/)
+*.safetensors
+*.pt
+*.bin
+# duplicate of data/distill.jsonl
+results/run2/data/distill.jsonl

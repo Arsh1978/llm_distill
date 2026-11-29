@@ -1,0 +1,10 @@
+# Separate environment for vLLM (fast GPU evals and teacher answer generation).
+# vLLM brings its own matching torch build, so keep it apart from requirements.txt.
+vllm==0.34.0
+datasets==5.2.0
+psutil==7.2.2
+requests==2.34.2
+lm-eval==0.4.13
+langdetect
+immutabledict
+nltk

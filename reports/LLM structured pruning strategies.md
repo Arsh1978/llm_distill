@@ -54,16 +54,16 @@ All rows are 20% on 7-8B models unless noted. Numbers are comparable only within
 | Method | Importance | Compensation | TF result | GSM8K | Qwen2.5-3B fit |
 |---|---|---|---|---|---|
 | [Minitron](https://arxiv.org/abs/2407.14679) | Activation norm of the down_proj input, L2 over batch, mean over seq | none (KD after) | meant as a ranking before distillation; loss 7.18 at its high TF ratio | 41.2 after KD (4B width) | uniform MLP: **yes** |
-| [Wanda-sp](https://arxiv.org/abs/2312.11983) | ‖X_j‖₂·Σ_i\|W_ij\| | none | 63.35 avg, ppl 22.1 | — | yes |
+| [Wanda-sp](https://arxiv.org/abs/2312.11983) | ‖X_j‖₂·Σ_i\|W_ij\| | none | 63.35 avg, ppl 22.1 | n/a | yes |
 | [FLAP](https://arxiv.org/abs/2312.11983) | var(X_j)·‖W_:,j‖² + a global non-uniform threshold | bias B0 = W((1−M)⊙X̄) | ppl 14.6, 62.1 avg | Llama-3.1-8B **3.49** ([NIRVANA](https://arxiv.org/abs/2509.14230)) | **no**: Qwen2 has no down_proj/o_proj bias; non-uniform widths break the format |
-| [FASP](https://arxiv.org/abs/2501.09412) | Wanda-sp | ridge LS on the kept down_proj columns | ppl 6.56 vs FLAP 7.40; 3 min | — | **yes** |
-| [SlimGPT](https://arxiv.org/abs/2412.18110) | structured OBS ‖W_:,p‖²/[H⁻¹]_pp | sequential OBS update | 63.8 avg (dense 66.1) | — | yes (no bias). Hessian per layer is about 485 MB |
-| [Olica](https://arxiv.org/abs/2506.08436) | PCA plus ridge low-rank correction | extra low-rank term | 64.5 avg | — | only if the term is merged |
+| [FASP](https://arxiv.org/abs/2501.09412) | Wanda-sp | ridge LS on the kept down_proj columns | ppl 6.56 vs FLAP 7.40; 3 min | n/a | **yes** |
+| [SlimGPT](https://arxiv.org/abs/2412.18110) | structured OBS ‖W_:,p‖²/[H⁻¹]_pp | sequential OBS update | 63.8 avg (dense 66.1) | n/a | yes (no bias). Hessian per layer is about 485 MB |
+| [Olica](https://arxiv.org/abs/2506.08436) | PCA plus ridge low-rank correction | extra low-rank term | 64.5 avg | n/a | only if the term is merged |
 | [LLM-Pruner](https://arxiv.org/abs/2305.11627) | group Taylor | LoRA | 56.8 → 60.1 [REC] | **4.47** [TF] | yes (uniform) |
 | [NIRVANA](https://arxiv.org/abs/2509.14230) | NTK-style saliency; fitted MLP:attn ratio 10.1 on Qwen2.5-7B | none | Qwen2.5-7B 68.0 vs 77.4 | **18.27** | non-uniform |
 | [RESP](https://arxiv.org/abs/2512.02185) | E\|∂L_dec/∂w ⊙ w\| on self-traces | none | Qwen3-8B **95.5** vs 96.7 dense | best TF | possible as uniform MLP |
-| [SliceGPT](https://arxiv.org/abs/2401.15024) | PCA rotation | shortcut Q matrices | MBPP 0.0 on Llama-3.2-3B | — | **no**: untying leaves only about 5.7% net saving **[est]** |
-| [DarwinLM](https://arxiv.org/abs/2502.07780) / [ZipLM](https://arxiv.org/abs/2302.04089) | OBS + evolutionary search | OBS | ZipLM *loses* to uniform pruning on Qwen2.5-14B (49.4 vs 56.9) | — | non-uniform |
+| [SliceGPT](https://arxiv.org/abs/2401.15024) | PCA rotation | shortcut Q matrices | MBPP 0.0 on Llama-3.2-3B | n/a | **no**: untying leaves only about 5.7% net saving **[est]** |
+| [DarwinLM](https://arxiv.org/abs/2502.07780) / [ZipLM](https://arxiv.org/abs/2302.04089) | OBS + evolutionary search | OBS | ZipLM *loses* to uniform pruning on Qwen2.5-14B (49.4 vs 56.9) | n/a | non-uniform |
 | [Llama-3.2 dichotomy](https://arxiv.org/abs/2512.22671) | peak-to-peak GLU score | none | 10% MLP: GSM8K 26.8 → 14.2 | bad | caution at 3B |
 
 Head pruning buys only 2.4% for 4 heads per layer, and it breaks `qwen2` GGUF. Skip it.
@@ -120,7 +120,7 @@ Ranking of recovery methods for math, consistent across sources: on-policy or se
 | Train | fp16 LoRA (no 4-bit needed; the 2.47B student is 4.9 GB) on q,k,v,o,gate,up,down. r 16-64, α = r to 2r, lr 1e-4 to 2e-4 cosine, 3% warmup, effective batch 32-64, seq 512-1024, grad checkpointing, response-only loss. fp32 LoRA params + GradScaler, RMSNorm in fp32. Embedding/lm_head frozen (tied) | about 700-1,600 tok/s, so 13-29M tokens in 5 h |
 | Ranking probe | Same 300-500-step recipe for every candidate before choosing (Minitron rankings settle after about 300-400 steps) | 30-45 min per candidate |
 | Optional | Top-k (20-50) teacher-logit forward-KL (Minitron: logit KL alone is best). Partial full FT of the layers next to the cut (about 1.2 GB per layer of Adam state) | teacher + student fit only at micro-batch 1-2 |
-| Not feasible | Gromov-scale QLoRA (164M tokens), CPT or Minitron-scale KD, RLVR within a day | — |
+| Not feasible | Gromov-scale QLoRA (164M tokens), CPT or Minitron-scale KD, RLVR within a day | n/a |
 
 Expected outcome **[est, from the notes]**: GSM8K recovers to about 35-70% of dense for 22% depth pruning. Published 7-8B anchors are 73-76% retention with task-aligned self-distillation [REC] ([Shrestha](https://arxiv.org/abs/2602.01997), [Thangarasa](https://arxiv.org/abs/2410.09982)). No paper reports Qwen2.5-**3B** depth pruning with GSM8K recovery. Width should retain more.
 
@@ -135,7 +135,7 @@ Notation: h = silu(x W_gateᵀ) ⊙ (x W_upᵀ) is the down_proj input, collecte
 | 3 | **Depth: contiguous 8-block chosen under ReplaceMe LS, with a generation objective** | For each start s with the block inside [4, 33] (protect 0-3, 34-35): fit T* = (MᵀM)⁻¹ Mᵀ(L_{s+n} − Y_s), where M = MLP output of layer s−1 (the last kept layer before the cut), Y = residual + attention output of that layer, L = hidden state after the block. Score = response-token NLL of the dense model's CoT. Optional cheap ranker: Rfs s(a,b) = Σ_t (g_t·δ_t)² ([Su](https://arxiv.org/abs/2610.30552)) | Fold W'_down = Tᵀ W_down (HF convention). Accumulate the 2048² Gram in fp64 over about 1-4M tokens; the solve takes under 1 s. About 26 candidates × (fit + eval): roughly 1-2 h **[est]**. With repair, the optimum is contiguous, so no split search is needed |
 | 4 | **Depth: protected iterative greedy (SLEB)** | score(j) = −(1/K) Σ log p(w_k \| w_<k) on self-traces with block j removed from the *current* model; remove the argmin and repeat 8 times; layers 0-3, 34-35 excluded | 260 evaluations, 45-75 min **[est]**; cache the prefix. Best Qwen GSM8K retention after recovery in [Shrestha](https://arxiv.org/abs/2602.01997) came from task-driven iterative removal (0.581 vs BI 0.329). Optionally score after LS repair (Su's Rgs) |
 | 5 | **Width: OBS / SlimGPT MLP→8192** | err_j = ‖W_down[:,j]‖² / [H⁻¹]_jj with damped H; sequential OBS update Δ = −W_:,p/[H⁻¹]_pp · [H⁻¹]_{p,:}; groups shrink from 1024 to 8 | A second width criterion that is reconstruction-aware. About 485 MB Hessian per layer. Caveat: ZipLM (also OBS) lost to uniform pruning on Qwen2.5-14B, so it may not beat #1 |
-| ref | Plain 16-23 removal (done), and reverse-order (drop 26-33, keep 34-35) under identical recovery | — | Lu et al.'s cheap post-FT baseline |
+| ref | Plain 16-23 removal (done), and reverse-order (drop 26-33, keep 34-35) under identical recovery | n/a | Lu et al.'s cheap post-FT baseline |
 
 Do not test: BI or single-ablation sets (already failed), SliceGPT, FLAP with bias or non-uniform widths, head pruning, attention-only drop, LinearPatch as published.
 

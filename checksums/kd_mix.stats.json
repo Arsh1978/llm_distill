@@ -1,0 +1,113 @@
+{
+  "examples": 343739,
+  "tokens": 187224033,
+  "loss_tokens": 131121934,
+  "scale": 1.0,
+  "max_len": 2048,
+  "groups": {
+    "tulu_general": {
+      "candidates": 109192,
+      "kept": 77850,
+      "non_ascii": 16234,
+      "too_long_or_bad": 11303,
+      "duplicate": 3737,
+      "leak": 68,
+      "tokens": 40000187,
+      "loss_tokens": 18739316
+    },
+    "tulu_safety": {
+      "candidates": 17538,
+      "kept": 16490,
+      "non_ascii": 13,
+      "duplicate": 915,
+      "too_long_or_bad": 120,
+      "tokens": 4000063,
+      "loss_tokens": 2671431
+    },
+    "tulu_math": {
+      "candidates": 29306,
+      "kept": 28154,
+      "too_long_or_bad": 893,
+      "leak": 10,
+      "non_ascii": 7,
+      "duplicate": 242,
+      "tokens": 25001322,
+      "loss_tokens": 19196639
+    },
+    "tulu_if": {
+      "candidates": 29980,
+      "kept": 29662,
+      "non_ascii": 132,
+      "too_long_or_bad": 161,
+      "duplicate": 19,
+      "leak": 6,
+      "tokens": 11599334,
+      "loss_tokens": 8988889
+    },
+    "tulu_code": {
+      "candidates": 16420,
+      "kept": 16147,
+      "too_long_or_bad": 270,
+      "non_ascii": 2,
+      "duplicate": 1,
+      "tokens": 8000236,
+      "loss_tokens": 4923718
+    },
+    "smol_general": {
+      "candidates": 64962,
+      "kept": 59759,
+      "too_long_or_bad": 3683,
+      "duplicate": 1406,
+      "non_ascii": 106,
+      "leak": 8,
+      "tokens": 55000251,
+      "loss_tokens": 42715370
+    },
+    "smol_if": {
+      "candidates": 34424,
+      "leak": 16349,
+      "kept": 16918,
+      "duplicate": 1156,
+      "non_ascii": 1,
+      "tokens": 3649314,
+      "loss_tokens": 2137487
+    },
+    "smol_math": {
+      "candidates": 18742,
+      "kept": 18453,
+      "duplicate": 235,
+      "leak": 15,
+      "too_long_or_bad": 23,
+      "non_ascii": 16,
+      "tokens": 10000118,
+      "loss_tokens": 7902357
+    },
+    "metamath": {
+      "candidates": 88827,
+      "kept": 52678,
+      "duplicate": 35772,
+      "leak": 374,
+      "too_long_or_bad": 3,
+      "tokens": 15000143,
+      "loss_tokens": 10191935
+    },
+    "fineweb_edu": {
+      "candidates": 9691,
+      "kept": 11155,
+      "too_short": 232,
+      "non_ascii": 3,
+      "tokens": 10001060,
+      "loss_tokens": 9989905
+    },
+    "own_teacher": {
+      "candidates": 18496,
+      "kept": 16473,
+      "leak": 1930,
+      "duplicate": 89,
+      "non_ascii": 4,
+      "tokens": 4972005,
+      "loss_tokens": 3664887
+    }
+  },
+  "minutes": 3.9
+}

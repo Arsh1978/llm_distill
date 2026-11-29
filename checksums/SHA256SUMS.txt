@@ -1,0 +1,37 @@
+# sha256 checksums of every model file produced or used in this project.
+# Verified twice: computed on the GPU server (Brev L40S) and again on the laptop after download
+# or after a local rebuild with the same llama.cpp commit; all listed hashes matched.
+# Check with:  cd models && sha256sum -c ../checksums/SHA256SUMS.txt --ignore-missing
+#
+# Our models (Hugging Face format, bf16). model.safetensors is the weights file.
+cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f  kdbig_w4864/chat_template.jinja
+dd7120cf96a11efad7cbf56f4b0daa5ccfe8ddeb0a61b0492fe322450a936b2f  kdbig_w4864/config.json
+da59eb92655cf25b60c6c29afac5e36893c0ae1f0aa8e501268b8ad2feb85114  kdbig_w4864/generation_config.json
+8b17a16f8daca3f81b41299ddd79ab21ee68c0c5ddd355f4d2ae9bb63544928b  kdbig_w4864/model.safetensors
+3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8  kdbig_w4864/tokenizer.json
+2e3bd3cb5055f7a903a54e7062b2fd14d21b70f4174c3ffcd9fc81ec50a25631  kdbig_w4864/tokenizer_config.json
+cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f  kd15_w3840/chat_template.jinja
+709032b8be3bfba12b72bcc444302439b793fe7c3d614c28ba1fb66b4280c424  kd15_w3840/config.json
+6751d37a3c74a8d12d916b3d8abba9982025f8093729ed2c7186d11cec991099  kd15_w3840/generation_config.json
+cb9e21decc85633bf65ff55e73b399a2e6ab70e2d1258053e3de4c1874253710  kd15_w3840/model.safetensors
+3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8  kd15_w3840/tokenizer.json
+2e3bd3cb5055f7a903a54e7062b2fd14d21b70f4174c3ffcd9fc81ec50a25631  kd15_w3840/tokenizer_config.json
+#
+# GGUF files for llama.cpp (models/gguf/)
+114a78e2e4fca06b38ddc7d401a5866e21cd81b5ba1f9a968870af319f63fbca  gguf/ours15-kd-Q4_K_M.gguf
+8aba4bedeffd552b480ace000f12bff0a3e0ca0ebf9cb7a65e8dc4977b964859  gguf/ours15-kd-Q8_0.gguf
+53830536da5feffe2c1c64dfcc513a1f262d245e747e97e6bda8465307d95b2a  gguf/ours15-kd-f16.gguf
+466ad2038ed33268a570dc405a03f7615de73619ac7506a9c074b1f0c1666e12  gguf/ours44-kd-Q4_K_M.gguf
+0a2be5bde64bb5501f7d578067826eab83322e124e80ca997a076fe1a26b5442  gguf/ours44-kd-Q8_0.gguf
+384a34ca97b5dff78ac84e5057d29dc3a024b822e16b7c2be8673e96d1dbc6ac  gguf/ours44-kd-f16.gguf
+72827684127c58050c21eadc1dd20ade975fe4eafa9d5e1acaec4d0706992b58  gguf/qwen0.5b-Q4_K_M.gguf
+8209e542fcb960e45ffbad5953df97d72a12d10cc02a6d937b582ed1888ffb5f  gguf/qwen0.5b-f16.gguf
+7647cab2f6df2f549b14588708bd452612078640dadda00572cad14c6c1b7f17  gguf/qwen1.5b-Q4_K_M.gguf
+28b154f9606d375ea289ae280322263cb8038a28d0d8d3bb6dac906d7dc54773  gguf/qwen3b-Q4_K_M.gguf
+da0d9a2ec4914c3b3ba23f57746c0769d37b685bbd41ac810ec665b7fdf60873  gguf/qwen3b-Q8_0.gguf
+95474afe7944493fd713dc0d419f4a58f51111c74f2f667a6c5ed151ca949702  gguf/qwen3b-f16.gguf
+#
+# Built on the GPU server only (not on the laptop), hashes from the server
+72218301533c2f3c021fdfea528a6385522d47e04c652bb927c255ec9b65894d  gguf/qwen1.5b-f16.gguf
+838ea27c0c5ba273524f1aaf3f610b7925592e0b8df05bb1202ae08692f20e14  gguf/qwen1.5b-Q3_K_M.gguf
+e0aa9261d83b8a8155af0d1e23d1c0a7f4d13679fd4ab3f3763011c6ca4e5fea  gguf/ours44-kd-Q3_K_M.gguf

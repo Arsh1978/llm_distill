@@ -1,0 +1,18 @@
+# File sizes in bytes
+3454017952  kdbig_w4864/model.safetensors
+1766261248  kd15_w3840/model.safetensors
+586073760  gguf/ours15-kd-Q4_K_M.gguf
+944682144  gguf/ours15-kd-Q8_0.gguf
+1772463264  gguf/ours15-kd-f16.gguf
+1107098144  gguf/ours44-kd-Q4_K_M.gguf
+1841586720  gguf/ours44-kd-Q8_0.gguf
+3460407840  gguf/ours44-kd-f16.gguf
+397808192  gguf/qwen0.5b-Q4_K_M.gguf
+994157120  gguf/qwen0.5b-f16.gguf
+986048768  gguf/qwen1.5b-Q4_K_M.gguf
+1929903296  gguf/qwen3b-Q4_K_M.gguf
+3285476544  gguf/qwen3b-Q8_0.gguf
+6178317504  gguf/qwen3b-f16.gguf
+3093669632  gguf/qwen1.5b-f16.gguf (server)
+943241760  gguf/ours44-kd-Q3_K_M.gguf (server)
+824178944  gguf/qwen1.5b-Q3_K_M.gguf (server)

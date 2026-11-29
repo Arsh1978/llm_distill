@@ -1,0 +1,9 @@
+# sha256 of the 187M-token distillation corpus (data/kd_mix/, 1.5 GB, not in git).
+# Rebuild it with: python scripts/build_kd_mix.py --out data/kd_mix   (about 4 minutes, streams public datasets)
+# A rebuild matches only if the upstream datasets have not changed since 27 Nov 2026.
+# Check with: cd data/kd_mix && sha256sum -c ../../checksums/KD_MIX_SHA256SUMS.txt
+d1e79338b4250ed26fa81d2449eae41c6a8007097d667b2b77dec736049c4fc8  kd_mix.ids.npy
+8a1d37b719656a9e66135d6b2ffc9294ae99ce9f9750e4cd160c6e3c464950b2  kd_mix.off.npy
+a8143dd3c097871395aabec29b1e79cccb938b31507ddac5f5a7e012da43e026  kd_mix.src.json
+9df9164d46c4a32c70a9017d0dffd6e578a54993d28d42f5fce740ef65765699  kd_mix.stats.json
+2f07fcd9b4f1d4386f880fdee03bd63f01edae6093a6aafb2dc72696068c937f  kd_mix.tgt.npy

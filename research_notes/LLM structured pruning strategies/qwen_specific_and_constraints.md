@@ -191,13 +191,13 @@ The converter is now split: `convert_hf_to_gguf.py` is only an entry point, and 
 
 | Change | HF stock Qwen2 | GGUF `qwen2` arch | Workaround |
 |---|---|---|---|
-| Remove whole layers | ✅ (renumber `layer_idx`, fix `num_hidden_layers` and `layer_types`) | ✅ | — |
-| Uniform FFN width ↓ | ✅ | ✅ (use a multiple of 256) | — |
-| Uniform KV heads ↓ (2 → 1) | ✅ (slice k/v weight and bias) | ✅ | — (quality risk) |
+| Remove whole layers | ✅ (renumber `layer_idx`, fix `num_hidden_layers` and `layer_types`) | ✅ | n/a |
+| Uniform FFN width ↓ | ✅ | ✅ (use a multiple of 256) | n/a |
+| Uniform KV heads ↓ (2 → 1) | ✅ (slice k/v weight and bias) | ✅ | no (quality risk) |
 | Uniform Q heads ↓ | ✅ (add `head_dim:128`) | ❌ (`wq`/`wo` hard-coded to n_embd) | Convert as `llama` arch |
 | Hidden size ↓ | ✅ (add `head_dim`) | ❌ unless heads are shrunk proportionally so n_head·128 = hidden | `llama` arch |
 | Per-layer FFN / KV widths | ❌ (needs custom code; `per_layer_config` is ignored) | ❌ | `deci` arch GGUF + custom HF code |
-| Vocab trimming | ✅ (resize the tied matrix and rebuild the tokenizer) | ✅ if the tokenizer is rebuilt consistently (§7) | — |
+| Vocab trimming | ✅ (resize the tied matrix and rebuild the tokenizer) | ✅ if the tokenizer is rebuilt consistently (§7) | n/a |
 | Layer → linear map (ReplaceMe) | Fuse into a neighbouring weight: ✅ | ✅ if fused | `deci` linear-attention block if not fused |
 
 ---
@@ -244,28 +244,28 @@ The converter is now split: `convert_hf_to_gguf.py` is only an entry point, and 
 - The SimDiff Qwen2.5-3B numbers look duplicated from the 1.5B rows. Gromov et al.'s Qwen "~20% transition" is snippet-level only.
 
 ## Sources
-- Shrestha et al., On the Limits of Layer Pruning for Generative Reasoning — https://arxiv.org/html/2602.01997
-- Nepal et al., Layer Importance for Mathematical Reasoning is Forged in Pre-Training — https://arxiv.org/html/2506.22638v2
-- Zhao et al., Gradually Compacting LLMs for Reasoning Like a Boiling Frog — https://arxiv.org/html/2602.04919v1
-- Kwek & Yin, COMPACT — https://arxiv.org/html/2509.06836 ; https://www.ijcai.org/proceedings/2026/0641.pdf
-- Shopkhoev et al., ReplaceMe — https://arxiv.org/html/2505.02819v4 ; code https://github.com/mts-ai/ReplaceMe
-- Kim et al., Rethinking Layer Redundancy: Calibration Matters More Than Search — https://arxiv.org/html/2604.24938
-- Chen et al., SimDiff — https://arxiv.org/html/2604.19520
-- Gromov et al., The Unreasonable Ineffectiveness of the Deeper Layers — https://arxiv.org/pdf/2403.17887
-- Men et al., ShortGPT — https://aclanthology.org/2025.findings-acl.1035.pdf
-- Chen et al., Measuring Maximum Activations in Open LLMs — https://arxiv.org/html/2605.15572
-- ME-layer / attention sink papers — https://arxiv.org/html/2605.08504 ; https://arxiv.org/html/2603.05498v1 ; https://arxiv.org/pdf/2603.14337
-- Super Weight — https://arxiv.org/html/2411.07191v2 ; replication https://arxiv.org/pdf/2607.08733
-- ReCal (Qwen3 structured pruning + on-policy distillation) — https://arxiv.org/abs/2610.11332
-- NVIDIA blog, Pruning and Distilling LLMs Using TensorRT Model Optimizer (Oct 2025) — https://developer.nvidia.com/blog/pruning-and-distilling-llms-using-nvidia-tensorrt-model-optimizer/
-- NVIDIA Megatron-Bridge pruning docs — https://docs.nvidia.com/nemo/megatron-bridge/latest/modelopt/pruning.html
-- Minitron papers — https://arxiv.org/pdf/2407.14679 ; https://arxiv.org/html/2408.11796v3
-- Qwen2.5-3B-Instruct config — https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/main/config.json
-- transformers Qwen2 code — https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen2/modeling_qwen2.py ; configuration_qwen2.py ; cache_utils.py ; v4.57.1 configuration_qwen2.py
-- transformers heterogeneous configs — https://huggingface.co/docs/transformers/main/heterogeneous_configurations
-- llama.cpp — https://github.com/ggml-org/llama.cpp : `src/llama-hparams.h`, `src/llama-model.cpp`, `src/models/{qwen2,qwen3,llama,deci}.cpp`, `src/llama-graph.cpp`, `src/llama-quant.cpp`, `conversion/{base,qwen,llama,deci}.py`, `tools/quantize/README.md`
-- k-quant fallback history — llama.cpp PR #3747
-- fp16 Qwen-family NaN reports — https://github.com/huggingface/transformers/issues/33294 ; https://huggingface.co/Qwen/Qwen2-VL-7B-Instruct/discussions/20
-- NVIDIA T4 datasheet — https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet.pdf
-- Vocab trimming — https://huggingface.co/blog/lbourdois/introduction-to-trimming ; https://github.com/asahi417/lm-vocab-trimmer ; https://arxiv.org/pdf/2512.14954 ; https://nvidia.github.io/TensorRT-Edge-LLM/0.11.1/user_guide/features/reduce-vocab.html
-- HF community pruned models — https://huggingface.co/api/models?search=qwen2.5+pruned ; https://huggingface.co/paloalma/Qwen-2.5-72B-Instruct-Pruned ; https://huggingface.co/friendshipkim/Qwen2.5-14B-Instruct-pruned-h1664-i6656-a0.0-d0.0 ; https://huggingface.co/StreetMath/Qwen2.5-3B-pruned-9-Layers
+- Shrestha et al., On the Limits of Layer Pruning for Generative Reasoning: https://arxiv.org/html/2602.01997
+- Nepal et al., Layer Importance for Mathematical Reasoning is Forged in Pre-Training: https://arxiv.org/html/2506.22638v2
+- Zhao et al., Gradually Compacting LLMs for Reasoning Like a Boiling Frog: https://arxiv.org/html/2602.04919v1
+- Kwek & Yin, COMPACT: https://arxiv.org/html/2509.06836 ; https://www.ijcai.org/proceedings/2026/0641.pdf
+- Shopkhoev et al., ReplaceMe: https://arxiv.org/html/2505.02819v4 ; code https://github.com/mts-ai/ReplaceMe
+- Kim et al., Rethinking Layer Redundancy: Calibration Matters More Than Search: https://arxiv.org/html/2604.24938
+- Chen et al., SimDiff: https://arxiv.org/html/2604.19520
+- Gromov et al., The Unreasonable Ineffectiveness of the Deeper Layers: https://arxiv.org/pdf/2403.17887
+- Men et al., ShortGPT: https://aclanthology.org/2025.findings-acl.1035.pdf
+- Chen et al., Measuring Maximum Activations in Open LLMs: https://arxiv.org/html/2605.15572
+- ME-layer / attention sink papers: https://arxiv.org/html/2605.08504 ; https://arxiv.org/html/2603.05498v1 ; https://arxiv.org/pdf/2603.14337
+- Super Weight: https://arxiv.org/html/2411.07191v2 ; replication https://arxiv.org/pdf/2607.08733
+- ReCal (Qwen3 structured pruning + on-policy distillation): https://arxiv.org/abs/2610.11332
+- NVIDIA blog, Pruning and Distilling LLMs Using TensorRT Model Optimizer (Oct 2025): https://developer.nvidia.com/blog/pruning-and-distilling-llms-using-nvidia-tensorrt-model-optimizer/
+- NVIDIA Megatron-Bridge pruning docs: https://docs.nvidia.com/nemo/megatron-bridge/latest/modelopt/pruning.html
+- Minitron papers: https://arxiv.org/pdf/2407.14679 ; https://arxiv.org/html/2408.11796v3
+- Qwen2.5-3B-Instruct config: https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/main/config.json
+- transformers Qwen2 code: https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen2/modeling_qwen2.py ; configuration_qwen2.py ; cache_utils.py ; v4.57.1 configuration_qwen2.py
+- transformers heterogeneous configs: https://huggingface.co/docs/transformers/main/heterogeneous_configurations
+- llama.cpp: https://github.com/ggml-org/llama.cpp : `src/llama-hparams.h`, `src/llama-model.cpp`, `src/models/{qwen2,qwen3,llama,deci}.cpp`, `src/llama-graph.cpp`, `src/llama-quant.cpp`, `conversion/{base,qwen,llama,deci}.py`, `tools/quantize/README.md`
+- k-quant fallback history: llama.cpp PR #3747
+- fp16 Qwen-family NaN reports: https://github.com/huggingface/transformers/issues/33294 ; https://huggingface.co/Qwen/Qwen2-VL-7B-Instruct/discussions/20
+- NVIDIA T4 datasheet: https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet.pdf
+- Vocab trimming: https://huggingface.co/blog/lbourdois/introduction-to-trimming ; https://github.com/asahi417/lm-vocab-trimmer ; https://arxiv.org/pdf/2512.14954 ; https://nvidia.github.io/TensorRT-Edge-LLM/0.11.1/user_guide/features/reduce-vocab.html
+- HF community pruned models: https://huggingface.co/api/models?search=qwen2.5+pruned ; https://huggingface.co/paloalma/Qwen-2.5-72B-Instruct-Pruned ; https://huggingface.co/friendshipkim/Qwen2.5-14B-Instruct-pruned-h1664-i6656-a0.0-d0.0 ; https://huggingface.co/StreetMath/Qwen2.5-3B-pruned-9-Layers
