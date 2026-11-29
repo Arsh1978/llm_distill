@@ -1,20 +1,22 @@
 # Width (structured) pruning for decoder-only LLMs: notes for Qwen2.5-3B-Instruct
 
+> **Research notes written on 22 Nov 2026, before any recovery training.** They are the source material for `reports/LLM structured pruning strategies.md`. Plans, recipes and "our current state" lines describe that date, not the final work. Final results are in the [README](../../README.md) and the [technical report](../../docs/technical_report.md).
+
 Compiled 2026-11-22. Each finding is labelled **[TF]** (training-free: calibration only, no gradient updates to weights beyond closed-form reconstruction) or **[REC]** (after recovery: LoRA, continued pretraining, or distillation). Numbers are as reported by each paper. Different papers use different eval harnesses, so compare numbers only within a table, not across papers.
 
 ---
 
 ## 0. TL;DR for this project
 
-1. **The parameter budget works out neatly.** Uniform MLP 11008 -> **8192** removes 36 x 3 x 2048 x 2816 = **622.9M params (20.2%)**. Dropping 8 whole layers (e.g. the Day-1 contiguous block 16-23) removes 8 x 77.08M = **616.6M (20.0%)**. So "MLP->8192" vs "drop layers 16-23" is a clean equal-budget width-vs-depth comparison. 8192 is a multiple of 256, so llama.cpp k-quants need no fallback. 8218 (the exact 617M match) is not (see section 9).
+1. **The parameter budget works out neatly.** Uniform MLP 11008 → **8192** removes 36 x 3 x 2048 x 2816 = **622.9M params (20.2%)**. Dropping 8 whole layers (e.g. the Day-1 contiguous block 16 to 23) removes 8 x 77.08M = **616.6M (20.0%)**. So "MLP→8192" vs "drop layers 16 to 23" is a clean equal-budget width-vs-depth comparison. 8192 is a multiple of 256, so llama.cpp k-quants need no fallback. 8218 (the exact 617M match) is not (see section 9).
 2. **For a GGUF/llama.cpp deliverable, prune only the MLP intermediate dimension, and prune it uniformly.**
    - The stock llama.cpp `qwen2` loader hard-codes q_proj/o_proj as `{n_embd, n_embd}`, so head pruning and hidden-dim pruning both break it.
    - The loader also reads one global `n_ff`, so non-uniform MLP widths break it.
    - HF `Qwen2Config` has a single `intermediate_size`.
    - Details and workarounds are in section 9.
 3. **Training-free width pruning at 20% hurts GSM8K badly in every recent measurement.**
-   - Llama-3.1-8B at 20%: FLAP 48.98 -> 3.49, LLM-Pruner -> 4.47, NIRVANA -> 18.27 (8-shot) [TF] (NIRVANA, 2509.14230).
-   - Llama-3.2-3B with only 10% MLP pruning: GSM8K 26.8 -> 14.2 [TF] (2512.22671).
+   - Llama-3.1-8B at 20%: FLAP 48.98 → 3.49, LLM-Pruner → 4.47, NIRVANA → 18.27 (8-shot) [TF] (NIRVANA, 2509.14230).
+   - Llama-3.2-3B with only 10% MLP pruning: GSM8K 26.8 → 14.2 [TF] (2512.22671).
    - The exception is calibrating on the model's own reasoning traces with a decode-only loss. RESP keeps Qwen3-8B GSM8K at 95.5 vs 96.7 dense at 20% [TF] (2512.02185). Calibration data is the biggest lever you have.
 4. **Recovery changes the ranking.** Before recovery, depth pruning is often competitive. After distillation, width wins on reasoning.
    - Llama-3.1-Minitron-4B, base model: GSM8K 41.2 (width) vs 16.8 (depth).
@@ -35,7 +37,7 @@ Compiled 2026-11-22. Each finding is labelled **[TF]** (training-free: calibrati
 |---|---|---|---|
 | Attention (q 2048x2048+b, k/v 2048x256+b each, o 2048x2048) | 9.44M | 339.8M | 11.0% |
 | MLP (gate, up, down: 3 x 2048 x 11008) | 67.63M | 2434.8M | 78.9% |
-| Tied embedding 151936 x 2048 | - | 311.2M | 10.1% |
+| Tied embedding 151936 x 2048 | n/a | 311.2M | 10.1% |
 | **Total** | 77.08M/layer | **3.086B** | |
 
 Budgets:
@@ -43,12 +45,12 @@ Budgets:
 | Change | Params removed | Fraction of total |
 |---|---|---|
 | One MLP neuron, uniform across 36 layers | 221,184 | |
-| MLP 11008 -> 8218 | 617.1M | 20.0% |
-| MLP 11008 -> 8192 | 622.9M | 20.2% |
-| MLP 11008 -> 8448 | 566.2M | 18.3% |
-| MLP 11008 -> 7936 | 679.5M | 22.0% |
+| MLP 11008 → 8218 | 617.1M | 20.0% |
+| MLP 11008 → 8192 | 622.9M | 20.2% |
+| MLP 11008 → 8448 | 566.2M | 18.3% |
+| MLP 11008 → 7936 | 679.5M | 22.0% |
 | One query head, all 36 layers (q rows + bias + o cols) | 18.9M | 0.6% |
-| 4 query heads/layer (16 -> 12, i.e. 8 -> 6 per KV group) | 75.5M | 2.4% |
+| 4 query heads/layer (16 → 12, i.e. 8 → 6 per KV group) | 75.5M | 2.4% |
 
 Head pruning buys very little. It mainly makes sense if you need prefill attention FLOPs down. It does not reduce the KV cache, because KV heads are untouched.
 
@@ -79,7 +81,7 @@ That is only **about 5.7% net reduction**. SliceGPT is a poor fit for small tied
 - The paper's MLP is non-gated (delta(X W1^T) W2), so it does not discuss SwiGLU.
 - **Aggregation:** they tested mean(abs), L2 and variance over the batch and sequence axes. Best is **batch = L2, sequence = mean** (Best Practice #2). (mean, mean) came a close second.
 - **The ModelOpt code shows exactly what is hooked** (`modelopt/torch/prune/plugins/mcore_minitron.py`, NVIDIA Model-Optimizer):
-  - MLP: hooks the **input of `linear_fc2`** (= down_proj input = silu(gate)\*up for SwiGLU). It computes `act.abs().mean(dim=0)` over seq -> `.pow(2).sum(dim=0)` over batch -> `.pow(0.5)`.
+  - MLP: hooks the **input of `linear_fc2`** (= down_proj input = silu(gate)\*up for SwiGLU). It computes `act.abs().mean(dim=0)` over seq → `.pow(2).sum(dim=0)` over batch → `.pow(0.5)`.
     - For Qwen2: **score_j = sqrt( Sum_b ( mean_s \|h_{b,s,j}\| )^2 )**, with h = silu(x W_gate^T) ⊙ (x W_up^T).
   - Heads: hooks the input of `linear_proj` (o_proj input). Each head's score is the L2 norm of its 128-dim slice. **Under GQA, query heads are ranked within each KV group** (`importance.view(n_groups, heads_per_group).argsort(dim=1)`). Group-aware trimming keeps the groups aligned.
   - Hidden size: hooks the LayerNorm outputs, aggregates the same way, and sums L2 norms over all norm hooks.
@@ -88,9 +90,9 @@ That is only **about 5.7% net reduction**. SliceGPT is a poor fit for small tied
 
 ### Training-free quality: unusable at their ratios
 
-Nemotron-4 15B -> 8B architecture (hidden 6144->4096, MLP 24576->16384) with no retraining gives LM loss **7.18** (L2, mean), against about 1.9 after training [TF]. Embedding-pruning-only variants start at loss 5.2-5.6 and all converge to 1.92 after light retraining. So Minitron importance is a ranking for "what to keep before distillation", not a training-free compressor at high ratios.
+Nemotron-4 15B → 8B architecture (hidden 6144→4096, MLP 24576→16384) with no retraining gives LM loss **7.18** (L2, mean), against about 1.9 after training [TF]. Embedding-pruning-only variants start at loss 5.2 to 5.6 and all converge to 1.92 after light retraining. So Minitron importance is a ranking for "what to keep before distillation", not a training-free compressor at high ratios.
 
-### Depth vs width (15B -> 8B, LM loss after 1.8B tokens of retraining) [REC]
+### Depth vs width (15B → 8B, LM loss after 1.8B tokens of retraining) [REC]
 
 | Variant | Params | LM loss |
 |---|---|---|
@@ -106,16 +108,16 @@ Nemotron-4 15B -> 8B architecture (hidden 6144->4096, MLP 24576->16384) with no 
 
 - **Architecture search:** fewer than 20 candidates within ±5% of the budget, each lightly retrained for about 1.8B tokens (400 steps) to stabilise the ranking. Rankings settle after about 300 steps.
 - **Distillation:** 94B tokens for each of Minitron-8B and 4B, about 40x fewer than training from scratch. Logit-only KL is enough when depth is not reduced much. Add intermediate-state losses when depth is cut a lot.
-- **Architectures:** 15B (32 layers, hidden 6144, 48 heads, 8 groups, MLP 24576) -> 8B (hidden 4096, MLP 16384, heads kept) -> 4B (hidden 3072, **24 heads**, MLP 9216).
+- **Architectures:** 15B (32 layers, hidden 6144, 48 heads, 8 groups, MLP 24576) → 8B (hidden 4096, MLP 16384, heads kept) → 4B (hidden 3072, **24 heads**, MLP 9216).
 
 ## 3. "LLM Pruning and Distillation in Practice: The Minitron Approach" (2408.11796)
 
 - **Teacher correction:** fine-tune the *teacher* for about 100B tokens on the distillation corpus first (120 warm-up steps, peak LR at 1/5 of the original). This gives more than 6% lower LM validation loss for the distilled student. Rationale: the teacher's original pretraining data differs from the distillation data. Correction can run in parallel with distillation.
   - Relevance here: if you distil on a small instruct or reasoning set, a short teacher fine-tune on that set is optional. Qwen2.5-3B-Instruct as teacher on its own outputs needs no correction.
 - **Calibration:** 1024 samples. Width aggregation: L2 over batch, mean over sequence.
-- **Llama-3.1-8B -> 4B:**
-  - Width: hidden 4096->3072, MLP 14336->9216, heads (32q/8kv) and 32 layers kept.
-  - Depth: 32 -> 16 layers (contiguous layers 16-31 removed).
+- **Llama-3.1-8B → 4B:**
+  - Width: hidden 4096→3072, MLP 14336→9216, heads (32q/8kv) and 32 layers kept.
+  - Depth: 32 → 16 layers (contiguous layers 16 to 31 removed).
   - Both are 4.5B total. **Heads were not pruned** in this paper or in MN-Minitron-8B.
 - **Distillation:** 94B tokens.
 
@@ -141,9 +143,9 @@ Teacher Llama-3.1-8B: MMLU 65.3, GSM8K 48.6.
 | IFEval | 66.8 | 79.5 |
 | MT-Bench | 6.19 | 6.88 |
 
-- **Depth-layer choice:** removing the contiguous block 16-31 gave Winogrande 0.595, against 0.50 for 16 non-contiguous layers chosen by per-layer importance. The gap persisted through distillation. This matches the Day-1 finding that contiguous 16-23 beats BI.
-- **Speed (TensorRT-LLM, FP8, H100, batch 32-64):** depth **2.7x** vs width **1.8x** (1.7x in one section) over the 8B.
-- **MN-Minitron-8B (Mistral-NeMo 12B):** hidden 5120->4096, MLP 14336->11520, 40 layers kept. Distilled on 380B tokens.
+- **Depth-layer choice:** removing the contiguous block 16 to 31 gave Winogrande 0.595, against 0.50 for 16 non-contiguous layers chosen by per-layer importance. The gap persisted through distillation. This matches the Day-1 finding that contiguous 16 to 23 beats BI.
+- **Speed (TensorRT-LLM, FP8, H100, batch 32 to 64):** depth **2.7x** vs width **1.8x** (1.7x in one section) over the 8B.
+- **MN-Minitron-8B (Mistral-NeMo 12B):** hidden 5120→4096, MLP 14336→11520, 40 layers kept. Distilled on 380B tokens.
 
 ## 4. FLAP (An et al., AAAI 2024, 2312.11983): retraining-free
 
@@ -207,10 +209,10 @@ Later papers show FLAP collapsing on GSM8K (section 8).
 
 | Model | Slicing | WikiText2 ppl | Zero-shot avg |
 |---|---|---|---|
-| Llama-2-7B dense | - | 5.47 | 69.0 |
+| Llama-2-7B dense | n/a | 5.47 | 69.0 |
 | Llama-2-7B [TF] | 20 / 25 / 30% | 6.64 / 7.24 / 8.12 | 58.2 / 55.5 / 51.5 |
-| Llama-2-7B, Alpaca RFT [REC] | 20 / 25 / 30% | - | 65.5 / 63.0 / 61.3 |
-| Phi-2 [TF] | 25% (2.8B -> about 2.2B params) | - | 54.5 (dense 72.2) |
+| Llama-2-7B, Alpaca RFT [REC] | 20 / 25 / 30% | n/a | 65.5 / 63.0 / 61.3 |
+| Phi-2 [TF] | 25% (2.8B → about 2.2B params) | n/a | 54.5 (dense 72.2) |
 
   Calibration: 1024 x 2048 tokens.
 - **Independent checks:**
@@ -248,7 +250,7 @@ Later papers show FLAP collapsing on GSM8K (section 8).
   - Rank-1 inverse update: (H_{-p})^-1 = (H^-1 - H^-1_{:,p} H^-1_{p,:} / H^-1_pp)_{-p}
 - **FFN:** prune down_proj columns in groups, with group size shrinking from 1024 to 8. **Heads:** grouped Cholesky blocks of H^-1 ("Batched Greedy Pruning").
 - **Incremental Pruning Ratio:** r_i = r_0 + (r_{n-1} - r_0) · log(i+1)/log(n). Prune deep layers more, shallow layers less.
-- Calibration: 256 x 2048 C4. 7B at 20% takes about 11-18 min and about 7 GB.
+- Calibration: 256 x 2048 C4. 7B at 20% takes about 11 to 18 min and about 7 GB.
 
 | Model, 20% | Method | WikiText2 ppl | Zero-shot avg |
 |---|---|---|---|
@@ -279,9 +281,9 @@ Later papers show FLAP collapsing on GSM8K (section 8).
 
 | Model | One-shot [TF] | After 10B tokens [REC] |
 |---|---|---|
-| Llama-3.1-8B -> 4.6B | 51.6 (uniform 4.5B: 36.1; dense 72.8) | 63.7 |
-| Qwen2.5-14B-Instruct -> 8.4B | 59.4 (uniform 56.9; dense 78.6) | 68.4 |
-| Llama-2-7B -> 2.6B | - | 62.8, vs Sheared-LLaMA 62.6 with 50B tokens |
+| Llama-3.1-8B → 4.6B | 51.6 (uniform 4.5B: 36.1; dense 72.8) | 63.7 |
+| Qwen2.5-14B-Instruct → 8.4B | 59.4 (uniform 56.9; dense 78.6) | 68.4 |
+| Llama-2-7B → 2.6B | n/a | 62.8, vs Sheared-LLaMA 62.6 with 50B tokens |
 
 - **Týr-the-Pruner** (AMD, 2503.09657): builds a supernet of locally pruned layers at several sparsities, then searches the layer-wise sparsity distribution coarse-to-fine. Claims Llama-3.1-70B at 50% keeps 97% of performance. Independently it collapses on GSM8K at 20% (Llama-3.1-8B: 3.36, per NIRVANA).
 - **Probe Pruning** (ICLR 2025, 2502.15618): *dynamic*, batch-wise channel pruning that probes a few hidden states [TF]. It does not produce a static smaller model, so it is irrelevant for a GGUF artifact.
@@ -296,9 +298,9 @@ Later papers show FLAP collapsing on GSM8K (section 8).
   - Channel: a hidden dim across all layers.
 - **Importance:** first-order Taylor I = \|ΔL\| ≈ \|(∂L/∂W)^T W\| (vector-wise), or element-wise \|g·w - ½ (g·w)²\|, where the second-order term is approximated by the Fisher diagonal. Summed over the group.
 - **Calibration:** only 10 BookCorpus samples of 128 tokens.
-- **Layer choice:** layers 1-3 and the last layer are skipped ("Block" strategy, layers 5-30 pruned at 20%). Channel pruning is worse because it cannot skip them.
+- **Layer choice:** layers 1 to 3 and the last layer are skipped ("Block" strategy, layers 5 to 30 pruned at 20%). Channel pruning is worse because it cannot skip them.
 - **Recovery:** LoRA r=8, 2 epochs on about 50k Alpaca, about 3 h on one GPU [REC].
-- **LLaMA-7B at 20%:** zero-shot 56.82 [TF] -> 60.07 [REC] (dense 63.25); ppl 19.77 -> 17.37. No reasoning benchmarks in the paper.
+- **LLaMA-7B at 20%:** zero-shot 56.82 [TF] → 60.07 [REC] (dense 63.25); ppl 19.77 → 17.37. No reasoning benchmarks in the paper.
 - **Independent GSM8K:** Llama-3.1-8B at 20% gives **4.47** (dense 48.98) [TF]. Qwen2.5-7B at 20% gives MBPP 12.4 vs 64.2 dense [TF] (NIRVANA).
 - **GQA:** supported since July 2024 for Llama-3/3.1. The README does not document the group handling.
 
@@ -334,8 +336,8 @@ Later papers show FLAP collapsing on GSM8K (section 8).
 
 - **Width-pruning dichotomy in Llama-3.2** (2512.22671):
   - Data-free GLU neuron score: peak-to-peak (max + \|min\|) of the gate row plus the same for the up row. L2 and other metrics collapsed at 10% on 1B.
-  - Llama-3.2-3B base, MLP 8192 -> about 7373 (10%): **GSM8K 26.8 -> 14.2**, MMLU 56.1 -> 43.3 [TF].
-  - IFEval rose in base models but fell for 1B-Instruct (36.4 -> 14.6 at 40%).
+  - Llama-3.2-3B base, MLP 8192 → about 7373 (10%): **GSM8K 26.8 → 14.2**, MMLU 56.1 → 43.3 [TF].
+  - IFEval rose in base models but fell for 1B-Instruct (36.4 → 14.6 at 40%).
   - Batch-1 latency *rose* 12.7% in their HF setup, which suggests unaligned dims or framework overhead.
 - **Sheared-LLaMA** (2310.06694):
   - Learned hard-concrete masks over layers, heads, intermediate and hidden dims. Lagrangian constraints force an exact target shape.
@@ -343,11 +345,11 @@ Later papers show FLAP collapsing on GSM8K (section 8).
   - 2.7B result: 32 layers, hidden 2560, MLP 6912, 20 heads; avg 56.7.
   - GSM8K only 2.4. No numbers without continued pretraining.
   - Too expensive here, apart from the idea of learned masks.
-- **Compresso** (2310.05015): learned L0 masks plus LoRA during instruction tuning, with a "collaborative" prompt. LLaMA-7B -> 5.4B, avg 59.5 (SlimGPT table) [REC].
+- **Compresso** (2310.05015): learned L0 masks plus LoRA during instruction tuning, with a "collaborative" prompt. LLaMA-7B → 5.4B, avg 59.5 (SlimGPT table) [REC].
 - **DISP-LLM** (NeurIPS 2024, 2410.11988):
   - A hypernetwork learns *different* hidden-dim index subsets per block (dimension-independent). Weights are frozen and only the selection is learned.
   - Needs index-select/add ops in the residual stream, so it is **not a standard architecture**.
-- **Bonsai** (2402.05406): forward-only perturbative pruning. Estimates module importance by regressing over sampled sub-models. Fits 7-8B at 50% on one A6000. Gradient-free, but slow.
+- **Bonsai** (2402.05406): forward-only perturbative pruning. Estimates module importance by regressing over sampled sub-models. Fits 7 to 8B at 50% on one A6000. Gradient-free, but slow.
 - **MaskLLM** (2409.17481): learnable **2:4 semi-structured** masks via Gumbel-softmax with end-to-end training. Speedup requires sparse tensor cores, so there is **no benefit in llama.cpp/CPU**. Out of scope.
 
 ## 9. Implementation constraints for Qwen2.5-3B (verified in source, Nov 2026)
@@ -363,7 +365,7 @@ Later papers show FLAP collapsing on GSM8K (section 8).
 - No `ffn_down.bias` (graph passes NULL) and no `attn_output.bias` is loaded.
 
 **GGUF per-layer support exists elsewhere:**
-- `feed_forward_length` and `attention.head_count` may be arrays (`get_key_or_arr` -> `n_ff_arr`, `n_head_arr`). Only some archs use `hparams.n_ff(i)`: `openelm` and **`deci`** (the Llama-3.1-Nemotron-51B / NVIDIA Puzzle family).
+- `feed_forward_length` and `attention.head_count` may be arrays (`get_key_or_arr` → `n_ff_arr`, `n_head_arr`). Only some archs use `hparams.n_ff(i)`: `openelm` and **`deci`** (the Llama-3.1-Nemotron-51B / NVIDIA Puzzle family).
 - `deci` also supports per-layer `n_head_kv`, optional q/k/v biases, optional `attn_output.bias` and `ffn_down.bias`, and FFN-free or attention-free layers.
 - It uses **NORM rope** (Qwen2 is NEOX), so exporting Qwen2 as `deci` or `llama` needs the Llama-converter q/k row permutation, applied to the q/k **biases** too.
 - The `llama` arch has the `n_embd_head_k * n_head` q/o shapes and optional `wo_b`/`ffn_down_b`, but a single n_ff.
@@ -375,7 +377,7 @@ Later papers show FLAP collapsing on GSM8K (section 8).
 **GQA head pruning:**
 - 16q/2kv means 8 query heads per KV group. Legal uniform choices are 14 (7/7) or 12 (6/6). Minitron ranks heads within groups.
 - DarwinLM and FASP leave K/V (and FASP also Q/K) untouched.
-- KV-head pruning (2 -> 1) is high-risk and needs training (GQA-style uptraining by mean-pooling K/V).
+- KV-head pruning (2 → 1) is high-risk and needs training (GQA-style uptraining by mean-pooling K/V).
 - Given 2.4% savings for 4 heads/layer plus the llama.cpp incompatibility, **skip head pruning**.
 
 ## 10. Width vs depth at equal budget
@@ -385,10 +387,10 @@ Later papers show FLAP collapsing on GSM8K (section 8).
 - **Before recovery [TF]:** mixed.
   - Minitron: depth+width starts with lower loss than width-only, and the ranking flips after about 200 steps.
   - Kim et al. (Shortened LLaMA, 2402.02834), LLaMA-7B at 20% after LoRA [REC]: depth (PPL criterion) 17.7 ppl / 61.9 avg vs FLAP 17.0 / 59.5 vs LLM-Pruner 17.6 / 61.8. Depth is on par at moderate ratios.
-  - With **continued pretraining** (Vicuna-7B -> 3.7B), depth reaches 16.0 ppl / 57.1 vs LLM-Pruner+LoRA 38.8 / 50.1. The width baselines were not given CPT, so this is not like-for-like.
+  - With **continued pretraining** (Vicuna-7B → 3.7B), depth reaches 16.0 ppl / 57.1 vs LLM-Pruner+LoRA 38.8 / 50.1. The width baselines were not given CPT, so this is not like-for-like.
 - **After real distillation [REC]:** width wins on reasoning.
   - Minitron-4B GSM8K: 41.2 vs 16.8 (base), 79.8 vs 71.1 (instruct).
-  - Qwen2.5-0.5B -> 0.4B (20%) with KD on Infinity-Instruct: GSM8K **48.6 (width) vs 37.7 (depth)** (dense 45.1).
+  - Qwen2.5-0.5B → 0.4B (20%) with KD on Infinity-Instruct: GSM8K **48.6 (width) vs 37.7 (depth)** (dense 45.1).
   - At 30% (0.35B): width 44.4 vs **depth 5.6**, "catastrophic performance degradation, particularly on the GSM8K task" (2504.13471).
   - Same paper: depth was about 20% faster at equal accuracy on a narrow domain task.
 
@@ -411,16 +413,16 @@ Later papers show FLAP collapsing on GSM8K (section 8).
   - The Qwen2.5-3B KV cache is small (36 x 2 x 256 x 2 B = 36.9 KB/token at fp16), so the difference is modest until long contexts.
 - **Prefill (compute-bound):** linear-layer FLOPs drop about 20% for both. Attention-score FLOPs drop only with depth or head pruning.
 
-## 11. Suggested training-free pipeline for Qwen2.5-3B (MLP-only, 11008 -> 8192 uniform)
+## 11. Suggested training-free pipeline for Qwen2.5-3B (MLP-only, 11008 → 8192 uniform)
 
 1. **Calibration set:**
    - Chat-template prompts from GSM8K, ARC and logic train splits.
    - Use the **model's own greedy responses** (self-generated traces, RESP) and mix in some generic text (e.g. 25%).
    - Collect activations on response tokens only (decode-only mask).
-   - Aim for 256-1024 sequences of 512-2048 tokens. You need far more than 11008 tokens for a well-conditioned Hessian.
+   - Aim for 256 to 1024 sequences of 512 to 2048 tokens. You need far more than 11008 tokens for a well-conditioned Hessian.
 2. **Hook the down_proj input** h = silu(g)⊙u per layer and accumulate:
-   - (a) Σ\|h\| per sequence -> Minitron score: L2 over sequences of the per-sequence mean \|h\|.
-   - (b) Σh and Σh² -> FLAP variance and mean.
+   - (a) Σ\|h\| per sequence → Minitron score: L2 over sequences of the per-sequence mean \|h\|.
+   - (b) Σh and Σh² → FLAP variance and mean.
    - (c) H = Σ h h^T (11008², fp32), for OBS or least squares.
 3. **Scores to compare.** Rank per layer, keeping the top 8192:
    - Minitron (L2, mean) activation norm.

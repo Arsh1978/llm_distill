@@ -1,5 +1,7 @@
 # Depth (layer) pruning for decoder-only LLMs: notes for Qwen2.5-3B-Instruct
 
+> **Research notes written on 22 Nov 2026, before any recovery training.** They are the source material for `reports/LLM structured pruning strategies.md`. Plans, recipes and "our current state" lines describe that date, not the final work. Final results are in the [README](../../README.md) and the [technical report](../../docs/technical_report.md).
+
 Target: Qwen2.5-3B-Instruct (36 layers, d=2048, SwiGLU 11008, GQA 16Q/2KV, tied embeddings), remove about 20% of parameters, keep GSM8K and logic reasoning.
 
 Compiled 2026-11-22. Every number below comes from the cited paper unless it is marked **[derived]** (my own arithmetic or inference) or **[unverified]** (from memory, not re-checked against a primary source).
@@ -16,27 +18,27 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
    - Gromov et al.: on Llama-2-70B, GSM8K degrades with *any* amount of pruning, while MMLU stays flat up to a cliff (arXiv 2403.17887).
    - Likelihood metrics such as ppl and multiple-choice log-likelihood hide this. Generation-based reasoning is what breaks (Song et al., arXiv 2510.02091; Shrestha et al.).
 3. **Our three selection results match the literature:**
-   - *BI picked layers 2-3 and collapsed.* BI is a local, token-averaged cosine. It is a known failure on the Qwen family: ShortGPT on Qwen1.5-14B reaches WikiText2 ppl **1237** (BlockPruner, arXiv 2406.10594), and ShortGPT on **Qwen2.5-3B** at 28 layers scores **0.175** against 0.636 dense (Kovalev & Tikhomirov, arXiv 2511.05085). Qwen2.5 massive activations are created in early FFNs (sec 2.1). Shortened LLaMA's Taylor+ works around this by protecting the first 4 and last 2 blocks.
-   - *Contiguous block 16-23 gives the best ppl (10.1).* This matches Kovalev & Tikhomirov's finding on Qwen2.5-3B ("layers 17-24 were most often identified as the least significant"). It also matches Minitron (contiguous beats per-layer selection on downstream tasks) and the 2026 exact-optimum study (with linear repair the optimum is one contiguous block).
-   - *Top-8 single-layer-ablation was worst (ppl 38.8).* This matches SLEB (one-shot scores pick interacting or consecutive blocks; iterative re-scoring fixes it) and Minitron (16 layers by per-layer importance gave Winogrande 0.50, contiguous 16-31 gave 0.595).
+   - *BI picked layers 2 to 3 and collapsed.* BI is a local, token-averaged cosine. It is a known failure on the Qwen family: ShortGPT on Qwen1.5-14B reaches WikiText2 ppl **1237** (BlockPruner, arXiv 2406.10594), and ShortGPT on **Qwen2.5-3B** at 28 layers scores **0.175** against 0.636 dense (Kovalev & Tikhomirov, arXiv 2511.05085). Qwen2.5 massive activations are created in early FFNs (sec 2.1). Shortened LLaMA's Taylor+ works around this by protecting the first 4 and last 2 blocks.
+   - *Contiguous block 16 to 23 gives the best ppl (10.1).* This matches Kovalev & Tikhomirov's finding on Qwen2.5-3B ("layers 17 to 24 were most often identified as the least significant"). It also matches Minitron (contiguous beats per-layer selection on downstream tasks) and the 2026 exact-optimum study (with linear repair the optimum is one contiguous block).
+   - *Top-8 single-layer-ablation was worst (ppl 38.8).* This matches SLEB (one-shot scores pick interacting or consecutive blocks; iterative re-scoring fixes it) and Minitron (16 layers by per-layer importance gave Winogrande 0.50, contiguous 16 to 31 gave 0.595).
    - *Layer 1 alone gives +1690 ppl.* Every exhaustive study finds the first layers critical. The Repair paper reports the first group critical "in every enumerated setting".
 4. **Practical path (my recommendation):**
    - **Selection:** pick a contiguous block, constrained to start >= 5 and end <= 33. Score candidates *after* a closed-form linear repair (ReplaceMe LS), using a **generation-relevant objective**: NLL of the dense model's own CoT answers on GSM8K-train and logic prompts, not C4 or wiki ppl.
    - **Repair:** ReplaceMe LS. It is folded into `down_proj`, so the architecture stays standard.
    - **Healing (mandatory for math):** logit-KL distillation from the dense model on self-generated reasoning traces.
-   - **Fallback:** if GSM8K will not recover, use fewer layers (4-5) plus width pruning of the MLP to reach 20%. Minitron shows width pruning keeps GSM8K far better than depth (base 41.2 vs 16.8).
+   - **Fallback:** if GSM8K will not recover, use fewer layers (4 to 5) plus width pruning of the MLP to reach 20%. Minitron shows width pruning keeps GSM8K far better than depth (base 41.2 vs 16.8).
 
 ---
 
 ## 1. Master comparison table
 
-"TF" = training-free. All results are on 7-8B models unless noted.
+"TF" = training-free. All results are on 7 to 8B models unless noted.
 
 | Method (paper) | Selection criterion | One-shot / iterative | Replacement / repair | TF? | Headline result | GSM8K / reasoning | Standard arch (HF + GGUF)? |
 |---|---|---|---|---|---|---|---|
 | **ShortGPT** (Men et al., 2403.03853) | BI = 1 - E_t cos(x_i,t , x_{i+1},t) per layer | One-shot | None (plain removal) | Yes | Llama2-7B 27.1%: avg 41.24 vs 47.78 dense (86.3% retained), MMLU 43.96 vs 45.39 | Not reported. Authors say generative tasks (XSum, C3) go to about 0 at 25% | Yes |
-| **Gromov et al.** (2403.17887) | Angular distance between input of layer l and input of l+n, last token; argmin over l | One-shot block | QLoRA healing on C4 | Selection TF, healing not | MMLU flat until cliff: about 45-55% (Llama-2), 35% (Mistral), 25% (Phi-2), **20% (Qwen)** | GSM8K degrades immediately with any pruning (Llama-2-70B) | Yes |
-| **SLEB** (Song et al., 2402.09025) | Calibration NLL with block j removed from the *current* model | **Iterative greedy** | None | Yes | Llama-2-7B 20%: wiki ppl 9.14 (dense 5.47), zero-shot avg 56.80 (dense 69.00). 1.25-1.28x speedup | Not reported | Yes |
+| **Gromov et al.** (2403.17887) | Angular distance between input of layer l and input of l+n, last token; argmin over l | One-shot block | QLoRA healing on C4 | Selection TF, healing not | MMLU flat until cliff: about 45 to 55% (Llama-2), 35% (Mistral), 25% (Phi-2), **20% (Qwen)** | GSM8K degrades immediately with any pruning (Llama-2-70B) | Yes |
+| **SLEB** (Song et al., 2402.09025) | Calibration NLL with block j removed from the *current* model | **Iterative greedy** | None | Yes | Llama-2-7B 20%: wiki ppl 9.14 (dense 5.47), zero-shot avg 56.80 (dense 69.00). 1.25 to 1.28x speedup | Not reported | Yes |
 | **Shortened LLaMA** (Kim et al., 2402.02834) | Taylor+ (abs(grad x W) summed per block, first 4 and last 2 protected) or PPL (one-block-removed) | One-shot | LoRA, or CPT for aggressive ratios | Selection TF, healing not | LLaMA-7B 20% + LoRA: PPL crit wiki 17.7 / 61.9% acc. Taylor+ 20.2 / 63.5% (dense 12.6 / 66.3%) | Not reported. PPL criterion is better for generation | Yes |
 | **Lu et al., Reassessing** (2411.15558) | 7 metrics. **Reverse-order (drop last layers)** most consistent at 25% | One-shot (iterative gives no clear gain) | **Partial-layer FT: lm_head + last 3 layers** | No (FT) | Llama-3.1-8B-It, 8/32 removed: avg 0.5807 (Alpaca) / 0.5977 (Dolly) vs 0.6299 dense. LoRA 0.5268 | Not reported (MC benchmarks only) | Yes |
 | **LaCo** (Yang et al., 2402.11187) | Greedy merge from top down while cos(final hidden) > T | Iterative merge | RDSC parameter merge | Yes | Llama2-7B 27.1%: 80.3% retained | Not reported | Yes |
@@ -47,13 +49,13 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
 | **Prune&Comp** (2507.18212) | Any (BI in paper) + iterative | Iterative | Magnitude rescaling folded into weights | Yes | Llama-3-8B, 5 layers, BI: ppl roughly halved, 93.19% QA retained (+4.01) | Not reported | Yes (claimed zero overhead) |
 | **What matters in transformers / LLM-Drop** (2406.15786) | 1 - cos(in, out) per **attention** or **MLP** sublayer | One-shot | None | Yes | Llama-3-8B, drop 8 attention: 67.4 vs 67.6. Llama-2-13B 8 attention: 68.1 vs 68.2 | Mistral-math OK below 8 attention dropped. MetaMath-7B degrades fast | **No** |
 | **BlockPruner** (2406.10594) | Iterative ppl over 2L sublayers (MHA, MLP) | Iterative | None | Yes | Llama2-7B 22%: avg 60.17 vs ShortGPT 58.18. Qwen1.5-14B: 60.45 vs ShortGPT 44.72 | Not reported | **No** |
-| **Exact optima / Rgs** (Su et al., 2610.30552) | Greedy search scored *after* LS repair. Rfs second-order score | Iterative (SLEB cost) | ReplaceMe-style LS, ridge | Yes | Ppl 20-66% lower than ReplaceMe. Qwen3-1.7B 7/28: 37.7 vs 53.7 | Task-objective variant up to +25 pts (MC tasks) | Yes |
+| **Exact optima / Rgs** (Su et al., 2610.30552) | Greedy search scored *after* LS repair. Rfs second-order score | Iterative (SLEB cost) | ReplaceMe-style LS, ridge | Yes | Ppl 20 to 66% lower than ReplaceMe. Qwen3-1.7B 7/28: 37.7 vs 53.7 | Task-objective variant up to +25 pts (MC tasks) | Yes |
 | **J-BI** (2611.00015) | BI after Jacobian-lens transport | One-shot | None | Yes | Qwen3-8B k=8: acc 44.7 vs BI 38.2, ppl 40.7 vs 202 | **GSM8K about 0 for both** (Qwen3-8B 0.00 / 0.03) | Yes |
 | **Accuracy-based relevance** (Hinostroza et al., 2605.14075, ICLR'26) | Actual task-accuracy drop per removal, greedy | Iterative | None | Yes | Llama-3-8B 25%: MMLU 58.04 vs cosine 44.07 (dense 65.11) | "Minimal" GSM8K degradation after 2 blocks. Cosine hurts GSM8K | Yes |
 | **Iterative layer-wise distillation** (Kovalev & Tikhomirov, 2511.05085) | Task-score drop per removal, re-scored after each FT | Iterative + KD | KL(logits) + MSE(hidden) FT | No | **Qwen2.5-3B** 36 to 28 layers: 0.574 vs 0.636 dense (ShortGPT: 0.175, iter-BI+FT 0.352) | Not evaluated | Yes |
-| **SHIFT-LLM** (2608.25068) | Any (6 criteria tested) | - | Linear Residual Adapter (closed-form LS, affine) at each cut | Yes | Up to +15.7 pts on Llama-3.1-8B-Instruct | Not reported | Probably not (adapter); unclear |
-| **XMerge** (2609.02083) | Relative magnitude + angular change | One-shot | Local refit of adjacent block | Local fit only | Top on 6 of 7 backbones (0.5-8B Llama/Qwen) at k=4 | Not reported | Yes ("no architectural changes") |
-| **Ghosted Layers** (2605.15491, NeurIPS'26) | Any | - | Unconstrained closed-form linear operator at boundary | Yes | Beats LinearPatch and other TF recovery "in most settings" | Not reported | Likely extra op; unclear |
+| **SHIFT-LLM** (2608.25068) | Any (6 criteria tested) | n/a | Linear Residual Adapter (closed-form LS, affine) at each cut | Yes | Up to +15.7 pts on Llama-3.1-8B-Instruct | Not reported | Probably not (adapter); unclear |
+| **XMerge** (2609.02083) | Relative magnitude + angular change | One-shot | Local refit of adjacent block | Local fit only | Top on 6 of 7 backbones (0.5 to 8B Llama/Qwen) at k=4 | Not reported | Yes ("no architectural changes") |
+| **Ghosted Layers** (2605.15491, NeurIPS'26) | Any | n/a | Unconstrained closed-form linear operator at boundary | Yes | Beats LinearPatch and other TF recovery "in most settings" | Not reported | Likely extra op; unclear |
 | **Minitron depth** (2408.11796) | Winogrande acc. of contiguous 16-layer drops | One-shot | 94B-token KD | No | Llama-3.1-8B to 4B-Depth (32 to 16 layers) | Base GSM8K **16.8 (depth) vs 41.2 (width)**. After instruct 71.11 vs 79.76 | Yes |
 
 ---
@@ -67,7 +69,7 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
 - **Known failure modes:**
   - **It is local.** It scores how much a block rotates its own input, not whether that change matters downstream (J-BI paper 2611.00015; Hinostroza et al. 2605.14075). Cosine-vs-actual-drop correlation: Pythia R=-0.46, Mistral -0.23, OLMo -0.15. It misranks layer relevance in 93.8% of pairwise cases.
   - **It is unstable on Qwen.** ShortGPT on Qwen1.5-14B gives WikiText2 ppl 1237 and avg 44.72 (BlockPruner gets 60.45). On Qwen2.5-3B at 28/36 layers it scores 0.175 vs 0.636 dense, worse than every other method compared (2511.05085). J-BI paper, Qwen3-8B k=8: BI ppl 202. Gemma-3-12B: about 1.6e6.
-  - **Massive activations and attention sinks: probable mechanism for our early-layer pick [derived/inference].** Massive activations are created by a specific early "step-up" FFN block and carried by the residual stream to the end, where "step-down" blocks cancel them (Sun, Canziani, LeCun, Zhu 2026, arXiv 2603.05498). In their numbering (odd = attention, even = FFN, 1-based), Qwen2.5-7B step-up blocks are 8 and 10, meaning the **FFNs of layers 3 and 4 (0-based)**. Llama-2-7B and Llama-3-8B use block 4 (FFN of layer 1). Attention sinks form in the layer after emergence. A step-up layer writes a huge value into a few dimensions of only the BOS or delimiter tokens. When BI averages cosine over all tokens, that one token's drastic change is diluted, so the layer *looks* redundant (low BI). Removing it destroys the sink that every later attention layer relies on. Qwen2.5-3B is likely similar, with step-up around layers 2-4. **Check this:** log max|h| per layer on the BOS token. Never remove the step-up layer(s) or the final step-down layers.
+  - **Massive activations and attention sinks: probable mechanism for our early-layer pick [derived/inference].** Massive activations are created by a specific early "step-up" FFN block and carried by the residual stream to the end, where "step-down" blocks cancel them (Sun, Canziani, LeCun, Zhu 2026, arXiv 2603.05498). In their numbering (odd = attention, even = FFN, 1-based), Qwen2.5-7B step-up blocks are 8 and 10, meaning the **FFNs of layers 3 and 4 (0-based)**. Llama-2-7B and Llama-3-8B use block 4 (FFN of layer 1). Attention sinks form in the layer after emergence. A step-up layer writes a huge value into a few dimensions of only the BOS or delimiter tokens. When BI averages cosine over all tokens, that one token's drastic change is diluted, so the layer *looks* redundant (low BI). Removing it destroys the sink that every later attention layer relies on. Qwen2.5-3B is likely similar, with step-up around layers 2 to 4. **Check this:** log max|h| per layer on the BOS token. Never remove the step-up layer(s) or the final step-down layers.
   - **Fixes from the literature:**
     - Protect the first ~4 and last ~2 layers (Shortened LLaMA Taylor+).
     - Use downstream-aware scores (J-BI, accuracy-drop).
@@ -80,16 +82,16 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
 - **Healing:** QLoRA (4-bit) on C4, 164M or 328M tokens (about 5000 steps, global batch 16). Cosine LR, 100 warmup steps. LoRA on FFN modules. Default rank 64; tuned ranks: Llama-2-7B r=2, Mistral-7B r=4, Llama-2-70B r=8. Peak LR 3e-4 (Phi-2 2e-4, Mistral 3e-6, 70B 3e-5).
 - **Models:** Llama-2 7/13/70B, Qwen 7/14B (Qwen-1), Mistral-7B, Phi-2.
 - **MMLU vs GSM8K:**
-  - MMLU and BoolQ are flat, then fall sharply to random. The MMLU transition comes at about 45-55% pruned (Llama-2), 35% (Mistral), 25% (Phi-2), and **about 20% (Qwen)**. The Qwen family is the *least* robust, and our 22% sits right at that cliff.
+  - MMLU and BoolQ are flat, then fall sharply to random. The MMLU transition comes at about 45 to 55% pruned (Llama-2), 35% (Mistral), 25% (Phi-2), and **about 20% (Qwen)**. The Qwen family is the *least* robust, and our 22% sits right at that cliff.
   - Healing adds a little on MMLU and more on BoolQ. Healing mainly repairs C4 loss and ppl.
   - **GSM8K (CoT) degrades immediately with any pruning** (Llama-2-70B). There is no flat region. Knowledge-QA tolerance does not transfer to multi-step reasoning.
-- **Our result (16-23, ppl 10.1, math 0%)** fits this exactly. A good ppl and MMLU-like proxy does not guarantee multi-step generation.
+- **Our result (16 to 23, ppl 10.1, math 0%)** fits this exactly. A good ppl and MMLU-like proxy does not guarantee multi-step generation.
 
 ### 2.3 SLEB (Song et al., ICML 2024, arXiv 2402.09025)
 - **Metric:** score(j) = -(1/K) sum_k log p(w_k | w_<k) evaluated with block j removed from the **current** pruned model M'. Remove the lowest-scoring block, then repeat until the target count is reached. Calibration: 128 random WikiText-2 train samples (eval length 2048).
 - **Why iterative:**
   - Metric 1 (1-cos, BI-like) gives a large ppl blow-up.
-  - Metric 2 (ppl scored once on the dense model) picks consecutive blocks (OPT-6.7B: 3-8, 10) and degrades.
+  - Metric 2 (ppl scored once on the dense model) picks consecutive blocks (OPT-6.7B: 3 to 8, 10) and degrades.
   - Metric 3 (iterative) picks non-consecutive blocks (6,7,3,24,18,30,11) and keeps ppl low. This mirrors our single-layer-ablation failure.
 - **Results:** Llama-2-7B 20%: C4 ppl 12.32 (dense 7.26), wiki 9.14 (5.47), zero-shot avg 56.80 (69.00). Speedup 1.28x prompt, 1.25x generation (A100). LoRA (r=8, Alpaca, 1 epoch) lifts it to C4 10.50 and avg 61.07. No GSM8K.
 - **Cost:** Llama-2-7B 20% = 113 s on 1 A100. 13B = 279 s. 70B = about 1.5 h on 2 GPUs.
@@ -99,7 +101,7 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
 - **Taylor:** weight-level importance |dL/dW * W| (first-order, second-order omitted), aggregated to the output-neuron level and summed over the block. **Taylor+** adds a heuristic that never prunes the first 4 or last 2 blocks; plain Taylor and Magnitude remove early blocks and collapse. **PPL criterion:** remove each block in turn and measure calibration ppl. **One-shot ranking**; the authors argue the retraining choice matters more than iterative vs one-shot.
 - **Retraining:**
   - LoRA: r=8, lr 1e-4, bs 64, 2 epochs on 50K refined Alpaca. About 2 h on 1 A100 for 7B at 20%.
-  - CPT: full-parameter on SlimPajama, 8 H100, 6-12 days.
+  - CPT: full-parameter on SlimPajama, 8 H100, 6 to 12 days.
 - **Results (LLaMA-7B, LoRA):**
   - 20%: PPL criterion wiki 17.7 / avg 61.9%. Taylor+ 20.2 / 63.5% (dense 12.6 / 66.3%).
   - 35%: PPL 23.1 / 55.2%. Taylor+ 33.2 / 55.4%.
@@ -123,25 +125,25 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
 - **Released models:** Llama-3.1-6.3B-It-Alpaca / -Dolly: 8 of 32 layers removed, FT on Alpaca-cleaned (12.74M tokens) or Dolly-15k (14.96M tokens). Scores 0.5807 / 0.5977 vs 0.6299 dense. Dataset choice matters: an MMLU-train FT gave 0.4165.
 - **Gaps:** no GSM8K or generation eval; their qualitative generations look partly incoherent. Shrestha et al. 2026 later tested reverse-order on generative reasoning and found weak recovery.
 - **Qwen2.5-3B caveat [derived]:** with tied embeddings, "train lm_head" also trains the input embedding. Either freeze the embedding (train only the last layers) or untie it (+311M params on disk, which defeats the purpose). Last 3 layers = 231M trainable params, about 3.7 GB of fp32 Adam state, which fits a T4.
-- **Our evidence vs theirs:** our data says deep-but-not-last (16-23) is the low-ppl block, and Kovalev & Tikhomirov say final layers are "highly undesirable" to remove on Qwen2.5-3B. Treat reverse-order as a cheap baseline to compare against after healing, not the default.
+- **Our evidence vs theirs:** our data says deep-but-not-last (16 to 23) is the low-ppl block, and Kovalev & Tikhomirov say final layers are "highly undesirable" to remove on Qwen2.5-3B. Treat reverse-order as a cheap baseline to compare against after healing, not the default.
 
-### 2.7 Accuracy/task-based and exact-search criteria (2025-2026)
+### 2.7 Accuracy/task-based and exact-search criteria (2025 to 2026)
 - **Hinostroza et al. (ICLR'26, 2605.14075):**
   - Relevance = real accuracy drop when a layer is removed, applied greedily with re-scoring.
   - Llama-3-8B 25%: MMLU 58.04 vs cosine 44.07 (dense 65.11). GSM8K shows "minimal degradation" after 2 blocks with the accuracy criterion, while cosine hurts GSM8K.
   - Cost: 4.6 h vs 8.6 min (L40S).
 - **Su et al., "Repair Changes Which Layers to Remove: Exact Optima for Depth Pruning" (2610.30552):**
   - Exhaustive enumeration of about 53k pruned models (Qwen3-1.7B, Gemma-3-4B, Llama-3.1-8B-Instruct, Qwen3-14B, plus a 27B check).
-  - Without repair, the optimum is split into 2-3 runs, and the best contiguous block can be up to 588% worse (Qwen3-1.7B, 6 groups). **With LS repair, the optimum becomes one contiguous block** (or a block plus a short run).
-  - ReplaceMe's cosine pick is 11-189% worse than the repaired optimum.
-  - Greedy search scored on the repaired model (Rgs, SLEB cost) gives ppl 20-66% lower than ReplaceMe. A task-objective version (Rgs-T, CE of the correct option on 200 items/task) is up to +25 pts.
+  - Without repair, the optimum is split into 2 to 3 runs, and the best contiguous block can be up to 588% worse (Qwen3-1.7B, 6 groups). **With LS repair, the optimum becomes one contiguous block** (or a block plus a short run).
+  - ReplaceMe's cosine pick is 11 to 189% worse than the repaired optimum.
+  - Greedy search scored on the repaired model (Rgs, SLEB cost) gives ppl 20 to 66% lower than ReplaceMe. A task-objective version (Rgs-T, CE of the correct option on 200 items/task) is up to +25 pts.
   - **The first layer is never removable** (a run starting at layer 0 cannot be repaired), and the first group was critical in every setting.
   - **Key lesson:** choose layers under the repair you will deploy, with the objective you care about.
 - **Kovalev & Tikhomirov (2511.05085), directly on Qwen2.5-3B:**
   - Method: iterative removal by task-score drop, with KD after each removal (KL on logits / 100 + MSE on hidden states).
   - 36 to 28 layers (2.47B): 0.574 vs 0.636 dense, about 9.7% drop (Qwen2.5-1.5B: 0.601). 24 layers: 0.519.
   - Baselines at 28 layers: ShortGPT 0.175, iterative BI 0.142, iterative removal without KD 0.179, iterative BI + FT 0.352.
-  - Layers 17-24 were most often least significant.
+  - Layers 17 to 24 were most often least significant.
   - Benchmarks are MMLU plus Russian/translation tasks, **no GSM8K**.
   - Code: github.com/kaengreg/layer-wise_distillation. Model: kaengreg/Qwen2.5-2B-layerwise-distilled.
 
@@ -163,7 +165,7 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
 - GeLaCo (evolutionary layer compression, 2507.10059).
 - GPTailor (cut and stitch layers across fine-tuned variants, 2506.20480).
 - "Layer as Puzzle Pieces" (layer concatenation, 2510.15304).
-- XMerge (2609.02083): cross-axis selection plus local reconstruction of the adjacent block, Llama/Qwen 0.5-8B, never collapsed across 14 settings.
+- XMerge (2609.02083): cross-axis selection plus local reconstruction of the adjacent block, Llama/Qwen 0.5 to 8B, never collapsed across 14 settings.
 
 ---
 
@@ -175,7 +177,7 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
   - **LS closed form:** T* = (M^T M)^-1 M^T (L_{i+n} - Y_i). Only the 2048x2048 Gram matrix M^T M and the cross term need to be accumulated, so it streams over any number of tokens. Optional ridge alpha.
   - **Cosine objective:** maximize cos(M_i T, L_{i+n} - Y_i). No closed form; Adam, lr 1e-4, bs 1024, 10 epochs. This needs stored activations.
 - **Fold:** T is merged into layer i's `down_proj` (W_down' = T^T W_down in HF `nn.Linear` convention **[derived]**). **The architecture is unchanged**, just n fewer layers. Qwen2 `down_proj` has no bias, so the fold is exact.
-- **Calibration:** about 1k-16k samples. Instruction data (SlimOrca) beat web text (FineWeb). Accuracy is stable from about 1k samples; ppl keeps improving with more. Rule of thumb: about d^2 tokens (about 4M for d=2048 **[derived]**).
+- **Calibration:** about 1k to 16k samples. Instruction data (SlimOrca) beat web text (FineWeb). Accuracy is stable from about 1k samples; ppl keeps improving with more. Rule of thumb: about d^2 tokens (about 4M for d=2048 **[derived]**).
 - **Results (training-free, 25%):**
   - Llama-3-8B-Instruct: cosine 90.9% rel. perf, ppl 15.88. LS 89.9%, ppl 20.23. UIDL (Gromov, no heal) 82.5%, ppl 2217.
   - Llama-2-7B: 92.5% vs LLM-Streamline (healed) 92.0%, LaCo 82.7%.
@@ -204,7 +206,7 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
 - **Architecture:** **not standard** as published (an extra GEMM). See sec 6 for an exact fold that breaks tied embeddings.
 - **Code:** github.com/chenxinrui-tsinghua/LinearPatch.
 
-### Other 2025-2026 training-free repair modules
+### Other 2025 to 2026 training-free repair modules
 - **Prune&Comp (2507.18212):** estimates the magnitude gap from removing a layer and rescales the remaining weights offline (zero runtime overhead), inside an iterative prune-and-compensate loop. Llama-3-8B 5 layers: ppl about halved, 93.19% QA retained, +4.01 over BI baseline.
 - **SHIFT-LLM (2608.25068):** "Linear Residual Adapter" at each cut (identity + closed-form LS affine correction), low-rank or mergeable across consecutive cuts. Up to +15.7 pts on Llama-3.1-8B-Instruct, 5 families, 6 selection criteria. Whether it folds into standard weights is unclear from the abstract.
 - **Ghosted Layers (2605.15491, NeurIPS'26):** unconstrained closed-form linear boundary-alignment operator, claimed optimal for the alignment objective and better than LinearPatch.
@@ -218,7 +220,7 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
   - Score each sublayer by 1 - cos(input, output), one-shot (iterative is about the same).
   - Attention is highly redundant. Llama-2-13B, 8 attention dropped: 68.1 vs 68.2. Llama-3-8B, 8 dropped: 67.4 vs 67.6. Mistral-7B, 12 dropped: 67.3 vs 70.3 at 1.40x. Llama-2-70B, 40/80 dropped: 71.5 vs 73.9 at 1.48x.
   - Block and MLP drop degrade fast: Llama-2-13B, 8 blocks gives 60.7.
-  - Joint drop removes attention first (up to about 14-18 layers), then MLP.
+  - Joint drop removes attention first (up to about 14 to 18 layers), then MLP.
   - Deeper (not last) attention layers go first.
   - **GSM8K:** MetaMath-Mistral-7B holds below 8 attention layers dropped, breaks format at 10, fails at 12. MetaMath-7B (Llama-2) degrades quickly.
   - KV cache is halved when half the attention layers are dropped.
@@ -269,31 +271,31 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
 **Assumptions:**
 - fp16 weights take about 6.2 GB.
 - A forward pass costs about 2 x 3.1e9 = 6.2 GFLOP per token.
-- A T4 sustains roughly 15-25 TFLOPS in fp16 HF prefill, so about 3-4k tokens/s.
+- A T4 sustains roughly 15 to 25 TFLOPS in fp16 HF prefill, so about 3 to 4k tokens/s.
 - One "eval" = 64 samples x 512 tokens = 32k tokens, about 10 s.
 - T4 lacks native bf16, so run in fp16 and watch for inf/NaN from massive activations. Upcast RMSNorm and logits, and check the BOS-token hidden norms.
 
 | Method | Work | Approx. T4 time |
 |---|---|---|
-| BI / angular distance / cosine block search | 1 forward with `output_hidden_states` | 1-3 min |
-| Single-layer ablation ppl (36 evals) | 36 x eval | 6-10 min |
-| Contiguous block of n=8 by real ppl (29 candidate starts) | 29 x eval | 5-8 min |
-| SLEB iterative, 8 layers | 260 evals (cache the prefix before the earliest candidate to save about 30-50%) | 45-75 min (at 32k tokens/eval). Several hours at SLEB's 128 x 2048 |
-| Taylor (activation-gradient form) | 1 fwd + bwd over calibration, with gradient checkpointing | 5-15 min |
-| ReplaceMe LS | Stream about 1-4M tokens, accumulate M^T M (2048^2, fp64) and M^T(L - Y), solve 2048x2048 | 10-25 min. Solve under 1 s |
-| ReplaceMe cosine | Store about 0.5M tokens x 2 x 2048 fp16 (about 4 GB), Adam on T | 15-30 min |
-| Su et al. Rgs (greedy scored after LS repair) | About 260 x (LS fit + eval). LS stats can be reused since the cut boundaries are the same | 1-3 h |
+| BI / angular distance / cosine block search | 1 forward with `output_hidden_states` | 1 to 3 min |
+| Single-layer ablation ppl (36 evals) | 36 x eval | 6 to 10 min |
+| Contiguous block of n=8 by real ppl (29 candidate starts) | 29 x eval | 5 to 8 min |
+| SLEB iterative, 8 layers | 260 evals (cache the prefix before the earliest candidate to save about 30 to 50%) | 45 to 75 min (at 32k tokens/eval). Several hours at SLEB's 128 x 2048 |
+| Taylor (activation-gradient form) | 1 fwd + bwd over calibration, with gradient checkpointing | 5 to 15 min |
+| ReplaceMe LS | Stream about 1 to 4M tokens, accumulate M^T M (2048^2, fp64) and M^T(L - Y), solve 2048x2048 | 10 to 25 min. Solve under 1 s |
+| ReplaceMe cosine | Store about 0.5M tokens x 2 x 2048 fp16 (about 4 GB), Adam on T | 15 to 30 min |
+| Su et al. Rgs (greedy scored after LS repair) | About 260 x (LS fit + eval). LS stats can be reused since the cut boundaries are the same | 1 to 3 h |
 | Accuracy/generation-based greedy (GSM8K subset as objective) | 260 x short generation eval | Many hours. Use NLL of dense-model CoT answers as a cheap proxy instead |
-| LLM-Streamline replacement FFN/layer | 30k samples MSE training | About 3-6 h (1 h on A100) |
-| Partial-layer FT (last 3 layers, embedding frozen) | 231M trainable, fp32 Adam about 3.7 GB + activations | About 10-15M tokens in about 3-6 h |
-| QLoRA healing (Gromov-scale, 164M tokens) | - | Days on T4. Not feasible; use 5-20M tokens of targeted data |
-| KD on self-generated GSM8K CoT (e.g. 7.5k problems x a few samples, about 5-10M tokens) | Teacher logits precomputed (top-k) or teacher on CPU/offline | About 3-8 h |
+| LLM-Streamline replacement FFN/layer | 30k samples MSE training | About 3 to 6 h (1 h on A100) |
+| Partial-layer FT (last 3 layers, embedding frozen) | 231M trainable, fp32 Adam about 3.7 GB + activations | About 10 to 15M tokens in about 3 to 6 h |
+| QLoRA healing (Gromov-scale, 164M tokens) | n/a | Days on T4. Not feasible; use 5 to 20M tokens of targeted data |
+| KD on self-generated GSM8K CoT (e.g. 7.5k problems x a few samples, about 5 to 10M tokens) | Teacher logits precomputed (top-k) or teacher on CPU/offline | About 3 to 8 h |
 
 ---
 
 ## 8. What helps reasoning survive (evidence-ranked)
 
-1. **Healing on reasoning-shaped, self-generated data is required for GSM8K**, and recovery is partial even then. Shrestha et al. (2602.01997), BI with 7-8 layers removed:
+1. **Healing on reasoning-shaped, self-generated data is required for GSM8K**, and recovery is partial even then. Shrestha et al. (2602.01997), BI with 7 to 8 layers removed:
    - Task-aligned full FT on 59.8k self-generated GSM8K solutions (2 epochs): Qwen2.5-7B-Instruct 2.1% to **65.2%** (dense 89.4%), Llama-3.1-8B-It 0.9% to 51.5% (dense 79.3%).
    - QLoRA was comparable to full FT for Qwen.
    - RLVR on top gave small, unstable gains.
@@ -305,11 +307,11 @@ Compiled 2026-11-22. Every number below comes from the cited paper unless it is 
 5. **Distillation loss:** KL on dense-model logits beat MSE on features (LinearPatch, Kovalev & Tikhomirov). The best Qwen2.5-3B recipe was KL/100 + MSE on the hidden states of the last trainable layer and the final layer.
 
 ### Suggested experiment ladder for Qwen2.5-3B (about 20%, 8 layers)
-- **A.** Plain removal of 16-23 (done): ppl 10.1, math 0%. This is the baseline.
-- **B.** Same block plus ReplaceMe LS repair (SlimOrca or the dense model's own chat outputs, about 1-4M tokens). Measure ppl, the 50-question eval and GSM8K. Expect better ppl; math will probably still be near 0 (no paper shows training-free GSM8K survival at 20%+).
+- **A.** Plain removal of 16 to 23 (done): ppl 10.1, math 0%. This is the baseline.
+- **B.** Same block plus ReplaceMe LS repair (SlimOrca or the dense model's own chat outputs, about 1 to 4M tokens). Measure ppl, the 50-question eval and GSM8K. Expect better ppl; math will probably still be near 0 (no paper shows training-free GSM8K survival at 20%+).
 - **C.** Repair-aware block search: for each start s in [5, 28], with blocks constrained to [5, 33], fit LS and score NLL on dense-model GSM8K/logic CoT completions. Optionally run greedy Rgs for split patterns, or the Rfs second-order score (1 fwd + 1 bwd).
-- **D.** Heal with KD (KL on logits from dense Qwen2.5-3B-Instruct) on self-generated GSM8K-train and logic CoT. Train with LoRA on all layers, or full FT of the layers around the cut plus the last 2-3 layers (embedding frozen because it is tied). Compare with Lu et al.'s reverse-order baseline under the same healing.
-- **E.** If GSM8K after D stays far below the dense model, try 4-5 layers depth plus MLP-intermediate width pruning to reach 20%, and compare.
+- **D.** Heal with KD (KL on logits from dense Qwen2.5-3B-Instruct) on self-generated GSM8K-train and logic CoT. Train with LoRA on all layers, or full FT of the layers around the cut plus the last 2 to 3 layers (embedding frozen because it is tied). Compare with Lu et al.'s reverse-order baseline under the same healing.
+- **E.** If GSM8K after D stays far below the dense model, try 4 to 5 layers depth plus MLP-intermediate width pruning to reach 20%, and compare.
 
 ---
 

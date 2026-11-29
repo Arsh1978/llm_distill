@@ -1,6 +1,6 @@
 # Compressing Qwen2.5-3B-Instruct for edge devices
 
-This repository holds the code, evaluation data and results of a three-day engineering challenge: take an open-weight LLM, make it structurally smaller and faster, and keep as much of its reasoning ability as possible. The long-term target is a model of 300 to 700 MB that runs locally on a phone.
+This repository holds the code, evaluation data and results of an engineering challenge: take an open-weight LLM, make it structurally smaller and faster, and keep as much of its reasoning ability as possible. The long-term target is a model of 300 to 700 MB that runs locally on a phone.
 
 Starting from **Qwen2.5-3B-Instruct**, we built two models:
 
@@ -51,7 +51,8 @@ What these numbers say:
 | `data/` | Evaluation sets, speed prompts, and the LoRA training data (`distill.jsonl`). The 1.5 GB distillation corpus is not in git; it is rebuilt by `scripts/build_kd_mix.py`. |
 | `results/` | Every evaluation output (per question and summary), training logs, benchmark tables. See [Result files](#result-files). |
 | `checksums/` | sha256 and sizes of every model file, plus checksums and statistics of the distillation corpus. |
-| `docs/day1_report.md` | The Day 1 write-up (architecture analysis and depth pruning). |
+| `docs/technical_report.md` | The full technical report: method, every result, trade-offs and answers to the presentation questions. |
+| `docs/layer_pruning_report.md` | The first write-up: architecture analysis and the failed attempt at removing whole layers. |
 | `reports/`, `research_notes/` | The literature review on structured pruning that guided the method choice. |
 | `notebooks/` | The Colab and Kaggle notebooks used before we moved to a dedicated GPU server. |
 | `requirements.txt`, `requirements-vllm.txt` | Python packages for the training and evaluation environments. |
@@ -140,7 +141,7 @@ There are three question sets, all built with a fixed seed from public test spli
 
 | File | Questions | Contents | Used for |
 |---|---|---|---|
-| `data/eval_set.jsonl` | 50 | 15 math (GSM8K), 15 logic (BBH), 10 multistep (BBH), 10 knowledge and instruction following (ARC plus 5 hand-written checks) | Day 1 and the first strategy comparison. It matches the brief's minimum, but one question is 2 points, too coarse to rank close candidates. |
+| `data/eval_set.jsonl` | 50 | 15 math (GSM8K), 15 logic (BBH), 10 multistep (BBH), 10 knowledge and instruction following (ARC plus 5 hand-written checks) | The layer pruning tests and the first strategy comparison. It matches the brief's minimum, but one question is 2 points, too coarse to rank close candidates. |
 | `data/eval_set_700.jsonl` | 700 | 150 GSM8K, 150 BBH logic, 100 BBH multistep, 150 ARC-Challenge (knowledge), 150 IFEval | Stages A, B and C of the 3B and the training checkpoints. Keeps the 45 benchmark items of the 50-question set. |
 | `data/eval_set_rif700.jsonl` | 700 | 250 IFEval, 150 GSM8K, 200 BBH logic, 100 BBH multistep. No knowledge questions. | The final benchmark ("reasoning and instruction following"), all precisions, all models. It is `eval_set_700` minus ARC plus 150 new questions from the same sources (`eval_set_rif_new150.jsonl`). Knowledge (ARC) is reported separately. |
 
@@ -148,7 +149,7 @@ BBH logic covers `logical_deduction_three_objects`, `boolean_expressions` and `w
 
 A second, cheaper signal guided the pruning decisions: **self perplexity**. The original 3B answers a set of GSM8K-train and ARC-train prompts and only its correct answers are kept (282 of 320). A model's perplexity on 70 held-out answers from that set measures how well it can still produce the original model's reasoning. It ranked pruning candidates correctly where perplexity on generic text ranked them almost backwards (see step 4).
 
-### 3. Day 1: removing whole layers did not work
+### 3. First attempt: removing whole layers did not work
 
 The first attempt removed 8 of the 36 layers (20% of parameters). `scripts/compare_layer_selection.py` tried four ways to choose them and measured each pruned model:
 
@@ -159,7 +160,7 @@ The first attempt removed 8 of the 36 layers (20% of parameters). `scripts/compa
 | Contiguous block with the smallest angular distance (Gromov et al. 2024) | 16 to 23 | 10.12 |
 | The 8 layers whose single removal hurt least | 3 to 7, 10, 17, 19 | 38.76 |
 
-On the 50 questions the original scored 88%, the Block Influence choice 10%, and the best block 14%. The block-pruned model still wrote fluent text, but its arithmetic chains broke and it often never wrote the final answer. Two lessons came out of this. Per-layer scores mislead: layers 2 and 3 barely change the direction of the hidden state, yet removing them broke the model, because (as `scripts/massive_activations.py` later showed) from layer 2 on the first token carries values near 2,900 against 11 to 21 elsewhere, and those layers create them. And layer damage does not add up: the 8 individually cheapest layers were the worst set together. Details are in `docs/day1_report.md`.
+On the 50 questions the original scored 88%, the Block Influence choice 10%, and the best block 14%. The block-pruned model still wrote fluent text, but its arithmetic chains broke and it often never wrote the final answer. Two lessons came out of this. Per-layer scores mislead: layers 2 and 3 barely change the direction of the hidden state, yet removing them broke the model, because (as `scripts/massive_activations.py` later showed) from layer 2 on the first token carries values near 2,900 against 11 to 21 elsewhere, and those layers create them. And layer damage does not add up: the 8 individually cheapest layers were the worst set together. Details are in `docs/layer_pruning_report.md`.
 
 ### 4. Seven strategies at the same 20% budget
 
@@ -356,7 +357,7 @@ The brief asks to separate the gains from the runtime, from pruning and from qua
 | Quantization | ours44-kd f16 | ours44-kd Q4_K_M | 6.67 to 18.0 tok/s (2.7 times) | 4.25 to 2.60 GB |
 | **All three** | 3B, PyTorch fp32 | ours44-kd, llama.cpp Q4_K_M | **12.9 times** | **5 times less** |
 
-The runtime row also includes the change from fp32 to f16, since llama.cpp has no fp32 path we used; the Hugging Face baseline was measured on Day 1 with different prompts, so its time to first token (5.4 s) is not directly comparable. Pruning gives 1.75 times for a 44% parameter cut, a little less than the 1.79 that pure memory bandwidth would predict, because attention and the embedding were not pruned. Quantization and pruning multiply: the pruned model gains from 4-bit just as much as the original does.
+The runtime row also includes the change from fp32 to f16, since llama.cpp has no fp32 path we used; the Hugging Face baseline was measured earlier with different prompts, so its time to first token (5.4 s) is not directly comparable. Pruning gives 1.75 times for a 44% parameter cut, a little less than the 1.79 that pure memory bandwidth would predict, because attention and the embedding were not pruned. Quantization and pruning multiply: the pruned model gains from 4-bit just as much as the original does.
 
 ## Pruning a big model or distilling a small one
 
@@ -451,7 +452,7 @@ python rescore.py A50                                                           
 | `build_eval_set.py`, `build_eval_set_700.py`, `build_eval_set_rif700.py` | Build the three question sets from public test splits with fixed seeds |
 | `run_eval.py` | Runs a question set on a model (transformers, vLLM, or a llama.cpp server) and scores it |
 | `rescore.py` | Rescores saved answers after a scorer or label fix |
-| `layer_importance.py`, `compare_layer_selection.py`, `prune_layers.py`, `massive_activations.py` | Day 1 depth pruning and its diagnostics |
+| `layer_importance.py`, `compare_layer_selection.py`, `prune_layers.py`, `massive_activations.py` | Depth (layer) pruning and its diagnostics |
 | `pruning.py` | All pruning strategies: layer removal, angular blocks, greedy removal, ReplaceMe, Minitron width pruning, least-squares compensation |
 | `run_pruning_experiment.py` | Runs one named pruning recipe and saves a standard Qwen2 model |
 | `make_self_calibration.py` | The model's own correct answers, used as pruning calibration data |
@@ -462,7 +463,7 @@ python rescore.py A50                                                           
 | `recover_kd_big.py` | Large-scale logit distillation: packing, flex_attention, segments, resume, token budget, self-tests |
 | `build_speed_prompts.py`, `bench_speed.py` | The fixed speed prompts and the speed and memory benchmark against a llama-server |
 | `analyze_bench.py`, `summarize_speed.py` | The final accuracy and speed tables |
-| `make_colab_notebook.py` | Builds the self-contained Colab notebook used on Day 1 |
+| `make_colab_notebook.py` | Builds the self-contained Colab notebook used for the layer pruning tests |
 
 ## Result files
 
@@ -480,7 +481,7 @@ Every evaluation writes `eval_<tag>.jsonl` (one line per question: prompt id, fu
 | `V_rif` / `L_rif` / `L_new` | The final benchmark in vLLM / in llama.cpp / only its 150 new questions |
 | `kd15` | The edge model (ours15-kd) |
 
-The number in the tag is the question set (`50` or `700`). Other files: `exp_<recipe>.json` (pruning statistics and perplexities), `recover_<tag>.json` and `kdbig_<tag>.json` (training curves and held-out numbers), `speed_<device>_<model>_summary.json` and `llamabench_<device>_<model>.json` (speed), `bench_accuracy_all.json` and `bench_speed_all.json` (final tables). `results/` itself holds the Day 1 and Colab/Kaggle runs and the laptop CPU benchmarks; `results/run2/results/` holds everything from the GPU server.
+The number in the tag is the question set (`50` or `700`). Other files: `exp_<recipe>.json` (pruning statistics and perplexities), `recover_<tag>.json` and `kdbig_<tag>.json` (training curves and held-out numbers), `speed_<device>_<model>_summary.json` and `llamabench_<device>_<model>.json` (speed), `bench_accuracy_all.json` and `bench_speed_all.json` (final tables). `results/` itself holds the layer pruning tests, the Colab and Kaggle runs and the laptop CPU benchmarks; `results/run2/results/` holds everything from the GPU server.
 
 ## Licenses
 

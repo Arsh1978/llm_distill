@@ -1,5 +1,7 @@
 # Qwen-specific pruning results and engineering constraints (Qwen2.5-3B-Instruct focus)
 
+> **Research notes written on 22 Nov 2026, before any recovery training.** They are the source material for `reports/LLM structured pruning strategies.md`. Plans, recipes and "our current state" lines describe that date, not the final work. Final results are in the [README](../../README.md) and the [technical report](../../docs/technical_report.md).
+
 Compiled 2026-11-22. Target: Qwen2.5-3B-Instruct (36 layers, hidden 2048, FFN 11008, 16 Q / 2 KV heads, head_dim 128, qkv bias, no o_proj bias, tied embeddings, RMSNorm, RoPE theta 1e6, vocab 151936).
 
 Evidence labels used throughout:
@@ -13,9 +15,9 @@ Evidence labels used throughout:
 
 ## 0. Key takeaways for this project
 
-1. **In Qwen2.5-3B, Block Influence (BI) ranks the massive-activation layer (layer 2) as the most removable layer.** [LOCAL-RUN] Layer 2's MLP writes the attention-sink activation: on token 0 the residual stream at channel 318 jumps from 36 to about 2,560. BI averages over all tokens, so this one-token event barely registers, and layer 2 gets BI 0.040, the lowest in the model. The BI-v1 removal set in this repo (`results/pruning_info_bi_v1.json`: layers 2, 3, 19–23, 34) removes both layer 2 and layer 3, the layer that keeps amplifying the sink. That is a plausible contributor to the collapse to 10%. Removing layer 2 alone, or layers 2 and 3, still produced coherent greedy output on a GSM8K prompt, but the sink magnitude fell from 2,928 to 422 and then to 215. Published work on Qwen2.5-7B reports the same pattern: removing layer 2 causes sharp drops, incoherence and repetition (§2).
+1. **In Qwen2.5-3B, Block Influence (BI) ranks the massive-activation layer (layer 2) as the most removable layer.** [LOCAL-RUN] Layer 2's MLP writes the attention-sink activation: on token 0 the residual stream at channel 318 jumps from 36 to about 2,560. BI averages over all tokens, so this one-token event barely registers, and layer 2 gets BI 0.040, the lowest in the model. The BI-v1 removal set in this repo (`results/pruning_info_bi_v1.json`: layers 2, 3, 19 to 23, 34) removes both layer 2 and layer 3, the layer that keeps amplifying the sink. That is a plausible contributor to the collapse to 10%. Removing layer 2 alone, or layers 2 and 3, still produced coherent greedy output on a GSM8K prompt, but the sink magnitude fell from 2,928 to 422 and then to 215. Published work on Qwen2.5-7B reports the same pattern: removing layer 2 causes sharp drops, incoherence and repetition (§2).
 2. **Layers 0, 1 and 35 must never be removed.** [LOCAL-RUN + repo data] Layer 0 has BI 0.95. Ablating layer 1 alone raises perplexity by 1,690, and generation collapses into digit and garbage strings; layer 1 is where the sink first forms. Layer 35 has BI 0.47 and is the layer that cancels the massive activation before the final norm: the residual max drops from 2,160 to 116. Layers 30 and 35 also host secondary MLP spikes of about 2,000.
-3. **Published Qwen layer pruning is brutal on GSM8K without heavy recovery.** On Qwen2.5-7B-Instruct, removing 7 of 28 layers with BI and then fine-tuning recovers only 27–42% of baseline GSM8K, and even ~94B tokens of Minitron-style distillation leaves the analogous Llama model at 49% retention [PAPER, NYU 2026]. ShortGPT, SliceGPT and one-shot pruning give 0 on GSM8K for Qwen2.5-7B even after RL recovery [PAPER, PTL 2026]. The only near-lossless Qwen2.5-7B result uses iterative prune-then-tune with 64 GPU-hours of recovery: 85.7 to 84.9 GSM8K at about 40% fewer parameters [PAPER, PTL].
+3. **Published Qwen layer pruning is brutal on GSM8K without heavy recovery.** On Qwen2.5-7B-Instruct, removing 7 of 28 layers with BI and then fine-tuning recovers only 27 to 42% of baseline GSM8K, and even ~94B tokens of Minitron-style distillation leaves the analogous Llama model at 49% retention [PAPER, NYU 2026]. ShortGPT, SliceGPT and one-shot pruning give 0 on GSM8K for Qwen2.5-7B even after RL recovery [PAPER, PTL 2026]. The only near-lossless Qwen2.5-7B result uses iterative prune-then-tune with 64 GPU-hours of recovery: 85.7 to 84.9 GSM8K at about 40% fewer parameters [PAPER, PTL].
 4. **Hugging Face constraint [LOCAL-RUN]: stock `Qwen2ForCausalLM` needs every layer to have the same width.** `intermediate_size` must be an int, a list is rejected by the strict dataclass validation. `per_layer_config` exists in transformers 5.x, but Qwen2 modeling reads the global attribute and raises `AmbiguousGlobalPerLayerAttributeError`. Uniform Q-head pruning works if you add `head_dim: 128` to config.json. That key is accepted, round-trips through save/load, and the attention and rotary code read it.
 5. **llama.cpp constraint [CODE-READ]: the `qwen2` GGUF architecture hard-codes the Q and O projections to `n_embd x n_embd`.** That means `n_head * head_dim` must equal `hidden_size`, so **pruning Q heads, or shrinking the hidden size while keeping the heads, breaks `qwen2` GGUF loading**. What converts cleanly as `qwen2`:
    - fewer layers;
@@ -28,19 +30,19 @@ Evidence labels used throughout:
 
 ---
 
-## 1. Published results of pruning Qwen-family models (2024–2026)
+## 1. Published results of pruning Qwen-family models (2024 to 2026)
 
 | Source (date) | Model | Method / amount | Result | Label |
 |---|---|---|---|---|
 | Shrestha et al., *On the Limits of Layer Pruning for Generative Reasoning in LLMs*, arXiv 2602.01997 (v4, Aug 2026, NYU Abu Dhabi) | Qwen2.5-7B-Instruct (28 layers) | BI or "reverse-order" pruning at 25%, and BI removing 7 layers for GSM8K/RLVR. Recovery via SFT (Alpaca, Dolci), SGR (self-generated responses, QLoRA), full FT, and RLVR | **GSM8K retention (fraction of baseline):** Reverse+Alpaca 0.012, BI+Alpaca 0.097, BI+Dolci 0.270, SGR 0.329, SGR+RLVR 0.418. **Task-aligned full FT on self-generated GSM8K:** 89.4% → 2.1% after pruning → peak 65.2% after FT. For reference, Llama-3.1-Minitron-4B-Depth (~94B distillation tokens + SGR) reaches only 23.9% GSM8K (49.2% retention) | [PAPER] |
 | Same paper, layer-level analysis | Qwen2.5-7B-Instruct | Single-layer removal | Early layers in Qwen "can be removed with minimal effect", **except** that removing **layer 2** coincides with a sharp drop and more repetition. Removing **layer 23** sharply increases parenthesis-matching errors. Removing deeper layers in Qwen causes frequent arithmetic failures. Layer 0 is skipped as always destructive | [PAPER] |
-| Nepal et al., *Layer Importance for Mathematical Reasoning is Forged in Pre-Training and Invariant after Post-Training*, arXiv 2506.22638 (2025) | Qwen2.5-7B base / Instruct / R1-Distill-Qwen-7B / Open-Reasoner-Zero-7B; 1.5B and 3B Instruct in the appendix | Single-layer ablation, evaluated on GSM8K / MATH500 | For Qwen, "ablating the first layer breaks fluency". Qwen2.5-7B base has its biggest drop at **layer 2**, with incoherent output. **Layer 23** is the critical math layer: output stays coherent but makes arithmetic errors. Math accuracy collapses by 60–80% when critical layers are removed, versus 10–30% for TriviaQA. Critical layers stay **invariant** across instruct tuning, distillation and RL, and sit at "relatively similar positions" across 1.5B/3B/7B (indices not given in the text) | [PAPER] |
+| Nepal et al., *Layer Importance for Mathematical Reasoning is Forged in Pre-Training and Invariant after Post-Training*, arXiv 2506.22638 (2025) | Qwen2.5-7B base / Instruct / R1-Distill-Qwen-7B / Open-Reasoner-Zero-7B; 1.5B and 3B Instruct in the appendix | Single-layer ablation, evaluated on GSM8K / MATH500 | For Qwen, "ablating the first layer breaks fluency". Qwen2.5-7B base has its biggest drop at **layer 2**, with incoherent output. **Layer 23** is the critical math layer: output stays coherent but makes arithmetic errors. Math accuracy collapses by 60 to 80% when critical layers are removed, versus 10 to 30% for TriviaQA. Critical layers stay **invariant** across instruct tuning, distillation and RL, and sit at "relatively similar positions" across 1.5B/3B/7B (indices not given in the text) | [PAPER] |
 | Zhao et al., *Gradually Compacting LLMs for Reasoning Like a Boiling Frog* (PTL), arXiv 2602.04919 (Feb 2026) | Qwen2.5-7B | Iterative prune-tune loop: FFN-neuron (width) plus whole-layer (depth) pruning, ~40% fewer parameters, recovery by continual pre-training on CoT data or GRPO | **GSM8K 85.7 → 84.9**, MATH-500 61.0 → 61.2, Minerva 26.1 → 24.1, with 64 GPU-hours of recovery. **ShortGPT, SliceGPT and Prune-Once score 0 on all math benchmarks even after RL recovery.** CT-only gives GSM8K 70.9, and CT + RL-Zero gives 86.9. The authors note that Qwen's strong math makes recovery with open data hard | [PAPER] |
 | Kwek & Yin, *COMPACT*, arXiv 2509.06836 (v3, Oct 2025; IJCAI 2026) | Qwen2.5-0.5B | Joint vocabulary trimming of rare tokens and FFN-channel pruning, training-free; standard architecture is kept | GSM8K 34.9 → 28.7 at 11% pruning (vocab 151936 → 99968, FFN 4864 → 4736), 26.3 at 20%, 0.5 at 37% (vocab 49536, FFN 3456). "GSM8K collapses for all baselines at only 10% pruning." Self-data distillation recovers GSM8K from 0.5 to 11.3 at 37% | [PAPER] |
 | Shopkhoev et al., *ReplaceMe*, arXiv 2505.02819 (NeurIPS 2025) | Qwen2.5-7B-Instruct | Remove 7 contiguous layers and replace them with a linear map fitted on slim_orca calibration data, no training | ppl 7.92 and avg-acc 0.591 with the cosine/approx loss, versus ppl 10.60 and 0.580 with the original loss. The extracted text has no Qwen baseline numbers. The authors claim it consistently beats UIDL on Qwen2.5-7B | [PAPER] |
 | NVIDIA blog, *Pruning and distilling LLMs using TensorRT Model Optimizer* (7 Oct 2025) | Qwen3-8B (36 layers) | Depth: 36 → 24 layers (~6B), with the layers chosen automatically from 1,024 calibration samples. Width: hidden 4096 → 3584 and FFN 12288 → 9216 (~6B). Distilled from Qwen3-8B on ~90B ClimbMix tokens, about 6K H100-hours | Depth-pruned 6B: **MMLU 72.5 vs Qwen3-4B's 70.0**, and 30% faster than the 4B (FP8, TRT-LLM). No width-variant results and no GSM8K reported. Base models only. Note that width pruning is generally more accurate while depth pruning gives more latency gain | [BLOG] |
-| NVIDIA Megatron-Bridge docs (`modelopt/pruning`, v0.4–0.6) | Qwen3-8B → 6B example | Minitron NAS-style search | Defaults: 1,024 samples from nemotron-post-training-dataset-v2, at most 20% depth and at most 40% width per hyperparameter, top-10 candidates ranked by MMLU. Exports a HF checkpoint. "Knowledge Distillation is required to recover the performance." | [DOCS] |
-| Kim et al., *Rethinking Layer Redundancy: Calibration Matters More Than Search*, arXiv 2604.24938 (v3, May 2026) | Qwen3-8B | Remove 7 or 9 blocks, comparing search algorithms and calibration sets, no fine-tuning | Zero-shot average 74.09 dense → 56–62 (M=7) and 52–60 (M=9). The calibration configuration matters more than the search algorithm, and perplexity is a weak proxy for reasoning. Search methods agree poorly on Qwen3 (0.36) | [PAPER] |
+| NVIDIA Megatron-Bridge docs (`modelopt/pruning`, v0.4 to 0.6) | Qwen3-8B → 6B example | Minitron NAS-style search | Defaults: 1,024 samples from nemotron-post-training-dataset-v2, at most 20% depth and at most 40% width per hyperparameter, top-10 candidates ranked by MMLU. Exports a HF checkpoint. "Knowledge Distillation is required to recover the performance." | [DOCS] |
+| Kim et al., *Rethinking Layer Redundancy: Calibration Matters More Than Search*, arXiv 2604.24938 (v3, May 2026) | Qwen3-8B | Remove 7 or 9 blocks, comparing search algorithms and calibration sets, no fine-tuning | Zero-shot average 74.09 dense → 56 to 62 (M=7) and 52 to 60 (M=9). The calibration configuration matters more than the search algorithm, and perplexity is a weak proxy for reasoning. Search methods agree poorly on Qwen3 (0.36) | [PAPER] |
 | Chen et al., *SimDiff*, arXiv 2604.19520 (Apr 2026) | Qwen2.5-0.5B / 1.5B / 3B | Depth pruning (8, 10 or 12 layers), compared against ShortGPT | Qwen2.5-3B with 12 layers removed: SimDiff 41.42 vs ShortGPT 37.26 average. **Caution:** the extracted 3B rows duplicate the 1.5B numbers exactly, which suggests a table-extraction or paper error. Verify before citing | [PAPER, low confidence] |
 | Gromov et al., *The Unreasonable Ineffectiveness of the Deeper Layers*, arXiv 2403.17887 (2024) | Qwen (1.x) family | Prune deep blocks with angular distance, then QLoRA heal | The Qwen family shows a sharp MMLU transition to random at roughly 20% pruned. **GSM8K degrades immediately at any pruning level** | [SNIPPET] |
 | ShortGPT (Men et al., ACL Findings 2025) | Llama2 / Baichuan2 (not Qwen) | BI pruning at 25% | GSM8K and generative tasks fall off sharply, which motivated ShortGPT-gen | [PAPER, via snippet] |
@@ -50,8 +52,8 @@ Evidence labels used throughout:
 - From an HF API search for "qwen2.5 pruned" (90 hits, all with few downloads and almost no model cards):
   - `StreetMath/Qwen2.5-3B-pruned-9-Layers` (no card, ~2B params, F16).
   - `friendshipkim/Qwen2.5-14B-Instruct-pruned-h1664-i6656-…`: uniform **width** pruning of hidden and intermediate size, plain `Qwen2ForCausalLM`, transformers 4.46.3. It shows hidden and FFN width pruning stays loadable as stock Qwen2.
-  - `layerfuse/qwen2.5-7b-laco-pruned-*`: LaCo layer merging to 14–24 layers.
-  - `paloalma/Qwen-2.5-72B-Instruct-Pruned`: mergekit passthrough with `layer_range [0,49]` and `[59,79]`. The end is exclusive, so this drops layers 49–58 **and the final layer 79**, which is a probable bug.
+  - `layerfuse/qwen2.5-7b-laco-pruned-*`: LaCo layer merging to 14 to 24 layers.
+  - `paloalma/Qwen-2.5-72B-Instruct-Pruned`: mergekit passthrough with `layer_range [0,49]` and `[59,79]`. The end is exclusive, so this drops layers 49 to 58 **and the final layer 79**, which is a probable bug.
   - `ra225/Qwen2.5-7B-pruned-{50..90}p-rmsnorm-finetuned`.
   - Several Russian/coding vocab- or layer-trimmed 0.5B models.
   - `TheGardener/MLP-Embedding-Block-pruned-Qwen2.5-0.28B`.
@@ -71,16 +73,16 @@ Setup: bf16 on CPU, one GSM8K chat prompt (68 tokens), forward hooks on `down_pr
 | 0 | 9.4 | 22 | |
 | 1 | 36 (tok 0, ch 318) | 17 | Sink starts here (channel 318 on token 0) |
 | **2** | **2,560 (tok 0, ch 318)** | **4,288 (tok 0, ch 3189)** | **Massive-activation ("ME") layer**: the MLP writes the sink |
-| 3–4 | 2,768–2,816 | 370, 100 | Keep amplifying the sink |
-| 5–29 | ~2,830–2,930 plateau | 5–73 | "Jump-and-plateau" pattern, as reported for Qwen2.5 by Chen et al. 2026 |
+| 3 to 4 | 2,768 to 2,816 | 370, 100 | Keep amplifying the sink |
+| 5 to 29 | ~2,830 to 2,930 plateau | 5 to 73 | "Jump-and-plateau" pattern, as reported for Qwen2.5 by Chen et al. 2026 |
 | **30** | 2,416 (last tokens) | **2,032 (tok 0)** | Second MLP spike |
-| 31–34 | 2,400 → 2,160 | 56–98 | |
+| 31 to 34 | 2,400 → 2,160 | 56 to 98 | |
 | **35** | **116** | **1,896** | Final layer **cancels** the massive activation before the final norm |
 
 The repo's existing data on the same model (`results/layer_selection.json`, 512-token calibration, baseline ppl 5.58):
 - BI: L0 = 0.95, L35 = 0.47, L1 = 0.099, **L2 = 0.040, the lowest of all**. The next lowest are L21 (0.044), L22 (0.046) and L19 (0.049).
 - Single-layer ablation Δppl: **L1 = +1,690**. All other layers are below +3.1. The largest after L1 are L33 (+3.04), L34 (+2.70), L32 (+2.41), L31 (+2.17), L12 (+2.05) and L27 (+2.05). L3 (+0.56) and L4 (+0.72) are the smallest.
-- Candidate 8-layer sets: BI {2,3,19–23,34} gives ppl 18.5. BI-protect {17–23,34} gives 15.1. A **contiguous block {16–23} gives 10.1**. The single-ablation top-8 {3–7,10,17,19} gives 38.8. This reproduces the literature: summing independent single-layer scores fails, and a contiguous mid-depth block is best.
+- Candidate 8-layer sets: BI {2,3,19 to 23,34} gives ppl 18.5. BI-protect {17 to 23,34} gives 15.1. A **contiguous block {16 to 23} gives 10.1**. The single-ablation top-8 {3 to 7,10,17,19} gives 38.8. This reproduces the literature: summing independent single-layer scores fails, and a contiguous mid-depth block is best.
 
 Ablation probe [LOCAL-RUN], greedy, 40 new tokens on the GSM8K prompt:
 
@@ -93,17 +95,17 @@ Ablation probe [LOCAL-RUN], greedy, 40 new tokens on the GSM8K prompt:
 
 **Interpretation:**
 - The **existence** of the sink (set up by layer 1) is critical.
-- Its **magnitude**, set by layers 2–3, is partly redundant on a single prompt.
+- Its **magnitude**, set by layers 2 to 3, is partly redundant on a single prompt.
 - But layer 2 is a high-risk choice once combined with other removals. The literature on Qwen2.5-7B also finds that removing layer 2 causes incoherence and repetition.
 
-Recommendation: **protect layers {0, 1, 2, 3, 34, 35}** and probably 30, and search for removal blocks only inside roughly layers 4–29. Validate on generation (GSM8K), not on perplexity alone.
+Recommendation: **protect layers {0, 1, 2, 3, 34, 35}** and probably 30, and search for removal blocks only inside roughly layers 4 to 29. Validate on generation (GSM8K), not on perplexity alone.
 
 ### 2b. Literature on Qwen massive activations and attention sinks
 - **Chen et al., *Measuring Maximum Activations in Open LLMs*, arXiv 2605.15572 (Jun 2026)** [PAPER]. Global max \|activation\|:
   - Qwen2.5-1.5B: 7,968; Qwen2.5-7B: 13,248; Qwen2.5-32B: 30,848; Qwen2.5-VL-7B: 8,256.
   - Qwen3-1.7B: 14,208; Qwen3-8B: 17,664; Qwen3-32B: 35,328; Qwen3-30B-A3B MoE: 1,512.
 
-  Qwen2.5 shows a "jump-and-plateau" profile (rises sharply early, then stays high), and the residual stream carries the global max in 22 of 24 checkpoints. No per-layer index is given for Qwen. My 3B measurement (peak ~4.3–4.9k at L2) fits below the 1.5B figure. Note that model size and prompt both differ, so this is not a contradiction.
+  Qwen2.5 shows a "jump-and-plateau" profile (rises sharply early, then stays high), and the residual stream carries the global max in 22 of 24 checkpoints. No per-layer index is given for Qwen. My 3B measurement (peak ~4.3 to 4.9k at L2) fits below the 1.5B figure. Note that model size and prompt both differ, so this is not a contradiction.
 - **"ME layer" mechanism** (arXiv 2605.08504, 2026) [SNIPPET]: massive activations arise in one early layer from the RMSNorm plus FFN weights, and propagate through the residual stream to create attention sinks. Sun et al. (arXiv 2603.05498) [SNIPPET]: spike tokens and channels act as implicit bias parameters, and the normalization configuration controls them.
 - **Qwen2.5-Omni sink dims** (arXiv 2603.14337) [SNIPPET]: outlier and sink dimensions overlap, with dims 458 and 2570 most prominent. Those are for a different hidden size, so don't map them to the 3B's channel 318.
 - **Super weights** (Yu et al., arXiv 2411.07191, 2024): zeroing one scalar can destroy Llama. A **2026 replication (arXiv 2607.08733) found that zeroing the top-magnitude `down_proj` entries in Qwen2.5-1.5B-Instruct had no measurable effect** [SNIPPET]. Magnitude alone does not locate Qwen's super weights. For width pruning, this means: **don't trust magnitude/Wanda scores for the channels feeding the sink. Explicitly protect `down_proj` input channel 3189 in L2 (and the analogous L30 and L35 channels) and residual channel 318.** (Hidden-size pruning must never drop channel 318.)
@@ -119,7 +121,7 @@ Recommendation: **protect layers {0, 1, 2, 3, 34, 35}** and probably 30, and sea
 
 | Quirk | Facts | Pruning implication |
 |---|---|---|
-| **QKV bias** | `q_proj/k_proj/v_proj` have `bias=True`, `o_proj` has `bias=False`, and the MLP has no biases [CODE-READ + LOCAL-RUN, transformers 5.23.0 `modeling_qwen2.py` lines 181–184] | Head pruning must slice the bias vectors together with the weight rows. The K bias is known to be large in Qwen (sink-related; general knowledge, not re-verified here). Layer removal is unaffected |
+| **QKV bias** | `q_proj/k_proj/v_proj` have `bias=True`, `o_proj` has `bias=False`, and the MLP has no biases [CODE-READ + LOCAL-RUN, transformers 5.23.0 `modeling_qwen2.py` lines 181 to 184] | Head pruning must slice the bias vectors together with the weight rows. The K bias is known to be large in Qwen (sink-related; general knowledge, not re-verified here). Layer removal is unaffected |
 | **GQA 16:2** | 8 Q heads per KV group | Q-head pruning must keep the Q count divisible by the KV count. [LOCAL-RUN] Using 3 Q heads with 2 KV heads fails inside SDPA with a shape error. Prune in whole multiples of the group, for example 16 → 12 means 6 per group. Pruning KV heads 2 → 1 is drastic (halves KV capacity). KV cache is already tiny: 36 layers × 2 × 2 heads × 128 × 2 bytes = **36 KB/token in fp16** [ESTIMATE] |
 | **Tied embeddings** | `tie_word_embeddings: true`. [LOCAL-RUN] `save_pretrained` writes **no `lm_head.weight`** to safetensors. `_tied_weights_keys = {"lm_head.weight": "model.embed_tokens.weight"}` [CODE-READ]. GGUF stores only `token_embd`, and llama.cpp reuses it as the output layer (`TENSOR_DUPLICATED`) [CODE-READ qwen2.cpp/llama.cpp] | Any edit to `lm_head` (LoRA on lm_head, vocab surgery on one side) is silently lost or mirrored, because both names share one tensor. If you untie (e.g. to distill the head), set `tie_word_embeddings: false` and save `lm_head` explicitly, which adds 311M parameters. llama-quantize gives the tied `token_embd` the *output* quant type (Q6_K by default for k-quant ftypes) because it is also the LM head [CODE-READ llama-quant.cpp] |
 | **Huge vocab** | config vocab 151,936 (the tokenizer has about 151.6k real tokens; the rest are padding rows). Embedding = 151,936 × 2048 = **311.2M parameters = 10.1% of 3.086B** [ESTIMATE, matches the card's 3.09B total / 2.77B non-embedding] | Logits are big: 512 tokens × 151,936 × 4 bytes = **311 MB per sequence in fp32**. For calibration, use the hidden states and skip the LM head (`logits_to_keep=1`, or call `model.model(...)`). For KD over the full vocab, use top-k logits. See §7 for vocab trimming |
@@ -204,9 +206,9 @@ The converter is now split: `convert_hf_to_gguf.py` is only an entry point, and 
 
 ## 6. Vocab trimming for Qwen2.5
 
-- **Size impact on the 3B** [ESTIMATE]: each 10k tokens removed saves 20.5M parameters (0.66%). Trimming 151,936 → 64k saves about 180M (5.8%), and → 32k saves about 245M (7.9%). It is **tied, so it is counted once**. In a Q4_K_M GGUF that is roughly 0.1–0.15 GB saved out of ~2 GB. The payoff is much bigger for the 0.5B, where the embedding is about 136M of ~494M.
+- **Size impact on the 3B** [ESTIMATE]: each 10k tokens removed saves 20.5M parameters (0.66%). Trimming 151,936 → 64k saves about 180M (5.8%), and → 32k saves about 245M (7.9%). It is **tied, so it is counted once**. In a Q4_K_M GGUF that is roughly 0.1 to 0.15 GB saved out of ~2 GB. The payoff is much bigger for the 0.5B, where the embedding is about 136M of ~494M.
 - **Evidence:**
-  - COMPACT on Qwen2.5-0.5B [PAPER]: 151,936 → 49,536 changes the tokenization of only 3.5–5.7% of words on the benchmarks, with small accuracy loss at moderate ratios.
+  - COMPACT on Qwen2.5-0.5B [PAPER]: 151,936 → 49,536 changes the tokenization of only 3.5 to 5.7% of words on the benchmarks, with small accuracy loss at moderate ratios.
   - A cross-tokenizer KD paper [SNIPPET, arXiv 2512.14954]: trimming Qwen2.5-1.5B-Instruct to 16k tokens shrinks the LM head from 445 MB to 45 MB, about 13.5% of memory.
   - Tools: `asahi417/lm-vocab-trimmer`, the HF blog "Introduction to Trimming" (lbourdois), and NVIDIA TensorRT-Edge-LLM `reduce-vocab` (Qwen support, `input_aware` method; you supply the mapping).
 - **Engineering gotchas** (general knowledge plus the code reads above; not executed here):
@@ -225,12 +227,12 @@ The converter is now split: `convert_hf_to_gguf.py` is only an entry point, and 
 |---|---|---|
 | Weights in fp16 | 3.086B × 2 bytes = **6.17 GB** (2.47B after removing 8 layers = 4.94 GB) | ESTIMATE (parameter counts from the repo's `pruning_info_bi_v1.json`) |
 | Forward FLOPs, 512 tokens | ≈ 2 × 3.09e9 × 512 ≈ **3.2 TFLOP** (+ <5% attention) | ESTIMATE |
-| Forward time, 512 tokens, batch 1 | ≈ **0.1–0.2 s** at a realistic 20–35 TFLOPS of the 65 peak | ESTIMATE |
-| 64 × 512-token calibration (BI, angular, Wanda statistics) | ≈ **10–20 s** of GPU time, plus about 25 s model load | ESTIMATE |
+| Forward time, 512 tokens, batch 1 | ≈ **0.1 to 0.2 s** at a realistic 20 to 35 TFLOPS of the 65 peak | ESTIMATE |
+| 64 × 512-token calibration (BI, angular, Wanda statistics) | ≈ **10 to 20 s** of GPU time, plus about 25 s model load | ESTIMATE |
 | Single-stream decode upper bound | 6.17 GB ÷ 320 GB/s ≈ 19 ms/token, so **≤ ~50 tok/s** (memory-bound) | ESTIMATE |
 | KV cache | 36 KB/token in fp16, so batch 16 × 1k tokens ≈ 0.6 GB | ESTIMATE |
 | Logits | fp32 full-vocab logits are **311 MB per 512-token sequence**. Batch 8 means 2.5 GB, which often dominates calibration memory. Avoid computing them | ESTIMATE |
-| Measured in this repo | 50-question eval (GSM8K/ARC/logic), **batched 16, fp16 T4: 77.6 s total**, 88% accuracy. Model load ≈ 21–24 s | LOCAL (results/eval_A_original_gpu_summary.json; that file's `dtype: "float32"` field is hard-coded in `run_eval.py` line 185 and is wrong for the GPU run) |
+| Measured in this repo | 50-question eval (GSM8K/ARC/logic), **batched 16, fp16 T4: 77.6 s total**, 88% accuracy. Model load ≈ 21 to 24 s | LOCAL (results/eval_A_original_gpu_summary.json; that file's `dtype: "float32"` field is hard-coded in `run_eval.py` line 185 and is wrong for the GPU run) |
 | CPU reference (this laptop, Ryzen 5 5600U) | fp16 CPU forward of 512 tokens took **101 s** (fp16 on CPU is slow, so use fp32/bf16 on CPU) | LOCAL-RUN |
 | Distillation on a T4 | Teacher (6.2 GB fp16) + student (~4.9 GB) + LoRA/optimizer state + activations fits in 15 GB only with short sequences (≤512), gradient checkpointing and top-k teacher logits. Alternatives: precompute teacher outputs offline, or use self-generated-response SFT (the NYU paper's SGR) | ESTIMATE + PAPER |
 | Not available on a T4 | FlashAttention-2 (needs Ampere or newer); use SDPA. Native bf16. Full fine-tuning of 3B (Adam ≈ 16 bytes/param ≈ 49 GB) | general knowledge |
@@ -239,7 +241,7 @@ The converter is now split: `convert_hf_to_gguf.py` is only an entry point, and 
 
 ## 8. Open questions and unverified items
 - The `llama`-arch relabel route for a head-pruned Qwen2.5 and the `deci`-arch route for per-layer widths are **code-read only**. Neither has been converted and checked with `llama-perplexity`.
-- I could not read Qwen's own critical-layer indices for 1.5B/3B in arXiv 2506.22638 (they are only in figures). This repo's 3B data (L1 catastrophic, L2/L3 sink amplifiers, L30/L35 spikes, late layers 31–34 with the largest Δppl) is the best available evidence.
+- I could not read Qwen's own critical-layer indices for 1.5B/3B in arXiv 2506.22638 (they are only in figures). This repo's 3B data (L1 catastrophic, L2/L3 sink amplifiers, L30/L35 spikes, late layers 31 to 34 with the largest Δppl) is the best available evidence.
 - The local probes used one or two prompts and greedy decoding. The {2} and {2,3} removals look coherent on one prompt, but that is not proof of safety. Evaluate on the 50-question set.
 - The SimDiff Qwen2.5-3B numbers look duplicated from the 1.5B rows. Gromov et al.'s Qwen "~20% transition" is snippet-level only.
 
