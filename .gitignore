@@ -13,3 +13,4 @@ data/kd_mix/
 *.bin
 # duplicate of data/distill.jsonl
 results/run2/data/distill.jsonl
+demo/logs/

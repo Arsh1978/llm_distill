@@ -33,20 +33,22 @@ What these numbers say:
 1. [Repository layout](#repository-layout)
 2. [Models and checksums](#models-and-checksums)
 3. [Quick start](#quick-start)
-4. [How the work was done](#how-the-work-was-done)
-5. [Full results](#full-results)
-6. [Pruning a big model or distilling a small one](#pruning-a-big-model-or-distilling-a-small-one)
-7. [Limitations](#limitations)
-8. [Reproducing everything](#reproducing-everything)
-9. [Script reference](#script-reference)
-10. [Result files](#result-files)
-11. [Licenses](#licenses)
+4. [Local demo](#local-demo)
+5. [How the work was done](#how-the-work-was-done)
+6. [Full results](#full-results)
+7. [Pruning a big model or distilling a small one](#pruning-a-big-model-or-distilling-a-small-one)
+8. [Limitations](#limitations)
+9. [Reproducing everything](#reproducing-everything)
+10. [Script reference](#script-reference)
+11. [Result files](#result-files)
+12. [Licenses](#licenses)
 
 ## Repository layout
 
 | Path | What it holds |
 |---|---|
 | `scripts/` | All Python code: analysis, pruning, data generation, recovery training, evaluation, benchmarks. Every script starts with a docstring that explains what it does and how to call it. |
+| `demo/` | The local demo: a web page that runs the original and the compressed models side by side on the CPU (see [Local demo](#local-demo)). |
 | `pipelines/` | The shell scripts that ran each stage on the GPU server and on the laptop, in order (`00_` to `08_`, plus two `laptop_` scripts). `env.sh` holds the shared paths and helpers. |
 | `data/` | Evaluation sets, speed prompts, and the LoRA training data (`distill.jsonl`). The 1.5 GB distillation corpus is not in git; it is rebuilt by `scripts/build_kd_mix.py`. |
 | `results/` | Every evaluation output (per question and summary), training logs, benchmark tables. See [Result files](#result-files). |
@@ -110,6 +112,38 @@ python run_eval.py ../models/gguf/ours15-kd-Q4_K_M.gguf my_run --eval-set eval_s
 ```
 
 The answers go to `results/eval_my_run.jsonl` and the scores to `results/eval_my_run_summary.json`.
+
+## Local demo
+
+`demo/app.py` is a small local web app for trying the original and the optimized models side by side. Everything runs on your own CPU through llama.cpp; nothing is sent over the internet.
+
+**Setup** (once):
+
+1. `pip install -r requirements.txt` (the demo itself only needs `psutil` and `requests`; `lm-eval` is used to check IFEval answers).
+2. Download the llama.cpp release b12808 for your system from <https://github.com/ggml-org/llama.cpp/releases/tag/b12808> and unzip it into `tools/llama-b12808-cpu/` (or point to it with `--llama-bin`).
+3. Put the GGUF files you want to try into `models/gguf/` (see [Models and checksums](#models-and-checksums)). The demo shows every known file it finds, from the original 3B at f16, Q8_0 and Q4_K_M to ours44-kd, ours15-kd and the official 1.5B and 0.5B.
+
+**Run it:**
+
+```bash
+python demo/app.py
+```
+
+Then open <http://127.0.0.1:7860>. Options: `--threads` (CPU threads per model, default the number of physical cores), `--max-loaded` (models kept in memory at once, default 2), `--port`, `--ctx`, `--llama-bin`.
+
+**Using it:**
+
+| Part of the page | What it does |
+|---|---|
+| Two model pickers | Choose a model for the left and the right side, for example the original 3B at Q4_K_M against ours44-kd at Q4_K_M. Under each picker you see its file size, its accuracy on the 700-question benchmark and its measured CPU speed. The right side can be switched off. |
+| Example questions | 32 questions from the final benchmark (8 each of math, logic, multistep and IFEval instruction following), or type your own. |
+| Ask | Both models answer the same question. Answers stream in as they are generated. |
+| One after the other / both at once | Run one after the other for fair speed numbers (each model gets the whole CPU), or at the same time to save waiting. |
+| Measurements | Under each answer: time to first token, generation speed, prompt speed, total time, tokens generated, peak RAM and CPU use of that model's llama.cpp process, and the load time on the first question. |
+| Answer check | For example questions, the answer is checked with the same rules as the benchmark (`scripts/run_eval.py`) and marked correct or wrong, with the expected answer shown. An edited example is not checked. |
+| Stop, Unload all models | Stop cancels the answers in progress. Unload frees the memory of every loaded model. |
+
+Each model runs in its own `llama-server` process on a local port (8101 and up), started the first time you use it. When a third model is needed, the least recently used one is stopped. Decoding is the same as in the benchmark: Qwen's chat template, greedy, repetition penalty 1.05, no prompt cache. On our laptop (Ryzen 5 5600U, 6 threads) the demo measured 11.2 tokens/s for the original 3B at Q4_K_M, 18.5 for ours44-kd at Q4_K_M and 40.1 for ours15-kd at Q4_K_M on short questions. The benchmark tables below give 12.4, 18.0 and 32.1 tokens/s as medians over short and long prompts; for ours15-kd, `llama-bench` alone gives 41.0. Server logs go to `demo/logs/`.
 
 ## How the work was done
 

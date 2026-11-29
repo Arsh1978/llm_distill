@@ -302,10 +302,10 @@ ours15-kd already reaches 0.59 GB. The next steps aim to make it better and to p
 
 ## 10. How to try the models
 
-Start a llama.cpp server with any GGUF file and chat with it in a browser:
+The local demo (`demo/app.py`) runs any of the GGUF files on the CPU and compares two models side by side on the same question: for example the original 3B against ours44-kd, both at Q4_K_M. It streams both answers, shows time to first token, generation speed, total time, peak RAM and CPU use for each, and marks answers to the 32 built-in benchmark questions as correct or wrong with the benchmark's own scoring rules.
 
 ```bash
-llama-server -m models/gguf/ours15-kd-Q4_K_M.gguf -t 6 -c 4096 --port 8090
+python demo/app.py
 ```
 
-Then open http://127.0.0.1:8090. The README explains how to get or rebuild each file and check it against `checksums/SHA256SUMS.txt`, and how to rerun every step in `pipelines/`.
+Then open http://127.0.0.1:7860. The README section "Local demo" explains the setup (llama.cpp release b12808 and the GGUF files, which the README explains how to get or rebuild and check against `checksums/SHA256SUMS.txt`).
