@@ -1,12 +1,14 @@
-"""Run the 50-question eval on a model with HF transformers (CPU, greedy).
+"""Run an eval set on a model with HF transformers (greedy).
 
-Usage: python scripts/run_eval.py <model_dir> <tag> [--limit N]
+Usage: python scripts/run_eval.py <model_dir> <tag> [--limit N] [--eval-set eval_set_700.jsonl]
+Default eval set is data/eval_set.jsonl (the original 50 questions).
 
 Writes results/eval_<tag>.jsonl (per item, resumable) and results/eval_<tag>_summary.json.
 Same prompts, chat template, greedy decoding and token limits for every model stage.
 """
 import argparse
 import json
+import math
 import re
 import time
 from collections import defaultdict
@@ -16,6 +18,8 @@ import psutil
 import torch
 
 from common import DATA, RESULTS, load
+
+RETRY_FACTOR = 2  # answers that reach max_new_tokens are rerun once with this many times the limit
 
 # ---------------- scoring ----------------
 NUM = re.compile(r"-?\d[\d,]*\.?\d*")
@@ -29,8 +33,36 @@ def final_answer(text):
     return lines[-1] if lines else ""
 
 
+def score_ifeval(item, text):
+    """IFEval prompt-level strict accuracy, using the official checks (via lm-eval).
+
+    Two sources of randomness are fixed here so the same answers always get the same score
+    (before this, scoring identical answers three times gave 138, 140 and 139 of 250):
+      1. the language checks use langdetect, which is random unless seeded;
+      2. a few official IFEval items carry an invalid argument (e.g. letter "#" for a letter
+         count), and lm-eval then picks a random replacement with Python's `random`.
+    The global random state is restored afterwards, so nothing outside scoring is affected.
+    """
+    import random
+
+    from langdetect import DetectorFactory
+    DetectorFactory.seed = 0
+    from lm_eval.tasks.ifeval.utils import InputExample, test_instruction_following_strict
+    a = item["answer"]
+    inp = InputExample(key=a["key"], instruction_id_list=a["instruction_id_list"],
+                       prompt=item["prompt"], kwargs=a["kwargs"])
+    state = random.getstate()
+    random.seed(0)
+    try:
+        return test_instruction_following_strict(inp, text).follow_all_instructions
+    finally:
+        random.setstate(state)
+
+
 def score(item, text):
     s = item["scorer"]
+    if s == "ifeval":
+        return score_ifeval(item, text)
     if s == "exact_strip":
         norm = lambda x: re.sub(r"\s*,\s*", ", ", x.strip().strip(".").strip())
         return norm(text) == norm(item["answer"])
@@ -110,6 +142,82 @@ def generate_batch(model, tok, prompts, max_new_tokens):
     return res
 
 
+# ---------------- vLLM (fast GPU path) ----------------
+def vllm_engine(model_dir, gpu_mem=0.85, max_len=12288, tokenizer=None):
+    """vLLM engine: paged KV cache + continuous batching, so long or looping answers only
+    hold their own slot instead of stalling a whole HF batch. Same fp16 as the HF GPU path.
+    model_dir may also be a .gguf file (quantized); then tokenizer = the HF model folder."""
+    from vllm import LLM
+    kw = {"tokenizer": str(tokenizer)} if tokenizer else {}
+    return LLM(model=str(model_dir), dtype="float16", gpu_memory_utilization=gpu_mem,
+               max_model_len=max_len, enable_prefix_caching=True, seed=0, **kw)
+
+
+def generate_vllm(llm, prompts, limits):
+    """Greedy-decode all prompts in one vLLM call; limits = max_new_tokens per prompt.
+    Same chat template and greedy decoding as generate_batch; returns the same row fields."""
+    from vllm import SamplingParams
+    tok = llm.get_tokenizer()
+    texts = [tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False,
+                                     add_generation_prompt=True) for p in prompts]
+    # repetition_penalty 1.05 = Qwen's generation_config.json; HF generate applies it automatically
+    # (even with do_sample=False), vLLM only uses what is passed here. Without it the two engines
+    # diverge early in most answers (checked on the 700-question set).
+    params = [SamplingParams(temperature=0.0, repetition_penalty=1.05, max_tokens=int(l)) for l in limits]
+    t0 = time.perf_counter()
+    outs = llm.generate(texts, params, use_tqdm=False)
+    total = time.perf_counter() - t0
+    res = []
+    for o in outs:
+        c = o.outputs[0]
+        n_out = len(c.token_ids) - (1 if c.finish_reason == "stop" and c.token_ids and
+                                    c.token_ids[-1] == tok.eos_token_id else 0)
+        res.append(dict(output=c.text, n_in=len(o.prompt_token_ids), n_out=n_out, ttft_s=None,
+                        total_s=round(total / len(prompts), 3), tok_per_s=None,
+                        batch_size=len(prompts), finish_reason=c.finish_reason))
+    return res
+
+
+# ---------------- llama.cpp server (GGUF, the CPU deployment engine) ----------------
+def generate_server(url, tok, prompts, limits, workers=32):
+    """Greedy-decode through a running llama-server (/completion). Same chat template (applied
+    here with the HF tokenizer) and the same repetition penalty as the HF/vLLM paths:
+    repeat_last_n=16384 (> any slot's context) = penalise over the whole context, like HF."""
+    import requests
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(args):
+        p, lim = args
+        text = tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False,
+                                       add_generation_prompt=True)
+        t0 = time.perf_counter()
+        r = requests.post(f"{url}/completion", timeout=3600, json=dict(
+            prompt=text, n_predict=int(lim), temperature=0.0, top_k=1, repeat_penalty=1.05,
+            repeat_last_n=16384, cache_prompt=True, seed=0)).json()
+        if "content" not in r:
+            raise RuntimeError(f"llama-server error: {r}")
+        return dict(output=r["content"], n_in=r.get("tokens_evaluated"), n_out=r["tokens_predicted"],
+                    ttft_s=None, total_s=round(time.perf_counter() - t0, 3), tok_per_s=None,
+                    batch_size=workers, finish_reason="length" if r.get("stop_type") == "limit" else "stop")
+
+    with ThreadPoolExecutor(workers) as ex:
+        return list(ex.map(one, zip(prompts, limits)))
+
+
+def count_params_on_disk(model_dir):
+    if str(model_dir).endswith(".gguf"):
+        from gguf import GGUFReader
+        return int(sum(int(t.n_elements) for t in GGUFReader(str(model_dir)).tensors))
+    from safetensors import safe_open
+    n = 0
+    for f in Path(model_dir).glob("*.safetensors"):
+        with safe_open(str(f), "pt") as sf:
+            for k in sf.keys():
+                shape = sf.get_slice(k).get_shape()
+                n += math.prod(shape)
+    return n
+
+
 def summarize(rows, tag, model_dir, extra):
     by = defaultdict(list)
     for r in rows:
@@ -123,6 +231,9 @@ def summarize(rows, tag, model_dir, extra):
         "avg_tok_per_s": mean([r["tok_per_s"] for r in rows if r["tok_per_s"]]),
         "avg_total_s": mean([r["total_s"] for r in rows]),
         "total_eval_s": round(sum(r["total_s"] for r in rows), 1),
+        # retried = reached the limit once; runaway = still unfinished after the retry
+        "retried": sum(bool(r.get("retried")) for r in rows),
+        "runaway": sum(bool(r.get("runaway")) for r in rows),
         **extra,
     }
 
@@ -132,11 +243,17 @@ def main():
     ap.add_argument("model_dir")
     ap.add_argument("tag")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--eval-set", default="eval_set.jsonl", help="file name inside data/")
+    ap.add_argument("--vllm", action="store_true", help="generate with vLLM (fast GPU path)")
+    ap.add_argument("--gpu-mem", type=float, default=0.85, help="vLLM gpu_memory_utilization")
+    ap.add_argument("--tokenizer", help="HF model folder for the tokenizer (needed when model_dir is a .gguf)")
+    ap.add_argument("--server", help="llama-server URL, e.g. http://localhost:8080; model_dir = the .gguf it serves")
+    ap.add_argument("--workers", type=int, default=32, help="parallel requests to --server (= its -np slots)")
     ap.add_argument("--batch-size", type=int, default=1,
                     help=">1 = accuracy-only batched mode (much faster on CPU, no latency metrics)")
     args = ap.parse_args()
 
-    items = [json.loads(l) for l in open(DATA / "eval_set.jsonl", encoding="utf-8")]
+    items = [json.loads(l) for l in open(DATA / args.eval_set, encoding="utf-8")]
     if args.limit:
         items = items[: args.limit]
     RESULTS.mkdir(exist_ok=True)
@@ -146,11 +263,42 @@ def main():
         done = {r["id"]: r for r in map(json.loads, open(out_path, encoding="utf-8"))}
 
     torch.manual_seed(0)
-    model, tok = load(args.model_dir)
-    n_params = sum(p.numel() for p in model.parameters())
     proc = psutil.Process()
-
     todo = [it for it in items if it["id"] not in done]
+    if args.vllm or args.server:
+        if args.server:
+            from transformers import AutoTokenizer
+            stok = AutoTokenizer.from_pretrained(args.tokenizer)
+            gen = lambda ps, ls: generate_server(args.server, stok, ps, ls, args.workers)
+        else:
+            llm = vllm_engine(args.model_dir, gpu_mem=args.gpu_mem, tokenizer=args.tokenizer)
+            gen = lambda ps, ls: generate_vllm(llm, ps, ls)
+        n_params = count_params_on_disk(args.model_dir)
+        gens = gen([it["prompt"] for it in todo], [it["max_new_tokens"] for it in todo]) if todo else []
+        limits = [it["max_new_tokens"] for it in todo]
+        cut = [i for i, g in enumerate(gens) if g["n_out"] >= limits[i]]
+        if cut:  # rerun every cut-off answer together, once, with a doubled limit
+            print(f"{len(cut)} answers hit the limit, retrying with {RETRY_FACTOR}x", flush=True)
+            for i, g in zip(cut, gen([todo[i]["prompt"] for i in cut],
+                                     [limits[i] * RETRY_FACTOR for i in cut])):
+                gens[i], limits[i] = g, limits[i] * RETRY_FACTOR
+        with open(out_path, "a", encoding="utf-8") as f:
+            for it, g, limit in zip(todo, gens, limits):
+                row = {"id": it["id"], "category": it["category"], "source": it["source"],
+                       "answer": it["answer"], "correct": score(it, g["output"]),
+                       "retried": limit != it["max_new_tokens"], "runaway": g["n_out"] >= limit, **g}
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                done[it["id"]] = row
+                print(f"[{it['id']:03d}] {it['category']:<12} {'OK ' if row['correct'] else 'BAD'} "
+                      f"{g['n_out']:>4} tok", flush=True)
+        todo = []
+        dtype_label = (f"GGUF {Path(args.model_dir).stem} (llama.cpp)" if args.server
+                       else "GGUF (vLLM)" if str(args.model_dir).endswith(".gguf") else "float16 (vLLM)")
+    else:
+        model, tok = load(args.model_dir)
+        n_params = sum(p.numel() for p in model.parameters())
+        dtype_label = str(model.dtype).replace("torch.", "") + " (HF)"
+
     if args.batch_size > 1:
         # batch only items with the same token limit, so every item keeps its exact limit
         by_limit = defaultdict(list)
@@ -169,11 +317,19 @@ def main():
                 gens = generate_batch(model, tok, [it["prompt"] for it in batch],
                                       batch[0]["max_new_tokens"])
             for it, g in zip(batch, gens):
+                limit = it["max_new_tokens"]
+                if g["n_out"] >= limit:
+                    # cut off: rerun alone with a doubled limit so no answer fails just for length
+                    limit *= RETRY_FACTOR
+                    print(f"[{it['id']:03d}] hit {it['max_new_tokens']} tokens, retrying with {limit}", flush=True)
+                    g = generate_batch(model, tok, [it["prompt"]], limit)[0]
                 row = {"id": it["id"], "category": it["category"], "source": it["source"],
-                       "answer": it["answer"], "correct": score(it, g["output"]), **g}
+                       "answer": it["answer"], "correct": score(it, g["output"]),
+                       "retried": limit != it["max_new_tokens"],
+                       "runaway": g["n_out"] >= limit, **g}
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
                 done[it["id"]] = row
-                print(f"[{it['id']:02d}] {it['category']:<12} {'OK ' if row['correct'] else 'BAD'} "
+                print(f"[{it['id']:03d}] {it['category']:<12} {'OK ' if row['correct'] else 'BAD'} "
                       f"{g['n_out']:>3} tok {g['total_s']:>6.1f}s", flush=True)
             f.flush()
             print(f"--- batch {b}/{len(batches)} done ({len(done)}/{len(items)} items)", flush=True)
@@ -182,7 +338,7 @@ def main():
     mi = proc.memory_info()
     extra = {"params": n_params,
              "peak_ram_gb": round(getattr(mi, "peak_wset", mi.rss) / 1e9, 2),
-             "dtype": "float32", "threads": torch.get_num_threads()}
+             "dtype": dtype_label, "threads": torch.get_num_threads()}
     summary = summarize(rows, args.tag, args.model_dir, extra)
     (RESULTS / f"eval_{args.tag}_summary.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
