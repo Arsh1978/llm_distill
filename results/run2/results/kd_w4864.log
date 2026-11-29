@@ -1,0 +1,65 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  19%|█▊        | 81/434 [00:00<00:00, 789.80it/s]Loading weights:  41%|████      | 177/434 [00:00<00:00, 876.11it/s]Loading weights:  65%|██████▍   | 281/434 [00:00<00:00, 943.11it/s]Loading weights:  87%|████████▋ | 376/434 [00:00<00:00, 931.62it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 943.95it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 5582.87it/s]
+student 1.727B params, trainable 1.416B (embeddings frozen)
+18496 training examples, 5.64M tokens (4.12M answer tokens); 70 held-out
+1385 packed rows (fill 99.5%), 87 optimizer steps of 16 rows
+before: self ppl (32, as LoRA) 1.468, held-out {'kl': 0.22503, 'ppl': 1.3749}
+step 1/87 kl 0.6785 ce 1.0092 gnorm 3.31 lr 7.50e-06 | 3,809 tok/s, 39.6 GiB peak, 0.3 min
+step 2/87 kl 0.6370 ce 0.9407 gnorm 3.43 lr 1.50e-05 | 3,832 tok/s, 42.3 GiB peak, 0.6 min
+step 3/87 kl 0.6369 ce 0.9608 gnorm 2.62 lr 2.25e-05 | 3,835 tok/s, 42.3 GiB peak, 0.9 min
+step 4/87 kl 0.5930 ce 0.9929 gnorm 1.20 lr 3.00e-05 | 3,838 tok/s, 42.3 GiB peak, 1.1 min
+step 5/87 kl 0.6202 ce 1.0749 gnorm 1.94 lr 3.00e-05 | 3,833 tok/s, 42.3 GiB peak, 1.4 min
+step 10/87 kl 0.6539 ce 1.1173 gnorm 1.01 lr 2.96e-05 | 3,811 tok/s, 42.3 GiB peak, 2.9 min
+step 15/87 kl 0.5388 ce 0.9493 gnorm 0.73 lr 2.87e-05 | 3,811 tok/s, 42.3 GiB peak, 4.3 min
+step 20/87 kl 0.5372 ce 0.9535 gnorm 0.70 lr 2.73e-05 | 3,810 tok/s, 42.4 GiB peak, 5.7 min
+step 25/87 kl 0.5674 ce 0.9984 gnorm 0.68 lr 2.55e-05 | 3,810 tok/s, 42.4 GiB peak, 7.1 min
+step 30/87 kl 0.5369 ce 0.9705 gnorm 0.65 lr 2.33e-05 | 3,811 tok/s, 42.4 GiB peak, 8.6 min
+step 35/87 kl 0.4487 ce 0.8272 gnorm 6.58 lr 2.08e-05 | 3,812 tok/s, 42.4 GiB peak, 10.0 min
+step 40/87 kl 0.5215 ce 0.9462 gnorm 0.57 lr 1.81e-05 | 3,812 tok/s, 42.4 GiB peak, 11.4 min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.46s/it]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.46s/it]
+50% checkpoint saved, held-out {'kl': 0.12053, 'ppl': 1.3731}
+step 45/87 kl 0.4265 ce 0.7958 gnorm 0.53 lr 1.53e-05 | 3,742 tok/s, 42.4 GiB peak, 13.1 min
+step 50/87 kl 0.4464 ce 0.8674 gnorm 0.56 lr 1.25e-05 | 3,749 tok/s, 42.4 GiB peak, 14.5 min
+step 55/87 kl 0.3918 ce 0.7533 gnorm 0.51 lr 9.72e-06 | 3,754 tok/s, 42.4 GiB peak, 15.9 min
+step 60/87 kl 0.4932 ce 0.9070 gnorm 0.55 lr 7.17e-06 | 3,759 tok/s, 42.4 GiB peak, 17.3 min
+step 65/87 kl 0.4724 ce 0.8804 gnorm 0.55 lr 4.91e-06 | 3,762 tok/s, 42.4 GiB peak, 18.8 min
+step 70/87 kl 0.4401 ce 0.8590 gnorm 0.50 lr 3.00e-06 | 3,766 tok/s, 42.4 GiB peak, 20.2 min
+step 75/87 kl 0.4752 ce 0.8928 gnorm 0.56 lr 1.52e-06 | 3,768 tok/s, 42.4 GiB peak, 21.6 min
+step 80/87 kl 0.4267 ce 0.8151 gnorm 0.49 lr 5.23e-07 | 3,770 tok/s, 42.4 GiB peak, 23.1 min
+step 85/87 kl 0.4694 ce 0.8702 gnorm 0.51 lr 4.30e-08 | 3,772 tok/s, 42.4 GiB peak, 24.5 min
+step 87/87 kl 0.4253 ce 0.8188 gnorm 0.66 lr 0.00e+00 | 3,772 tok/s, 42.4 GiB peak, 24.9 min
+after: self ppl 1.4401, held-out {'kl': 0.1119, 'ppl': 1.3584}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.49s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.49s/it]
+{
+  "tag": "w4864",
+  "student": "../models/rec_w4864",
+  "teacher": "/home/shadeform/run2/models/qwen2.5-3b-instruct",
+  "data": "/home/shadeform/run2/data/distill_kd.jsonl",
+  "examples": 18496,
+  "T": 1.0,
+  "alpha": 0.9,
+  "lr": 3e-05,
+  "epochs": 1.0,
+  "steps": 87,
+  "rows_per_step": 16,
+  "row_len": 4096,
+  "trainable_params": 1415819264,
+  "self_heldout_ppl_before": 1.468,
+  "heldout_before": {
+    "kl": 0.22503,
+    "ppl": 1.3749
+  },
+  "heldout_half": {
+    "kl": 0.12053,
+    "ppl": 1.3731
+  },
+  "heldout_after": {
+    "kl": 0.1119,
+    "ppl": 1.3584
+  },
+  "self_heldout_ppl_after": 1.4401,
+  "tokens_per_s": 3760,
+  "train_tokens": 5644247,
+  "peak_gib": 42.4,
+  "minutes": 25.5
+}

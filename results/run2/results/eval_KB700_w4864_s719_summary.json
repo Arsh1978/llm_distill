@@ -1,0 +1,23 @@
+{
+  "tag": "KB700_w4864_s719",
+  "model_dir": "../models/kdbig_w4864_step719",
+  "n": 700,
+  "accuracy": 0.584,
+  "accuracy_by_category": {
+    "instruction": 0.493,
+    "knowledge": 0.567,
+    "logic": 0.68,
+    "math": 0.667,
+    "multistep": 0.48
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.142,
+  "total_eval_s": 99.3,
+  "retried": 13,
+  "runaway": 13,
+  "params": 1726984192,
+  "peak_ram_gb": 1.72,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

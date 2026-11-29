@@ -1,0 +1,22 @@
+{
+  "tag": "R50_1.5b",
+  "model_dir": "../models/qwen2.5-1.5b-instruct",
+  "n": 50,
+  "accuracy": 0.74,
+  "accuracy_by_category": {
+    "knowledge_if": 1.0,
+    "logic": 0.733,
+    "math": 0.8,
+    "multistep": 0.4
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.037,
+  "total_eval_s": 1.8,
+  "retried": 0,
+  "runaway": 0,
+  "params": 1543714304,
+  "peak_ram_gb": 1.55,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

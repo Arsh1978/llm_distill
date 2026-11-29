@@ -1,0 +1,27 @@
+{
+  "tag": "gpu_ours44-kd-f16",
+  "model": "/models/ours44-kd-f16.gguf",
+  "n_ctx": 4096,
+  "build": "b12808-ed2153e70",
+  "n_gen_per_request": 256,
+  "short": {
+    "n_prompt": 97.0,
+    "ttft_s": 0.0187,
+    "prompt_tok_s": 9430.965,
+    "gen_tok_s": 172.115,
+    "total_s": 1.5025
+  },
+  "long": {
+    "n_prompt": 1060.0,
+    "ttft_s": 0.0663,
+    "prompt_tok_s": 25664.115,
+    "gen_tok_s": 169.905,
+    "total_s": 1.566
+  },
+  "all_gen_tok_s_median": 170.76,
+  "peak_rss_gb": 1.77,
+  "cpu_percent_mean": 106.7,
+  "logical_cpus": 12,
+  "peak_vram_mib": 4011.0,
+  "gpu_util_mean": 84.3
+}

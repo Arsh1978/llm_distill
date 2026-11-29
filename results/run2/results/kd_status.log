@@ -1,0 +1,43 @@
+2026-11-27 20:47:03 K1 teacher answers for KD (vLLM)
+(EngineCore pid=52539) INFO 11-27 20:56:55 [core.py:1746] [shutdown] EngineCore: exiting busy loop
+2026-11-27 20:57:01 K2 selftest
+2026-11-27 20:57:43 FAILED (see the last log)
+2026-11-27 20:58:31 K1 teacher answers for KD (vLLM)
+(EngineCore pid=52539) INFO 11-27 20:56:55 [core.py:1746] [shutdown] EngineCore: exiting busy loop
+2026-11-27 20:58:31 K2 selftest
+  [PASS] 1a packed vs separate, example 1 (relative max diff): 7.219e-06 (must be < 1e-04)
+  [PASS] 1b packed vs separate, examples 2-3 (relative max diff): 1.007e-05 (must be < 1e-04)
+  [PASS] 1c control: no per-example mask DOES change examples 2-3: 8.743e-01 (must be > 1e-02)
+  [PASS] 2  our CE vs HF loss (relative diff): 2.800e-08 (must be < 1e-04)
+  [PASS] 3a KL(teacher||teacher) per token: 0.000e+00 (must be < 1e-05)
+  [PASS] 3b KL(teacher||student) per token is > 0: 1.933e-01 (must be > 1e-04)
+  [PASS] 4a fp32: chunked vs one-chunk loss (relative diff): 3.457e-07 (must be < 1e-05)
+  [PASS] 4b fp32: chunked vs one-chunk grad, last layer down_proj (relative norm diff): 3.946e-06 (must be < 1e-03)
+  [PASS] 4b fp32: chunked vs one-chunk grad, first layer q_proj (relative norm diff): 1.005e-05 (must be < 1e-03)
+  [PASS] 4c bf16: chunking adds no more than run-to-run noise, last layer down_proj (diff / max(3*noise, 1e-3)): 3.856e-01 (must be < 1e+00)
+  [PASS] 4c bf16: chunking adds no more than run-to-run noise, first layer q_proj (diff / max(3*noise, 1e-3)): 5.037e-01 (must be < 1e+00)
+  [PASS] 5  lm_head tied to embeddings: True, embeddings frozen: True
+  [PASS] 6  save/reload: 0 tensors differ, tied, intermediate_size 4864
+SELFTEST PASSED
+2026-11-27 20:59:10 K3 smoke test (20 steps, no save)
+2026-11-27 21:05:30 STAGE1 DONE
+2026-11-27 21:07:01 K2b selftest (after fixes)
+SELFTEST PASSED
+2026-11-27 21:07:48 K3 smoke A/B: T=2 (20 steps)
+before: self ppl (32, as LoRA) 1.468, held-out {'kl': 0.22503, 'ppl': 1.3749}
+step 20/20 kl 0.4636 ce 1.1682 gnorm 2.06 lr 0.00e+00 | 3,809 tok/s, 42.4 GiB peak, 5.7 min
+after: self ppl 1.597, held-out {'kl': 0.20084, 'ppl': 1.4885}
+2026-11-27 21:14:08 K3 smoke A/B: T=1 (20 steps)
+before: self ppl (32, as LoRA) 1.468, held-out {'kl': 0.22503, 'ppl': 1.3749}
+step 20/20 kl 0.5651 ce 0.9827 gnorm 0.65 lr 0.00e+00 | 3,806 tok/s, 42.4 GiB peak, 5.7 min
+after: self ppl 1.5142, held-out {'kl': 0.1464, 'ppl': 1.4161}
+2026-11-27 21:20:28 AB DONE
+2026-11-27 21:23:10 K4 full KD run w4864 (T=1, 1 epoch)
+before: self ppl (32, as LoRA) 1.468, held-out {'kl': 0.22503, 'ppl': 1.3749}
+50% checkpoint saved, held-out {'kl': 0.12053, 'ppl': 1.3731}
+after: self ppl 1.4401, held-out {'kl': 0.1119, 'ppl': 1.3584}
+2026-11-27 21:48:52 K5 evals: 50% checkpoint and final
+../results/eval_K700_w4864_half_summary.json:  "accuracy": 0.51,
+../results/eval_K700_w4864_summary.json:  "accuracy": 0.5,
+../results/eval_K50_w4864_summary.json:  "accuracy": 0.56,
+2026-11-27 21:55:14 KD DONE

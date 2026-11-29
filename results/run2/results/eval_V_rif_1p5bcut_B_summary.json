@@ -1,0 +1,22 @@
+{
+  "tag": "V_rif_1p5bcut_B",
+  "model_dir": "../models/exp_width_minitron3840_ls_self_1p5b",
+  "n": 700,
+  "accuracy": 0.249,
+  "accuracy_by_category": {
+    "instruction": 0.18,
+    "logic": 0.36,
+    "math": 0.313,
+    "multistep": 0.1
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.19,
+  "total_eval_s": 133.2,
+  "retried": 66,
+  "runaway": 61,
+  "params": 883111424,
+  "peak_ram_gb": 1.74,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

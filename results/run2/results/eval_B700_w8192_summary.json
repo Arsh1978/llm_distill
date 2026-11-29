@@ -1,0 +1,23 @@
+{
+  "tag": "B700_w8192",
+  "model_dir": "../models/exp_width_minitron8192_ls_self",
+  "n": 700,
+  "accuracy": 0.591,
+  "accuracy_by_category": {
+    "instruction": 0.407,
+    "knowledge": 0.673,
+    "logic": 0.607,
+    "math": 0.773,
+    "multistep": 0.45
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.207,
+  "total_eval_s": 144.7,
+  "retried": 27,
+  "runaway": 23,
+  "params": 2463084544,
+  "peak_ram_gb": 1.72,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

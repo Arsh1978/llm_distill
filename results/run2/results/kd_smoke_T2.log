@@ -1,0 +1,44 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  23%|██▎       | 100/434 [00:00<00:00, 997.56it/s]Loading weights:  46%|████▌     | 200/434 [00:00<00:00, 992.61it/s]Loading weights:  69%|██████▉   | 300/434 [00:00<00:00, 981.04it/s]Loading weights:  92%|█████████▏| 399/434 [00:00<00:00, 978.69it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 996.16it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  97%|█████████▋| 421/434 [00:00<00:00, 4201.12it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 4266.39it/s]
+student 1.727B params, trainable 1.416B (embeddings frozen)
+18496 training examples, 5.64M tokens (4.12M answer tokens); 70 held-out
+1385 packed rows (fill 99.5%), 20 optimizer steps of 16 rows
+before: self ppl (32, as LoRA) 1.468, held-out {'kl': 0.22503, 'ppl': 1.3749}
+step 1/20 kl 0.7795 ce 1.0092 gnorm 23.57 lr 1.00e-05 | 3,805 tok/s, 39.6 GiB peak, 0.3 min
+step 2/20 kl 0.7369 ce 0.9407 gnorm 22.31 lr 2.00e-05 | 3,826 tok/s, 42.3 GiB peak, 0.6 min
+step 3/20 kl 0.7077 ce 0.9612 gnorm 23.81 lr 3.00e-05 | 3,829 tok/s, 42.3 GiB peak, 0.9 min
+step 4/20 kl 0.5513 ce 0.9841 gnorm 14.09 lr 2.97e-05 | 3,831 tok/s, 42.3 GiB peak, 1.1 min
+step 5/20 kl 0.6094 ce 1.2493 gnorm 49.35 lr 2.90e-05 | 3,827 tok/s, 42.3 GiB peak, 1.4 min
+step 10/20 kl 0.6098 ce 1.3922 gnorm 9.64 lr 1.91e-05 | 3,809 tok/s, 42.3 GiB peak, 2.9 min
+step 15/20 kl 0.4602 ce 1.1633 gnorm 2.77 lr 5.96e-06 | 3,810 tok/s, 42.3 GiB peak, 4.3 min
+step 20/20 kl 0.4636 ce 1.1682 gnorm 2.06 lr 0.00e+00 | 3,809 tok/s, 42.4 GiB peak, 5.7 min
+after: self ppl 1.597, held-out {'kl': 0.20084, 'ppl': 1.4885}
+{
+  "tag": "w4864",
+  "student": "../models/rec_w4864",
+  "teacher": "/home/shadeform/run2/models/qwen2.5-3b-instruct",
+  "data": "/home/shadeform/run2/data/distill_kd.jsonl",
+  "examples": 18496,
+  "T": 2.0,
+  "alpha": 0.9,
+  "lr": 3e-05,
+  "epochs": 1.0,
+  "steps": 20,
+  "rows_per_step": 16,
+  "row_len": 4096,
+  "trainable_params": 1415819264,
+  "self_heldout_ppl_before": 1.468,
+  "heldout_before": {
+    "kl": 0.22503,
+    "ppl": 1.3749
+  },
+  "heldout_after": {
+    "kl": 0.20084,
+    "ppl": 1.4885
+  },
+  "self_heldout_ppl_after": 1.597,
+  "tokens_per_s": 3756,
+  "train_tokens": 1304822,
+  "peak_gib": 42.4,
+  "minutes": 6.2
+}

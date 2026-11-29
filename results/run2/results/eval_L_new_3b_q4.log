@@ -1,0 +1,171 @@
+5 answers hit the limit, retrying with 2x
+[700] instruction  BAD   93 tok
+[701] instruction  OK   243 tok
+[702] instruction  BAD   82 tok
+[703] instruction  OK   297 tok
+[704] instruction  OK  8192 tok
+[705] instruction  BAD  658 tok
+[706] instruction  OK   179 tok
+[707] instruction  OK   158 tok
+[708] instruction  BAD  113 tok
+[709] instruction  OK   174 tok
+[710] instruction  BAD   37 tok
+[711] instruction  OK     6 tok
+[712] instruction  OK   352 tok
+[713] instruction  OK   250 tok
+[714] instruction  OK   335 tok
+[715] instruction  BAD  339 tok
+[716] instruction  OK   133 tok
+[717] instruction  OK  4704 tok
+[718] instruction  BAD  329 tok
+[719] instruction  BAD  456 tok
+[720] instruction  OK    87 tok
+[721] instruction  OK    37 tok
+[722] instruction  OK   751 tok
+[723] instruction  BAD   43 tok
+[724] instruction  BAD 8192 tok
+[725] instruction  BAD  839 tok
+[726] instruction  BAD  137 tok
+[727] instruction  BAD  110 tok
+[728] instruction  OK    31 tok
+[729] instruction  OK    18 tok
+[730] instruction  OK    16 tok
+[731] instruction  OK    26 tok
+[732] instruction  OK  1864 tok
+[733] instruction  BAD    4 tok
+[734] instruction  OK   213 tok
+[735] instruction  OK   239 tok
+[736] instruction  OK   883 tok
+[737] instruction  OK   377 tok
+[738] instruction  OK    50 tok
+[739] instruction  BAD   60 tok
+[740] instruction  OK   268 tok
+[741] instruction  OK    71 tok
+[742] instruction  OK    13 tok
+[743] instruction  OK   166 tok
+[744] instruction  OK   134 tok
+[745] instruction  OK   620 tok
+[746] instruction  BAD    2 tok
+[747] instruction  OK    78 tok
+[748] instruction  OK    39 tok
+[749] instruction  OK   246 tok
+[750] instruction  BAD   57 tok
+[751] instruction  OK    47 tok
+[752] instruction  OK   222 tok
+[753] instruction  OK   416 tok
+[754] instruction  BAD  231 tok
+[755] instruction  OK    62 tok
+[756] instruction  BAD  662 tok
+[757] instruction  BAD   79 tok
+[758] instruction  BAD  936 tok
+[759] instruction  BAD  456 tok
+[760] instruction  BAD   16 tok
+[761] instruction  BAD  537 tok
+[762] instruction  OK    32 tok
+[763] instruction  OK   138 tok
+[764] instruction  OK   146 tok
+[765] instruction  BAD  209 tok
+[766] instruction  BAD  104 tok
+[767] instruction  OK   209 tok
+[768] instruction  OK   135 tok
+[769] instruction  BAD  396 tok
+[770] instruction  OK    45 tok
+[771] instruction  OK   326 tok
+[772] instruction  OK   137 tok
+[773] instruction  OK    17 tok
+[774] instruction  BAD  309 tok
+[775] instruction  OK   239 tok
+[776] instruction  OK    32 tok
+[777] instruction  OK   308 tok
+[778] instruction  OK   450 tok
+[779] instruction  BAD  326 tok
+[780] instruction  BAD  221 tok
+[781] instruction  OK   100 tok
+[782] instruction  OK     6 tok
+[783] instruction  BAD   77 tok
+[784] instruction  BAD   57 tok
+[785] instruction  BAD  464 tok
+[786] instruction  OK   320 tok
+[787] instruction  BAD  143 tok
+[788] instruction  OK    36 tok
+[789] instruction  OK   565 tok
+[790] instruction  OK   484 tok
+[791] instruction  BAD    7 tok
+[792] instruction  OK    25 tok
+[793] instruction  OK    76 tok
+[794] instruction  OK   120 tok
+[795] instruction  OK   606 tok
+[796] instruction  OK   538 tok
+[797] instruction  BAD  744 tok
+[798] instruction  BAD  756 tok
+[799] instruction  OK   772 tok
+[800] logic        BAD  128 tok
+[801] logic        OK   177 tok
+[802] logic        OK   117 tok
+[803] logic        OK   133 tok
+[804] logic        BAD  123 tok
+[805] logic        OK   212 tok
+[806] logic        BAD  214 tok
+[807] logic        OK   320 tok
+[808] logic        OK   176 tok
+[809] logic        OK   172 tok
+[810] logic        OK   155 tok
+[811] logic        OK   198 tok
+[812] logic        OK   232 tok
+[813] logic        OK   241 tok
+[814] logic        OK   139 tok
+[815] logic        OK   102 tok
+[816] logic        OK   249 tok
+[817] logic        OK   110 tok
+[818] logic        OK   129 tok
+[819] logic        OK   236 tok
+[820] logic        OK   134 tok
+[821] logic        OK   130 tok
+[822] logic        OK   164 tok
+[823] logic        OK   113 tok
+[824] logic        OK   163 tok
+[825] logic        OK   126 tok
+[826] logic        BAD  142 tok
+[827] logic        OK    95 tok
+[828] logic        OK   155 tok
+[829] logic        BAD  126 tok
+[830] logic        OK   181 tok
+[831] logic        OK   272 tok
+[832] logic        OK   243 tok
+[833] logic        OK   186 tok
+[834] logic        OK   400 tok
+[835] logic        OK   228 tok
+[836] logic        BAD  365 tok
+[837] logic        BAD  380 tok
+[838] logic        BAD  465 tok
+[839] logic        OK   574 tok
+[840] logic        BAD  391 tok
+[841] logic        OK   239 tok
+[842] logic        OK   440 tok
+[843] logic        OK   196 tok
+[844] logic        BAD  331 tok
+[845] logic        OK   198 tok
+[846] logic        BAD  550 tok
+[847] logic        OK   205 tok
+[848] logic        BAD  213 tok
+[849] logic        OK   389 tok
+{
+  "tag": "L_new_3b_q4",
+  "model_dir": "../models/gguf/qwen3b-Q4_K_M.gguf",
+  "n": 150,
+  "accuracy": 0.673,
+  "accuracy_by_category": {
+    "instruction": 0.63,
+    "logic": 0.76
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 14.617,
+  "total_eval_s": 2192.5,
+  "retried": 5,
+  "runaway": 2,
+  "params": 3085938688,
+  "peak_ram_gb": 0.99,
+  "dtype": "GGUF qwen3b-Q4_K_M (llama.cpp)",
+  "threads": 12
+}

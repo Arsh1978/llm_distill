@@ -1,0 +1,22 @@
+{
+  "tag": "L_rif_1p5b_q3",
+  "model_dir": "../models/gguf/qwen1.5b-Q3_K_M.gguf",
+  "n": 700,
+  "accuracy": 0.449,
+  "accuracy_by_category": {
+    "instruction": 0.352,
+    "logic": 0.525,
+    "math": 0.607,
+    "multistep": 0.3
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 12.356,
+  "total_eval_s": 8649.5,
+  "retried": 26,
+  "runaway": 11,
+  "params": 1543714304,
+  "peak_ram_gb": 1.0,
+  "dtype": "GGUF qwen1.5b-Q3_K_M (llama.cpp)",
+  "threads": 12
+}

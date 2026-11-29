@@ -1,0 +1,42 @@
+2026-11-28 20:42:37 B0 inputs
+1e5021ba909d5c6ba66896e6921dce26  ../data/eval_set_rif700.jsonl
+26d57704d2a7b8e104640ff88229901f  ../data/eval_set_rif_new150.jsonl
+76b887e2a67c41d79e072c495d979289  ../data/speed_prompts.json
+8f304b24559a0eb9523d91076ee1f65e  bench_speed.py
+ghcr.io/ggml-org/llama.cpp:full-cuda-b12808
+2026-11-28 20:43:18 B1 Q8_0 for 3B and ours (same llama-quantize as the Q4 files)
+466ad2038ed33268a570dc405a03f7615de73619ac7506a9c074b1f0c1666e12  ours44-kd-Q4_K_M.gguf
+0a2be5bde64bb5501f7d578067826eab83322e124e80ca997a076fe1a26b5442  ours44-kd-Q8_0.gguf
+384a34ca97b5dff78ac84e5057d29dc3a024b822e16b7c2be8673e96d1dbc6ac  ours44-kd-f16.gguf
+7647cab2f6df2f549b14588708bd452612078640dadda00572cad14c6c1b7f17  qwen1.5b-Q4_K_M.gguf
+72218301533c2f3c021fdfea528a6385522d47e04c652bb927c255ec9b65894d  qwen1.5b-f16.gguf
+28b154f9606d375ea289ae280322263cb8038a28d0d8d3bb6dac906d7dc54773  qwen3b-Q4_K_M.gguf
+da0d9a2ec4914c3b3ba23f57746c0769d37b685bbd41ac810ec665b7fdf60873  qwen3b-Q8_0.gguf
+95474afe7944493fd713dc0d419f4a58f51111c74f2f667a6c5ed151ca949702  qwen3b-f16.gguf
+1107098144 ours44-kd-Q4_K_M.gguf
+1841586720 ours44-kd-Q8_0.gguf
+3460407840 ours44-kd-f16.gguf
+986048768 qwen1.5b-Q4_K_M.gguf
+3093669632 qwen1.5b-f16.gguf
+1929903296 qwen3b-Q4_K_M.gguf
+3285476544 qwen3b-Q8_0.gguf
+6178317504 qwen3b-f16.gguf
+2026-11-28 20:44:36 B4 GPU speed: one request at a time, ctx 4096, 256 generated tokens
+qwen3b-f16 "ttft_s":0.0233,"gen_tok_s":110.415,"ttft_s":0.0869,"gen_tok_s":109.145,
+qwen3b-Q8_0 "ttft_s":0.0212,"gen_tok_s":174.39,"ttft_s":0.0779,"gen_tok_s":171.495,
+qwen3b-Q4_K_M "ttft_s":0.0199,"gen_tok_s":239.465,"ttft_s":0.08,"gen_tok_s":234.81,
+ours44-kd-f16 "ttft_s":0.0187,"gen_tok_s":172.115,"ttft_s":0.0663,"gen_tok_s":169.905,
+ours44-kd-Q8_0 "ttft_s":0.019,"gen_tok_s":247.645,"ttft_s":0.0671,"gen_tok_s":242.665,
+ours44-kd-Q4_K_M "ttft_s":0.0193,"gen_tok_s":313.355,"ttft_s":0.0665,"gen_tok_s":305.445,
+qwen1.5b-Q4_K_M "ttft_s":0.015,"gen_tok_s":351.455,"ttft_s":0.0548,"gen_tok_s":341.555,
+2026-11-28 20:49:23 B2 vLLM full precision, rif700
+../results/eval_V_rif_3b_summary.json:  "accuracy": 0.713,
+../results/eval_V_rif_ours_summary.json:  "accuracy": 0.597,
+../results/eval_V_rif_1p5b_summary.json:  "accuracy": 0.55,
+2026-11-28 20:56:48 B3 llama.cpp, two servers in parallel
+../results/eval_L_rif_3b_q8_summary.json:  "accuracy": 0.716,
+../results/eval_L_rif_ours_q8_summary.json:  "accuracy": 0.593,
+../results/eval_L_new_3b_q4_summary.json:  "accuracy": 0.673,
+../results/eval_L_new_1p5b_q4_summary.json:  "accuracy": 0.493,
+../results/eval_L_rif_ours_q4_summary.json:  "accuracy": 0.609,
+2026-11-28 21:29:13 BENCH DONE

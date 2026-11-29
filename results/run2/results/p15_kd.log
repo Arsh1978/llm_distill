@@ -1,0 +1,14 @@
+2026-11-29 08:39:39 K15 start: 1767 steps total, budget 115000000
+2026-11-29 08:39:39 K15 seg 1: train to step 441 
+2026-11-29 09:45:00 K15 seg 1: eval V_rif_kd15_s441
+2026-11-29 09:47:38 K15 seg 2: train to step 883 --resume
+2026-11-29 10:52:31 K15 seg 2: eval V_rif_kd15_s883
+2026-11-29 10:54:55 K15 seg 3: train to step 1325 --resume
+2026-11-29 11:59:55 K15 seg 3: eval V_rif_kd15_s1325
+2026-11-29 12:02:53 K15 seg 4: train to step 1767 --resume
+2026-11-29 13:07:53 K15 seg 4: eval V_rif_kd15_s1767
+2026-11-29 13:10:26 K15 final: old 700 set (for the knowledge line)
+2026-11-29 13:12:09 K15 GGUF f16 -> Q8_0 / Q4_K_M
+2026-11-29 13:12:41 K15 llama.cpp Q4_K_M eval (rif700)
+2026-11-29 13:23:13 K15 GPU speed
+2026-11-29 13:24:30 K15 DONE

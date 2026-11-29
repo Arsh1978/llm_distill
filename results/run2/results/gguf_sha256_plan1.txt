@@ -1,0 +1,8 @@
+72827684127c58050c21eadc1dd20ade975fe4eafa9d5e1acaec4d0706992b58  qwen0.5b-Q4_K_M.gguf
+8209e542fcb960e45ffbad5953df97d72a12d10cc02a6d937b582ed1888ffb5f  qwen0.5b-f16.gguf
+838ea27c0c5ba273524f1aaf3f610b7925592e0b8df05bb1202ae08692f20e14  qwen1.5b-Q3_K_M.gguf
+e0aa9261d83b8a8155af0d1e23d1c0a7f4d13679fd4ab3f3763011c6ca4e5fea  ours44-kd-Q3_K_M.gguf
+943241760 ours44-kd-Q3_K_M.gguf
+397808192 qwen0.5b-Q4_K_M.gguf
+994157120 qwen0.5b-f16.gguf
+824178944 qwen1.5b-Q3_K_M.gguf

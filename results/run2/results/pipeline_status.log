@@ -1,0 +1,19 @@
+2026-11-27 18:37:03 1 baseline: A700 copied; running A50
+2026-11-27 18:37:29 2 self-calibration data
+2026-11-27 18:38:27 3 prune width 8192 + Stage B evals
+2026-11-27 18:58:10 v2 start (vLLM evals)
+2026-11-27 18:58:10 1 baseline A700 + A50
+2026-11-27 19:02:11 3 prune width 8192 + Stage B evals
+2026-11-27 19:02:43 v2 start (vLLM evals)
+2026-11-27 19:02:43 1 baseline A700 + A50
+2026-11-27 19:02:43 3 prune width 8192 + Stage B evals
+2026-11-27 19:03:30 v2 start (vLLM evals)
+2026-11-27 19:03:30 1 baseline A700 + A50
+2026-11-27 19:06:50 3 prune width 8192 + Stage B evals
+2026-11-27 19:10:35 3 prune width 6144 + Stage B evals
+2026-11-27 19:16:04 3 prune width 4864 + Stage B evals
+2026-11-27 19:21:05 4 distillation data (teacher answers via vLLM, with IF fix)
+2026-11-27 19:24:13 5 LoRA recovery width 8192 + Stage C evals
+2026-11-27 19:34:28 5 LoRA recovery width 6144 + Stage C evals
+2026-11-27 19:44:27 5 LoRA recovery width 4864 + Stage C evals
+2026-11-27 19:54:51 DONE

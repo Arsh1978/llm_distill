@@ -1,0 +1,5 @@
+2026-11-27 22:33:42 B1 small test corpus (scale 0.01)
+2026-11-27 22:34:54 B2 selftest (flex_attention)
+2026-11-27 22:35:47 B3 full corpus (scale 1.0, attn flex_attention)
+2026-11-27 22:39:44 B4 smoke test: 20 steps on the full corpus
+2026-11-27 22:44:41 STAGE1 DONE

@@ -1,0 +1,20 @@
+2026-11-29 12:47:25 Q0 prepare GGUF files (CPU, nice)
+2026-11-29 12:48:25 Q1 waiting for the 1.5B job to finish (K15 DONE)
+2026-11-29 13:24:56 Q2 vLLM full precision: official 0.5B (5704 s left)
+2026-11-29 13:26:18 Q3 llama.cpp accuracy, two servers in parallel (5622 s left)
+Terminated
+2026-11-29 14:33:37 L_rif_ours_q3 not finished
+2026-11-29 14:33:38 Q4 GPU speed (1582 s left)
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint lcppS2 (2fcf837d2d60fddab2a287eb05dad95374f9e69ca427dd7e4adbe9a8455ea9e3): failed to bind host port 0.0.0.0:8086/tcp: address already in use
+
+Run 'docker run --help' for more information
+2026-11-29 14:33:42 speed qwen0.5b-Q4_K_M not finished
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint lcppS2 (316470cd89cddc514da84c21464d1e586b1d30b4a5560ab7b974bdd994ddc048): failed to bind host port 0.0.0.0:8086/tcp: address already in use
+
+Run 'docker run --help' for more information
+2026-11-29 14:33:46 speed qwen1.5b-Q3_K_M not finished
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint lcppS2 (8dad162cc1a6c4b121a4c2dac853a611037921b5fa67f0b31b927bee4ddd2cbc): failed to bind host port 0.0.0.0:8086/tcp: address already in use
+
+Run 'docker run --help' for more information
+2026-11-29 14:33:50 speed ours44-kd-Q3_K_M not finished
+2026-11-29 14:33:50 PLAN1 DONE

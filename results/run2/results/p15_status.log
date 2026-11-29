@@ -1,0 +1,103 @@
+2026-11-29 08:09:30 P1 self-calibration: the 1.5B's own answers -> ../data/self_calib_1p5b.jsonl
+saved 245 examples (184 calib, 61 heldout) of 320 prompts
+2026-11-29 08:10:17 P2 prune 1.5B MLP 8960 -> 3840 (Minitron + LS compensation, self calibration)
+2026-11-29 08:25:34 RESTART with float64 LS compensation (fp32 Gram not positive-definite on layer 2)
+2026-11-29 08:25:34 P1 self-calibration: the 1.5B's own answers -> ../data/self_calib_1p5b.jsonl
+saved 245 examples (184 calib, 61 heldout) of 320 prompts
+2026-11-29 08:25:34 P2 prune 1.5B MLP 8960 -> 3840 (Minitron + LS compensation, self calibration)
+  "params_before": 1543714304,
+  "params_after": 883111424,
+  "params_removed_pct": 42.79,
+  "intermediate_size": 3840,
+  "baseline_heldout_ppl": 5.7007,
+  "heldout_ppl": 35.3176,
+  "baseline_self_heldout_ppl": 1.2718,
+  "self_heldout_ppl": 1.813,
+2026-11-29 08:28:49 P3 stage B: pruned model before any recovery (vLLM, rif700)
+../results/eval_V_rif_1p5bcut_B_summary.json:  "accuracy": 0.249,
+../results/eval_V_rif_1p5bcut_B_summary.json-  "accuracy_by_category": {
+../results/eval_V_rif_1p5bcut_B_summary.json-    "instruction": 0.18,
+../results/eval_V_rif_1p5bcut_B_summary.json-    "logic": 0.36,
+../results/eval_V_rif_1p5bcut_B_summary.json-    "math": 0.313,
+../results/eval_V_rif_1p5bcut_B_summary.json-    "multistep": 0.1
+../results/eval_V_rif_1p5bcut_B_summary.json-  },
+2026-11-29 08:32:04 P4 selftest (small test corpus, flex_attention)
+  [PASS] A1 1-turn chat encoder == v1 encoder: 300/300 identical
+  [PASS] A2 2-turn chat: tokens with loss decode to 'Hi.<|im_end|>Bye!<|im_end|>' (want 'Hi.<|im_end|>Bye!<|im_end|>')
+  [PASS] A3 2-turn chat: ids decode to the exact chat-template text
+  [PASS] A4 raw text: every next token is a target
+2026-11-29 08:32:14 SELFTEST did not pass: stopping
+2026-11-29 08:32:49 RESTART: selftest check B fixed for different hidden sizes
+2026-11-29 08:32:49 P1 self-calibration: the 1.5B's own answers -> ../data/self_calib_1p5b.jsonl
+saved 245 examples (184 calib, 61 heldout) of 320 prompts
+2026-11-29 08:32:49 P2 prune 1.5B MLP 8960 -> 3840 (Minitron + LS compensation, self calibration)
+  "params_before": 1543714304,
+  "params_after": 883111424,
+  "params_removed_pct": 42.79,
+  "intermediate_size": 3840,
+  "baseline_heldout_ppl": 5.7007,
+  "heldout_ppl": 35.3176,
+  "baseline_self_heldout_ppl": 1.2718,
+  "self_heldout_ppl": 1.813,
+2026-11-29 08:32:49 P3 stage B: pruned model before any recovery (vLLM, rif700)
+../results/eval_V_rif_1p5bcut_B_summary.json:  "accuracy": 0.249,
+../results/eval_V_rif_1p5bcut_B_summary.json-  "accuracy_by_category": {
+../results/eval_V_rif_1p5bcut_B_summary.json-    "instruction": 0.18,
+../results/eval_V_rif_1p5bcut_B_summary.json-    "logic": 0.36,
+../results/eval_V_rif_1p5bcut_B_summary.json-    "math": 0.313,
+../results/eval_V_rif_1p5bcut_B_summary.json-    "multistep": 0.1
+../results/eval_V_rif_1p5bcut_B_summary.json-  },
+2026-11-29 08:32:49 P4 selftest (small test corpus, flex_attention)
+  [PASS] A1 1-turn chat encoder == v1 encoder: 300/300 identical
+  [PASS] A2 2-turn chat: tokens with loss decode to 'Hi.<|im_end|>Bye!<|im_end|>' (want 'Hi.<|im_end|>Bye!<|im_end|>')
+  [PASS] A3 2-turn chat: ids decode to the exact chat-template text
+  [PASS] A4 raw text: every next token is a target
+  [PASS] B  multi-turn: our CE vs HF loss (relative diff): 1.678e-07 (must be < 1e-04)
+  [PASS] C1 flex_attention padded row (13 examples + 21 pad) vs sdpa alone, fp32: 3.975e-05 (must be < 1e-04)
+  [PASS] C2 flex_attention padded row (3 examples + 467 pad) vs sdpa alone, fp32: 5.652e-05 (must be < 1e-04)
+  [PASS] D1 flex_attention vs sdpa loss, fp32 (relative diff): 9.831e-07 (must be < 1e-05)
+  [PASS] D2 flex_attention vs sdpa grad, last layer down_proj, fp32 (relative norm diff): 8.894e-06 (must be < 1e-03)
+  [PASS] D2 flex_attention vs sdpa grad, first layer q_proj, fp32 (relative norm diff): 5.789e-04 (must be < 1e-03)
+  [PASS] E  resume: weights True, optimizer True, scheduler True
+SELFTEST PASSED
+2026-11-29 08:35:17 P5 smoke: 20 steps, 115M-token budget
+token budget 115,000,000: 211339 of 343739 examples, by source {'tulu_general': 47796, 'tulu_safety': 10118, 'tulu_math': 17275, 'tulu_if': 18254, 'tulu_code': 10013, 'smol_general': 36786, 'smol_if': 10361, 'smol_math': 11345, 'metamath': 32461, 'fineweb_edu': 6800, 'own_teacher': 10130}
+student trainable 0.650B | corpus 211339 examples, 115.0M tokens (80.5M with loss), 28272 rows of 4096 (fill 99.3%), 1767 steps
+step 0 held-out {'kl': 0.35596, 'ppl': 1.7753, 'self_ppl_32': 1.9729}
+step 1/1767 kl 2.0517 ce 2.9923 gnorm 11.56 lr 1.20e-06 | 3,700 tok/s, 25.0 GiB peak, eta 6 min to step 20
+step 2/1767 kl 1.9100 ce 2.6823 gnorm 9.33 lr 1.80e-06 | 4,932 tok/s, 26.3 GiB peak, eta 4 min to step 20
+step 3/1767 kl 1.9596 ce 2.9674 gnorm 8.88 lr 2.40e-06 | 5,560 tok/s, 26.3 GiB peak, eta 3 min to step 20
+step 10/1767 kl 1.3364 ce 1.9908 gnorm 3.29 lr 6.60e-06 | 6,865 tok/s, 26.3 GiB peak, eta 2 min to step 20
+step 20/1767 kl 1.4510 ce 2.3836 gnorm 2.06 lr 1.26e-05 | 7,199 tok/s, 26.3 GiB peak, eta 0 min to step 20
+step 20 held-out {'kl': 0.29287, 'ppl': 1.6724, 'self_ppl_32': 1.8415}
+2026-11-29 08:38:53 P15 PREP DONE
+2026-11-29 08:39:39 K15 start: 1767 steps total, budget 115000000
+2026-11-29 08:39:39 K15 seg 1: train to step 441 
+step 441 held-out {'kl': 0.1773, 'ppl': 1.4732, 'self_ppl_32': 1.5714}
+2026-11-29 09:45:00 K15 seg 1: eval V_rif_kd15_s441
+../results/eval_V_rif_kd15_s441_summary.json: "accuracy": 0.427,../results/eval_V_rif_kd15_s441_summary.json- "accuracy_by_category": {../results/eval_V_rif_kd15_s441_summary.json- "instruction": 0.408,../results/eval_V_rif_kd15_s441_summary.json- "logic": 0.52,../results/eval_V_rif_kd15_s441_summary.json- "math": 0.467,../results/eval_V_rif_kd15_s441_summary.json- "multistep": 0.23../results/eval_V_rif_kd15_s441_summary.json- },
+2026-11-29 09:47:38 K15 seg 2: train to step 883 --resume
+step 883 held-out {'kl': 0.16031, 'ppl': 1.436, 'self_ppl_32': 1.5217}
+2026-11-29 10:52:31 K15 seg 2: eval V_rif_kd15_s883
+../results/eval_V_rif_kd15_s883_summary.json: "accuracy": 0.466,../results/eval_V_rif_kd15_s883_summary.json- "accuracy_by_category": {../results/eval_V_rif_kd15_s883_summary.json- "instruction": 0.408,../results/eval_V_rif_kd15_s883_summary.json- "logic": 0.535,../results/eval_V_rif_kd15_s883_summary.json- "math": 0.54,../results/eval_V_rif_kd15_s883_summary.json- "multistep": 0.36../results/eval_V_rif_kd15_s883_summary.json- },
+2026-11-29 10:54:55 K15 seg 3: train to step 1325 --resume
+step 1325 held-out {'kl': 0.15069, 'ppl': 1.4282, 'self_ppl_32': 1.5093}
+2026-11-29 11:59:55 K15 seg 3: eval V_rif_kd15_s1325
+../results/eval_V_rif_kd15_s1325_summary.json: "accuracy": 0.471,../results/eval_V_rif_kd15_s1325_summary.json- "accuracy_by_category": {../results/eval_V_rif_kd15_s1325_summary.json- "instruction": 0.44,../results/eval_V_rif_kd15_s1325_summary.json- "logic": 0.555,../results/eval_V_rif_kd15_s1325_summary.json- "math": 0.547,../results/eval_V_rif_kd15_s1325_summary.json- "multistep": 0.27../results/eval_V_rif_kd15_s1325_summary.json- },
+2026-11-29 12:02:53 K15 seg 4: train to step 1767 --resume
+step 1767 held-out {'kl': 0.13899, 'ppl': 1.4052, 'self_ppl_32': 1.4834}
+2026-11-29 13:07:53 K15 seg 4: eval V_rif_kd15_s1767
+../results/eval_V_rif_kd15_s1767_summary.json: "accuracy": 0.513,../results/eval_V_rif_kd15_s1767_summary.json- "accuracy_by_category": {../results/eval_V_rif_kd15_s1767_summary.json- "instruction": 0.448,../results/eval_V_rif_kd15_s1767_summary.json- "logic": 0.565,../results/eval_V_rif_kd15_s1767_summary.json- "math": 0.613,../results/eval_V_rif_kd15_s1767_summary.json- "multistep": 0.42../results/eval_V_rif_kd15_s1767_summary.json- },
+2026-11-29 13:10:26 K15 final: old 700 set (for the knowledge line)
+../results/eval_V700_kd15_summary.json: "accuracy": 0.511,../results/eval_V700_kd15_summary.json- "accuracy_by_category": {../results/eval_V700_kd15_summary.json- "instruction": 0.447,../results/eval_V700_kd15_summary.json- "knowledge": 0.467,../results/eval_V700_kd15_summary.json- "logic": 0.587,../results/eval_V700_kd15_summary.json- "math": 0.613,../results/eval_V700_kd15_summary.json- "multistep": 0.41../results/eval_V700_kd15_summary.json- },
+2026-11-29 13:12:09 K15 GGUF f16 -> Q8_0 / Q4_K_M
+114a78e2e4fca06b38ddc7d401a5866e21cd81b5ba1f9a968870af319f63fbca  ours15-kd-Q4_K_M.gguf
+8aba4bedeffd552b480ace000f12bff0a3e0ca0ebf9cb7a65e8dc4977b964859  ours15-kd-Q8_0.gguf
+53830536da5feffe2c1c64dfcc513a1f262d245e747e97e6bda8465307d95b2a  ours15-kd-f16.gguf
+586073760 ours15-kd-Q4_K_M.gguf
+944682144 ours15-kd-Q8_0.gguf
+1772463264 ours15-kd-f16.gguf
+2026-11-29 13:12:41 K15 llama.cpp Q4_K_M eval (rif700)
+../results/eval_L_rif_kd15_q4_summary.json: "accuracy": 0.486,../results/eval_L_rif_kd15_q4_summary.json- "accuracy_by_category": {../results/eval_L_rif_kd15_q4_summary.json- "instruction": 0.428,../results/eval_L_rif_kd15_q4_summary.json- "logic": 0.555,../results/eval_L_rif_kd15_q4_summary.json- "math": 0.567,../results/eval_L_rif_kd15_q4_summary.json- "multistep": 0.37../results/eval_L_rif_kd15_q4_summary.json- },
+2026-11-29 13:23:13 K15 GPU speed
+2026-11-29 13:24:30 K15 DONE

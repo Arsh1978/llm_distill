@@ -1,0 +1,5 @@
+2026-11-27 20:09:48 R1 download Qwen2.5-1.5B-Instruct
+2026-11-27 20:09:48 R2 eval 1.5B (700 + 50)
+2026-11-27 20:09:48 R3 build llama.cpp (convert + quantize, CPU)
+2026-11-27 20:09:49 R4 convert original 3B -> GGUF f16 -> Q4_K_M
+2026-11-27 20:10:36 R5 eval 3B Q4_K_M (700 + 50)

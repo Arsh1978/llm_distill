@@ -1,0 +1,22 @@
+{
+  "experiment": "width_minitron3840_ls_self",
+  "description": "MLP 8960 -> 3840 (Qwen2.5-1.5B), Minitron + LS compensation",
+  "source": "qwen2.5-1.5b-instruct",
+  "self_calib": "../data/self_calib_1p5b.jsonl",
+  "ls_dtype": "torch.float64",
+  "params_before": 1543714304,
+  "params_after": 883111424,
+  "params_removed_pct": 42.79,
+  "num_layers": 28,
+  "intermediate_size": 3840,
+  "baseline_heldout_ppl": 5.7007,
+  "heldout_ppl": 35.3176,
+  "baseline_self_heldout_ppl": 1.2718,
+  "self_heldout_ppl": 1.813,
+  "calibration": "self",
+  "calib_examples": 128,
+  "seq_len": 512,
+  "minutes": 3.2,
+  "importance": "minitron",
+  "ls_compensation": true
+}

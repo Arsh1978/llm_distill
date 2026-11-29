@@ -1,0 +1,22 @@
+{
+  "tag": "V_rif_kd15_s883",
+  "model_dir": "../models/kd15_w3840_step883",
+  "n": 700,
+  "accuracy": 0.466,
+  "accuracy_by_category": {
+    "instruction": 0.408,
+    "logic": 0.535,
+    "math": 0.54,
+    "multistep": 0.36
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.121,
+  "total_eval_s": 84.7,
+  "retried": 29,
+  "runaway": 27,
+  "params": 883111424,
+  "peak_ram_gb": 1.71,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

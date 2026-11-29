@@ -1,0 +1,26 @@
+{
+  "tag": "cpu_qwen3b-Q8_0",
+  "model": "../models/gguf/qwen3b-Q8_0.gguf",
+  "n_ctx": 4096,
+  "build": "b12808-ed2153e70",
+  "n_gen_per_request": 256,
+  "short": {
+    "n_prompt": 97.0,
+    "ttft_s": 4.3093,
+    "prompt_tok_s": 21.015,
+    "gen_tok_s": 7.28,
+    "total_s": 39.3135
+  },
+  "long": {
+    "n_prompt": 1060.0,
+    "ttft_s": 25.4308,
+    "prompt_tok_s": 41.51,
+    "gen_tok_s": 6.675,
+    "total_s": 63.3755
+  },
+  "all_gen_tok_s_median": 6.96,
+  "peak_rss_gb": 4.068,
+  "peak_wset_gb": 4.116,
+  "cpu_percent_mean": 591.7,
+  "logical_cpus": 12
+}

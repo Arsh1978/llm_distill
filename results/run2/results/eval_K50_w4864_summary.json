@@ -1,0 +1,22 @@
+{
+  "tag": "K50_w4864",
+  "model_dir": "../models/kd_w4864",
+  "n": 50,
+  "accuracy": 0.56,
+  "accuracy_by_category": {
+    "knowledge_if": 0.6,
+    "logic": 0.467,
+    "math": 0.733,
+    "multistep": 0.4
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.105,
+  "total_eval_s": 5.2,
+  "retried": 1,
+  "runaway": 0,
+  "params": 1726984192,
+  "peak_ram_gb": 1.59,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

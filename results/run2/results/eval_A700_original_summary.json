@@ -1,0 +1,23 @@
+{
+  "tag": "A700_original",
+  "model_dir": "../models/qwen2.5-3b-instruct",
+  "n": 700,
+  "accuracy": 0.749,
+  "accuracy_by_category": {
+    "instruction": 0.567,
+    "knowledge": 0.833,
+    "logic": 0.72,
+    "math": 0.9,
+    "multistep": 0.71
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.183,
+  "total_eval_s": 128.3,
+  "retried": 6,
+  "runaway": 5,
+  "params": 3085938688,
+  "peak_ram_gb": 1.72,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

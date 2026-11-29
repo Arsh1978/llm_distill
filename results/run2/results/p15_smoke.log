@@ -1,0 +1,16 @@
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  36%|███▌      | 121/338 [00:00<00:00, 1186.11it/s]Loading weights:  79%|███████▉  | 267/338 [00:00<00:00, 1343.13it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 1362.20it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 5261.46it/s]
+token budget 115,000,000: 211339 of 343739 examples, by source {'tulu_general': 47796, 'tulu_safety': 10118, 'tulu_math': 17275, 'tulu_if': 18254, 'tulu_code': 10013, 'smol_general': 36786, 'smol_if': 10361, 'smol_math': 11345, 'metamath': 32461, 'fineweb_edu': 6800, 'own_teacher': 10130}
+student trainable 0.650B | corpus 211339 examples, 115.0M tokens (80.5M with loss), 28272 rows of 4096 (fill 99.3%), 1767 steps
+step 0 held-out {'kl': 0.35596, 'ppl': 1.7753, 'self_ppl_32': 1.9729}
+/home/shadeform/venv/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+step 1/1767 kl 2.0517 ce 2.9923 gnorm 11.56 lr 1.20e-06 | 3,700 tok/s, 25.0 GiB peak, eta 6 min to step 20
+step 2/1767 kl 1.9100 ce 2.6823 gnorm 9.33 lr 1.80e-06 | 4,932 tok/s, 26.3 GiB peak, eta 4 min to step 20
+step 3/1767 kl 1.9596 ce 2.9674 gnorm 8.88 lr 2.40e-06 | 5,560 tok/s, 26.3 GiB peak, eta 3 min to step 20
+step 10/1767 kl 1.3364 ce 1.9908 gnorm 3.29 lr 6.60e-06 | 6,865 tok/s, 26.3 GiB peak, eta 2 min to step 20
+step 20/1767 kl 1.4510 ce 2.3836 gnorm 2.06 lr 1.26e-05 | 7,199 tok/s, 26.3 GiB peak, eta 0 min to step 20
+step 20 held-out {'kl': 0.29287, 'ppl': 1.6724, 'self_ppl_32': 1.8415}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.55s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.55s/it]
+paused at step 20/1767: eval checkpoint ../models/kd15_smoke_step20, state ../models/kd15_smoke_state
+segment took 3.5 min

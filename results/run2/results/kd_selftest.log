@@ -1,0 +1,23 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   3%|▎         | 11/434 [00:00<00:03, 109.96it/s]Loading weights:  33%|███▎      | 145/434 [00:00<00:00, 797.96it/s]Loading weights:  56%|█████▌    | 243/434 [00:00<00:00, 862.56it/s]Loading weights:  78%|███████▊  | 340/434 [00:00<00:00, 897.62it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 855.25it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 7051.19it/s]
+student 1.727B params, trainable 1.416B (embeddings frozen)
+18496 training examples, 5.64M tokens (4.12M answer tokens); 70 held-out
+selftest on 3 examples of [460, 282, 291] tokens
+  [PASS] 1a packed vs separate, example 1 (relative max diff): 7.219e-06 (must be < 1e-04)
+  [PASS] 1b packed vs separate, examples 2-3 (relative max diff): 1.007e-05 (must be < 1e-04)
+  [PASS] 1c control: no per-example mask DOES change examples 2-3: 8.743e-01 (must be > 1e-02)
+  [PASS] 2  our CE vs HF loss (relative diff): 2.800e-08 (must be < 1e-04)
+  [PASS] 3a KL(teacher||teacher) per token: 0.000e+00 (must be < 1e-05)
+  [PASS] 3b KL(teacher||student) per token is > 0: 1.933e-01 (must be > 1e-04)
+  [PASS] 4a fp32: chunked vs one-chunk loss (relative diff): 3.457e-07 (must be < 1e-05)
+  [PASS] 4b fp32: chunked vs one-chunk grad, last layer down_proj (relative norm diff): 3.946e-06 (must be < 1e-03)
+  [PASS] 4b fp32: chunked vs one-chunk grad, first layer q_proj (relative norm diff): 1.005e-05 (must be < 1e-03)
+       bf16 last layer down_proj: chunked vs one-chunk 3.856e-04, same step twice 0.000e+00
+  [PASS] 4c bf16: chunking adds no more than run-to-run noise, last layer down_proj (diff / max(3*noise, 1e-3)): 3.856e-01 (must be < 1e+00)
+       bf16 first layer q_proj: chunked vs one-chunk 3.429e-02, same step twice 2.355e-02
+  [PASS] 4c bf16: chunking adds no more than run-to-run noise, first layer q_proj (diff / max(3*noise, 1e-3)): 4.854e-01 (must be < 1e+00)
+  [PASS] 5  lm_head tied to embeddings: True, embeddings frozen: True
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.86s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.86s/it]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 18570.61it/s]
+  [PASS] 6  save/reload: 0 tensors differ, tied, intermediate_size 4864
+SELFTEST PASSED

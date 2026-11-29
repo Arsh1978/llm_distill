@@ -1,0 +1,23 @@
+{
+  "tag": "K700_w4864",
+  "model_dir": "../models/kd_w4864",
+  "n": 700,
+  "accuracy": 0.5,
+  "accuracy_by_category": {
+    "instruction": 0.173,
+    "knowledge": 0.527,
+    "logic": 0.673,
+    "math": 0.707,
+    "multistep": 0.38
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.146,
+  "total_eval_s": 101.9,
+  "retried": 18,
+  "runaway": 13,
+  "params": 1726984192,
+  "peak_ram_gb": 1.74,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

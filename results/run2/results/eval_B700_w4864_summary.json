@@ -1,0 +1,23 @@
+{
+  "tag": "B700_w4864",
+  "model_dir": "../models/exp_width_minitron4864_ls_self",
+  "n": 700,
+  "accuracy": 0.411,
+  "accuracy_by_category": {
+    "instruction": 0.253,
+    "knowledge": 0.473,
+    "logic": 0.493,
+    "math": 0.54,
+    "multistep": 0.24
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.196,
+  "total_eval_s": 137.4,
+  "retried": 36,
+  "runaway": 31,
+  "params": 1726984192,
+  "peak_ram_gb": 1.74,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

@@ -1,0 +1,928 @@
+W1127 19:11:43.651000 29477 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1127 19:11:43.651000 29477 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1127 19:11:43.651000 29477 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(MainProcess pid=29477) INFO 11-27 19:11:49 [startup.py:96] non-default args: {'dtype': 'float16', 'max_model_len': 12288, 'enable_prefix_caching': True, 'gpu_memory_utilization': 0.85, 'disable_log_stats': True, 'model': '../models/exp_width_minitron6144_ls_self'}
+(MainProcess pid=29477) INFO 11-27 19:11:49 [model.py:761] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=29477) WARNING 11-27 19:11:49 [model.py:2560] Casting torch.bfloat16 to torch.float16.
+(MainProcess pid=29477) INFO 11-27 19:11:49 [model.py:2214] Using max model len 12288
+(MainProcess pid=29477) INFO 11-27 19:11:49 [scheduler.py:354] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=29477) INFO 11-27 19:11:49 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=29477) WARNING 11-27 19:11:49 [flashinfer.py:107] FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+(MainProcess pid=29477) INFO 11-27 19:11:52 [numa_utils.py:575] Automatic NUMA binding unavailable on this host; starting unbound. Enable debug logging for the skip reason.
+(EngineCore pid=29538) INFO 11-27 19:11:53 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='../models/exp_width_minitron6144_ls_self', speculative_config=None, tokenizer='../models/exp_width_minitron6144_ls_self', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=12288, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=../models/exp_width_minitron6144_ls_self, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::zaya_cca', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::step5_csa_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': False, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'prefill_cudagraph_capture_token_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'max_prefill_cudagraph_capture_tokens': 512, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256], 'max_decode_cudagraph_capture_requests': 256, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable')
+(EngineCore pid=29538) INFO 11-27 19:11:54 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_c9dd0234a050485b85d38c6c3f26a2f5 backend=nccl
+(EngineCore pid=29538) INFO 11-27 19:11:54 [parallel_state.py:2394] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=29538) INFO 11-27 19:11:55 [cuda.py:239] NVIDIA Confidential Computing not detected via NVML
+(EngineCore pid=29538) INFO 11-27 19:11:55 [model_runner.py:412] Loading model from scratch...
+(EngineCore pid=29538) INFO 11-27 19:11:56 [cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=29538) INFO 11-27 19:11:56 [flash_attn.py:1131] Using FlashAttention version 2
+(EngineCore pid=29538) INFO 11-27 19:11:56 [base_loader.py:95] Initializing model took 0.824823 seconds
+(EngineCore pid=29538) INFO 11-27 19:11:56 [weight_utils.py:1154] Filesystem type for checkpoints: EXT4. Checkpoint size: 3.74 GiB. Available RAM: 65.69 GiB.
+(EngineCore pid=29538) INFO 11-27 19:11:56 [weight_utils.py:1177] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight embed_tokens.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.0.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.0.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.0.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.0.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.1.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.1.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.1.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.1.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.10.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.10.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.10.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.10.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.11.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.11.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.11.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.11.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.12.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.12.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.12.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.12.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.13.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.13.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.13.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.13.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.14.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.14.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.14.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.14.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.15.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.15.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.15.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.15.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.16.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.16.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.16.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.16.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.17.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.17.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.17.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.17.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.18.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.18.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.18.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.18.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.19.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:56 [utils.py:345] Attempted to load weight layers.19.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.19.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.19.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.2.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.2.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.2.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.2.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.20.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.20.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.20.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.20.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.21.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.21.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.21.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.21.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.22.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.22.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.22.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.22.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.23.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.23.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.23.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.23.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.24.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.24.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.24.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.24.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.25.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.25.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.25.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.25.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.26.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.26.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.26.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.26.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.27.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.27.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.27.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.27.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.28.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.28.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.28.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.28.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.29.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.29.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.29.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.29.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.3.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.3.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.3.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.3.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.30.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.30.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.30.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.30.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.31.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.31.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.31.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.31.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.32.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.32.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.32.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.32.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.33.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.33.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.33.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.33.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.34.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.34.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.34.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.34.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.35.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.35.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.35.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.35.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.4.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.4.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.4.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.4.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.5.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.5.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.5.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.5.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.6.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.6.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.6.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.6.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.7.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.7.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.7.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.7.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.8.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.8.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.8.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.8.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.9.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.9.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.9.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight layers.9.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=29538) WARNING 11-27 19:11:57 [utils.py:345] Attempted to load weight norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.56it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.56it/s]
+
+(EngineCore pid=29538) INFO 11-27 19:11:57 [default_loader.py:543] Loading weights took 0.75 seconds
+(EngineCore pid=29538) INFO 11-27 19:11:59 [model_runner.py:441] Model loading took 3.75 GiB memory and 3.621571 seconds
+(EngineCore pid=29538) WARNING 11-27 19:11:59 [topk_topp_sampler.py:126] FlashInfer top-p/top-k sampling unavailable: FlashInfer kernels are disabled; falling back. Set VLLM_USE_FLASHINFER_SAMPLER=0 to silence.
+(EngineCore pid=29538) INFO 11-27 19:11:59 [torch_utils.py:301] Reducing Torch threads from 12 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=29538) INFO 11-27 19:11:59 [utils.py:419] Using LBNHC KV cache layout.
+(EngineCore pid=29538) INFO 11-27 19:12:00 [monitor.py:40] [backbone] Starting torch.compile
+(EngineCore pid=29538) INFO 11-27 19:12:05 [backends.py:1110] [backbone] Using cache directory: /home/shadeform/.cache/vllm/torch_compile_cache/b179693dee/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore pid=29538) INFO 11-27 19:12:05 [backends.py:1167] [backbone] Dynamo bytecode transform time: 5.62 s
+(EngineCore pid=29538) INFO 11-27 19:12:09 [backends.py:421] [backbone] Compiling a graph for compile range (1, 8192) takes 3.88 s
+(EngineCore pid=29538) INFO 11-27 19:12:13 [backends.py:952] collected artifacts: 37 entries, 3 artifacts, 3942934 bytes total
+(EngineCore pid=29538) INFO 11-27 19:12:13 [decorators.py:752] [backbone] saved AOT compiled function to /home/shadeform/.cache/vllm/torch_compile_cache/torch_aot_compile/87d3a2ac5778027964e74373e4479d68edac16c1d6a2d0768485ed5d99692bf8/rank_0_0/model
+(EngineCore pid=29538) INFO 11-27 19:12:13 [monitor.py:62] [backbone] torch.compile took 13.44 s in total
+(EngineCore pid=29538) INFO 11-27 19:12:13 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.01 s
+(EngineCore pid=29538) INFO 11-27 19:12:19 [gpu_worker.py:795] Available KV cache memory: 35.63 GiB
+(EngineCore pid=29538) INFO 11-27 19:12:19 [kernel_warmup.py:294] JIT kernel warmup starting.
+(EngineCore pid=29538) INFO 11-27 19:12:19 [kernel_warmup.py:304] JIT kernel warmup finished in 0.00s.
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   6%|▌         | 3/51 [00:00<00:02, 20.24it/s]Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 21.42it/s]Capturing CUDA graphs (PIECEWISE):  18%|█▊        | 9/51 [00:00<00:01, 22.07it/s]Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:01, 22.65it/s]Capturing CUDA graphs (PIECEWISE):  29%|██▉       | 15/51 [00:00<00:01, 23.16it/s]Capturing CUDA graphs (PIECEWISE):  35%|███▌      | 18/51 [00:00<00:01, 22.81it/s]Capturing CUDA graphs (PIECEWISE):  41%|████      | 21/51 [00:00<00:01, 22.51it/s]Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 21.90it/s]Capturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:01<00:01, 21.55it/s]Capturing CUDA graphs (PIECEWISE):  59%|█████▉    | 30/51 [00:01<00:01, 20.28it/s]Capturing CUDA graphs (PIECEWISE):  65%|██████▍   | 33/51 [00:01<00:00, 20.63it/s]Capturing CUDA graphs (PIECEWISE):  71%|███████   | 36/51 [00:01<00:00, 20.89it/s]Capturing CUDA graphs (PIECEWISE):  76%|███████▋  | 39/51 [00:01<00:00, 21.24it/s]Capturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:01<00:00, 21.31it/s]Capturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:02<00:00, 21.40it/s]Capturing CUDA graphs (PIECEWISE):  94%|█████████▍| 48/51 [00:02<00:00, 21.66it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 21.84it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 21.64it/s]
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):  11%|█▏        | 4/35 [00:00<00:00, 32.81it/s]Capturing CUDA graphs (FULL):  23%|██▎       | 8/35 [00:00<00:00, 33.07it/s]Capturing CUDA graphs (FULL):  34%|███▍      | 12/35 [00:00<00:00, 33.84it/s]Capturing CUDA graphs (FULL):  46%|████▌     | 16/35 [00:00<00:00, 34.77it/s]Capturing CUDA graphs (FULL):  57%|█████▋    | 20/35 [00:00<00:00, 33.90it/s]Capturing CUDA graphs (FULL):  69%|██████▊   | 24/35 [00:00<00:00, 34.84it/s]Capturing CUDA graphs (FULL):  80%|████████  | 28/35 [00:00<00:00, 35.68it/s]Capturing CUDA graphs (FULL):  91%|█████████▏| 32/35 [00:00<00:00, 36.31it/s]Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:00<00:00, 35.14it/s]
+(EngineCore pid=29538) INFO 11-27 19:12:32 [model_runner.py:1216] Graph capturing finished in 4 secs, took 0.51 GiB
+(EngineCore pid=29538) INFO 11-27 19:12:32 [gpu_worker.py:1175] Free memory on device (46.85/47.38 GiB) on startup. Desired GPU memory utilization is (0.85, 40.27 GiB). Actual usage is 4.1 GiB for consumed memory (weights + non-torch), 0.55 GiB for peak activation, and 0.51 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=37549685658` (34.97 GiB) to fit into requested memory, or `--kv-cache-memory=44615819776` (41.55 GiB) to fully utilize gpu memory. Current kv cache memory in use is 35.63 GiB.
+(EngineCore pid=29538) INFO 11-27 19:12:33 [jit_monitor.py:87] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=29538) WARNING 11-27 19:12:33 [extensible_kv_cache.py:662] gpu_memory_utilization=0.85 caps this instance at 40.27 GiB, keeping 5.58 GiB of free device memory out of the KV cache. The extensible KV cache is sized from the memory measured after warmup and CUDA graph capture, so vLLM's own use needs no headroom below 1.0. Leave gpu_memory_utilization unset unless it leaves room for memory vLLM does not measure: other processes sharing the GPU (including ones that allocate on it later), the CPU on a unified-memory device, weight transfer buffers for weight updates, or a KV connector's own device buffers.
+(EngineCore pid=29538) INFO 11-27 19:12:33 [extensible_kv_cache.py:693] Memory after warmup: 42.17 GiB free, 0.07 GiB committed to the KV cache, 0.8 GiB kept for transient activations (0.55 GiB allocated at peak, 0.8 GiB of torch reservation growth); 15840 KV cache blocks (34.8 GiB) fit within the requested 40.27 GiB. Torch may reserve up to 11.09 GiB.
+(EngineCore pid=29538) INFO 11-27 19:12:33 [kv_cache_utils.py:1168] GPU KV cache size: 1,013,760 tokens, Maximum concurrency for 12,288 tokens per request: 82.50x
+(EngineCore pid=29538) INFO 11-27 19:12:33 [extensible_kv_cache.py:536] Extended KV cache to 15840 blocks (34.80 GiB).
+(EngineCore pid=29538) INFO 11-27 19:12:33 [core.py:451] init engine (profile, create kv cache, warmup model) took 34.68 s (compilation: 13.44 s)
+(EngineCore pid=29538) INFO 11-27 19:12:33 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=29477) INFO 11-27 19:12:35 [hf.py:743] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+38 answers hit the limit, retrying with 2x
+[000] math         OK   193 tok
+[001] math         OK   164 tok
+[002] math         OK   293 tok
+[003] math         OK   284 tok
+[004] math         OK   186 tok
+[005] math         BAD  242 tok
+[006] math         OK   327 tok
+[007] math         BAD  174 tok
+[008] math         OK   174 tok
+[009] math         OK   228 tok
+[010] math         BAD  254 tok
+[011] math         OK   247 tok
+[012] math         OK   143 tok
+[013] math         BAD  379 tok
+[014] math         OK   272 tok
+[015] math         OK   204 tok
+[016] math         OK   329 tok
+[017] math         BAD  365 tok
+[018] math         OK   156 tok
+[019] math         OK   263 tok
+[020] math         BAD  316 tok
+[021] math         OK   202 tok
+[022] math         BAD  397 tok
+[023] math         BAD  235 tok
+[024] math         OK   208 tok
+[025] math         BAD  244 tok
+[026] math         OK   269 tok
+[027] math         OK   282 tok
+[028] math         OK   231 tok
+[029] math         BAD  244 tok
+[030] math         OK   153 tok
+[031] math         BAD  384 tok
+[032] math         OK   229 tok
+[033] math         OK   186 tok
+[034] math         OK   122 tok
+[035] math         OK   324 tok
+[036] math         OK   222 tok
+[037] math         OK   232 tok
+[038] math         BAD  346 tok
+[039] math         OK   212 tok
+[040] math         BAD  597 tok
+[041] math         OK   354 tok
+[042] math         OK   177 tok
+[043] math         BAD  266 tok
+[044] math         OK   346 tok
+[045] math         BAD  305 tok
+[046] math         OK   279 tok
+[047] math         OK   249 tok
+[048] math         OK   168 tok
+[049] math         OK   235 tok
+[050] math         BAD  282 tok
+[051] math         OK   315 tok
+[052] math         OK   248 tok
+[053] math         OK   148 tok
+[054] math         OK   287 tok
+[055] math         BAD  198 tok
+[056] math         OK   281 tok
+[057] math         BAD  457 tok
+[058] math         BAD  175 tok
+[059] math         OK   205 tok
+[060] math         BAD  270 tok
+[061] math         OK   241 tok
+[062] math         BAD  614 tok
+[063] math         BAD  270 tok
+[064] math         OK   138 tok
+[065] math         OK   208 tok
+[066] math         BAD  327 tok
+[067] math         OK   235 tok
+[068] math         OK   345 tok
+[069] math         OK   154 tok
+[070] math         BAD  302 tok
+[071] math         BAD  366 tok
+[072] math         OK   233 tok
+[073] math         OK   264 tok
+[074] math         OK   217 tok
+[075] math         OK   218 tok
+[076] math         OK   189 tok
+[077] math         BAD  383 tok
+[078] math         BAD  238 tok
+[079] math         OK   206 tok
+[080] math         OK   233 tok
+[081] math         OK   192 tok
+[082] math         OK   193 tok
+[083] math         BAD  223 tok
+[084] math         OK   138 tok
+[085] math         OK   323 tok
+[086] math         BAD  300 tok
+[087] math         OK   100 tok
+[088] math         BAD  211 tok
+[089] math         OK   215 tok
+[090] math         BAD 8192 tok
+[091] math         BAD  286 tok
+[092] math         OK   192 tok
+[093] math         BAD  300 tok
+[094] math         OK   145 tok
+[095] math         OK   225 tok
+[096] math         BAD  203 tok
+[097] math         OK   249 tok
+[098] math         OK   150 tok
+[099] math         OK   264 tok
+[100] math         BAD  296 tok
+[101] math         BAD  231 tok
+[102] math         OK   152 tok
+[103] math         BAD  332 tok
+[104] math         OK   188 tok
+[105] math         OK   102 tok
+[106] math         BAD  234 tok
+[107] math         OK   155 tok
+[108] math         BAD  266 tok
+[109] math         OK   207 tok
+[110] math         OK   197 tok
+[111] math         OK   222 tok
+[112] math         OK   187 tok
+[113] math         OK   278 tok
+[114] math         OK   247 tok
+[115] math         OK   143 tok
+[116] math         BAD  203 tok
+[117] math         OK   178 tok
+[118] math         BAD  231 tok
+[119] math         BAD  350 tok
+[120] math         OK   183 tok
+[121] math         OK   302 tok
+[122] math         OK   141 tok
+[123] math         OK   131 tok
+[124] math         OK   238 tok
+[125] math         OK   275 tok
+[126] math         BAD  352 tok
+[127] math         OK   257 tok
+[128] math         OK   151 tok
+[129] math         OK   224 tok
+[130] math         OK   171 tok
+[131] math         OK   169 tok
+[132] math         BAD  283 tok
+[133] math         OK   212 tok
+[134] math         OK   252 tok
+[135] math         BAD  221 tok
+[136] math         BAD  133 tok
+[137] math         BAD  245 tok
+[138] math         OK   395 tok
+[139] math         OK   237 tok
+[140] math         OK   488 tok
+[141] math         BAD  245 tok
+[142] math         OK   258 tok
+[143] math         OK   212 tok
+[144] math         OK   289 tok
+[145] math         OK   211 tok
+[146] math         OK   201 tok
+[147] math         OK   168 tok
+[148] math         BAD  234 tok
+[149] math         BAD  283 tok
+[150] logic        BAD  141 tok
+[151] logic        OK   211 tok
+[152] logic        BAD  197 tok
+[153] logic        OK   162 tok
+[154] logic        OK   119 tok
+[155] logic        BAD  122 tok
+[156] logic        OK   170 tok
+[157] logic        BAD  143 tok
+[158] logic        OK   146 tok
+[159] logic        OK   151 tok
+[160] logic        BAD  144 tok
+[161] logic        BAD  297 tok
+[162] logic        OK   100 tok
+[163] logic        BAD  190 tok
+[164] logic        OK   356 tok
+[165] logic        OK   398 tok
+[166] logic        BAD  134 tok
+[167] logic        OK   325 tok
+[168] logic        BAD  182 tok
+[169] logic        BAD  111 tok
+[170] logic        BAD  121 tok
+[171] logic        OK   155 tok
+[172] logic        BAD  136 tok
+[173] logic        OK   278 tok
+[174] logic        BAD  192 tok
+[175] logic        OK   166 tok
+[176] logic        BAD  186 tok
+[177] logic        BAD  189 tok
+[178] logic        OK   111 tok
+[179] logic        OK   179 tok
+[180] logic        OK   115 tok
+[181] logic        OK   160 tok
+[182] logic        BAD  163 tok
+[183] logic        OK   119 tok
+[184] logic        OK   138 tok
+[185] logic        OK   120 tok
+[186] logic        BAD  287 tok
+[187] logic        BAD 8192 tok
+[188] logic        OK   205 tok
+[189] logic        OK   152 tok
+[190] logic        BAD  178 tok
+[191] logic        OK   162 tok
+[192] logic        OK   240 tok
+[193] logic        BAD  256 tok
+[194] logic        OK   133 tok
+[195] logic        OK   156 tok
+[196] logic        OK   161 tok
+[197] logic        OK   170 tok
+[198] logic        BAD  183 tok
+[199] logic        OK   127 tok
+[200] logic        OK   263 tok
+[201] logic        OK   194 tok
+[202] logic        BAD   84 tok
+[203] logic        OK   144 tok
+[204] logic        OK   137 tok
+[205] logic        BAD  142 tok
+[206] logic        OK   328 tok
+[207] logic        OK   190 tok
+[208] logic        BAD  118 tok
+[209] logic        OK   111 tok
+[210] logic        OK   207 tok
+[211] logic        OK   209 tok
+[212] logic        OK   258 tok
+[213] logic        OK    99 tok
+[214] logic        OK   132 tok
+[215] logic        OK   181 tok
+[216] logic        BAD  288 tok
+[217] logic        BAD  170 tok
+[218] logic        BAD  208 tok
+[219] logic        BAD  123 tok
+[220] logic        BAD  263 tok
+[221] logic        OK   166 tok
+[222] logic        BAD  162 tok
+[223] logic        OK   153 tok
+[224] logic        OK   198 tok
+[225] logic        BAD  279 tok
+[226] logic        OK   172 tok
+[227] logic        OK   132 tok
+[228] logic        BAD  291 tok
+[229] logic        BAD  172 tok
+[230] logic        BAD  149 tok
+[231] logic        BAD  129 tok
+[232] logic        OK   149 tok
+[233] logic        OK   124 tok
+[234] logic        OK   190 tok
+[235] logic        BAD  106 tok
+[236] logic        OK   174 tok
+[237] logic        BAD  126 tok
+[238] logic        OK   168 tok
+[239] logic        BAD   93 tok
+[240] logic        BAD  132 tok
+[241] logic        BAD  149 tok
+[242] logic        BAD  147 tok
+[243] logic        OK   207 tok
+[244] logic        OK    91 tok
+[245] logic        OK   140 tok
+[246] logic        OK   116 tok
+[247] logic        OK  8192 tok
+[248] logic        OK   114 tok
+[249] logic        OK   147 tok
+[250] logic        BAD 8192 tok
+[251] logic        OK   265 tok
+[252] logic        OK   264 tok
+[253] logic        BAD  274 tok
+[254] logic        OK   401 tok
+[255] logic        OK   304 tok
+[256] logic        BAD  332 tok
+[257] logic        OK   259 tok
+[258] logic        BAD 1119 tok
+[259] logic        BAD  203 tok
+[260] logic        BAD 8192 tok
+[261] logic        OK   226 tok
+[262] logic        OK   313 tok
+[263] logic        OK   211 tok
+[264] logic        BAD  163 tok
+[265] logic        OK   319 tok
+[266] logic        BAD  186 tok
+[267] logic        BAD  219 tok
+[268] logic        OK   235 tok
+[269] logic        OK   266 tok
+[270] logic        BAD  350 tok
+[271] logic        BAD  205 tok
+[272] logic        OK   411 tok
+[273] logic        OK   337 tok
+[274] logic        BAD  298 tok
+[275] logic        BAD  273 tok
+[276] logic        BAD  287 tok
+[277] logic        BAD  324 tok
+[278] logic        BAD  226 tok
+[279] logic        OK   432 tok
+[280] logic        BAD  264 tok
+[281] logic        OK   369 tok
+[282] logic        OK   833 tok
+[283] logic        OK   683 tok
+[284] logic        OK   234 tok
+[285] logic        BAD  237 tok
+[286] logic        OK   618 tok
+[287] logic        BAD  261 tok
+[288] logic        BAD  260 tok
+[289] logic        BAD  278 tok
+[290] logic        OK   363 tok
+[291] logic        BAD  493 tok
+[292] logic        BAD  690 tok
+[293] logic        OK   270 tok
+[294] logic        OK   293 tok
+[295] logic        OK   448 tok
+[296] logic        BAD  270 tok
+[297] logic        OK   470 tok
+[298] logic        OK   219 tok
+[299] logic        OK   286 tok
+[300] multistep    BAD  273 tok
+[301] multistep    BAD  366 tok
+[302] multistep    OK   288 tok
+[303] multistep    BAD  292 tok
+[304] multistep    BAD  334 tok
+[305] multistep    OK   286 tok
+[306] multistep    BAD  248 tok
+[307] multistep    BAD  213 tok
+[308] multistep    BAD  273 tok
+[309] multistep    BAD  173 tok
+[310] multistep    BAD  218 tok
+[311] multistep    BAD  217 tok
+[312] multistep    BAD  298 tok
+[313] multistep    BAD  170 tok
+[314] multistep    BAD  156 tok
+[315] multistep    BAD  168 tok
+[316] multistep    BAD  330 tok
+[317] multistep    OK   228 tok
+[318] multistep    BAD  168 tok
+[319] multistep    OK   285 tok
+[320] multistep    BAD  307 tok
+[321] multistep    BAD  163 tok
+[322] multistep    OK   202 tok
+[323] multistep    BAD  203 tok
+[324] multistep    BAD  249 tok
+[325] multistep    BAD  203 tok
+[326] multistep    BAD  205 tok
+[327] multistep    BAD  318 tok
+[328] multistep    BAD  152 tok
+[329] multistep    BAD  256 tok
+[330] multistep    BAD  199 tok
+[331] multistep    BAD  250 tok
+[332] multistep    BAD  124 tok
+[333] multistep    BAD  274 tok
+[334] multistep    BAD  277 tok
+[335] multistep    BAD  157 tok
+[336] multistep    BAD  203 tok
+[337] multistep    BAD  264 tok
+[338] multistep    BAD  251 tok
+[339] multistep    OK   201 tok
+[340] multistep    BAD  158 tok
+[341] multistep    BAD  305 tok
+[342] multistep    BAD  275 tok
+[343] multistep    BAD  193 tok
+[344] multistep    BAD  213 tok
+[345] multistep    BAD  271 tok
+[346] multistep    BAD  174 tok
+[347] multistep    BAD  189 tok
+[348] multistep    BAD  231 tok
+[349] multistep    BAD  271 tok
+[350] multistep    OK   247 tok
+[351] multistep    BAD  251 tok
+[352] multistep    BAD  215 tok
+[353] multistep    OK   158 tok
+[354] multistep    OK   194 tok
+[355] multistep    OK   202 tok
+[356] multistep    OK   254 tok
+[357] multistep    OK   219 tok
+[358] multistep    BAD  201 tok
+[359] multistep    BAD  176 tok
+[360] multistep    OK   259 tok
+[361] multistep    OK   154 tok
+[362] multistep    OK   193 tok
+[363] multistep    OK   210 tok
+[364] multistep    BAD  156 tok
+[365] multistep    OK   194 tok
+[366] multistep    BAD  194 tok
+[367] multistep    OK   277 tok
+[368] multistep    BAD  272 tok
+[369] multistep    BAD  163 tok
+[370] multistep    BAD  206 tok
+[371] multistep    BAD  221 tok
+[372] multistep    OK   224 tok
+[373] multistep    BAD  172 tok
+[374] multistep    BAD  153 tok
+[375] multistep    OK   232 tok
+[376] multistep    BAD  255 tok
+[377] multistep    BAD  225 tok
+[378] multistep    OK   257 tok
+[379] multistep    OK   195 tok
+[380] multistep    BAD  173 tok
+[381] multistep    BAD  250 tok
+[382] multistep    BAD  165 tok
+[383] multistep    BAD  216 tok
+[384] multistep    BAD  267 tok
+[385] multistep    BAD  183 tok
+[386] multistep    OK   203 tok
+[387] multistep    BAD  225 tok
+[388] multistep    BAD  160 tok
+[389] multistep    BAD  263 tok
+[390] multistep    BAD  207 tok
+[391] multistep    BAD  290 tok
+[392] multistep    BAD  286 tok
+[393] multistep    BAD  197 tok
+[394] multistep    OK   206 tok
+[395] multistep    BAD  271 tok
+[396] multistep    BAD  234 tok
+[397] multistep    BAD  196 tok
+[398] multistep    OK   225 tok
+[399] multistep    OK   204 tok
+[400] knowledge    OK   240 tok
+[401] knowledge    OK   296 tok
+[402] knowledge    OK   200 tok
+[403] knowledge    OK   190 tok
+[404] knowledge    BAD   95 tok
+[405] knowledge    BAD 8192 tok
+[406] knowledge    OK   286 tok
+[407] knowledge    BAD  229 tok
+[408] knowledge    BAD  165 tok
+[409] knowledge    BAD  201 tok
+[410] knowledge    BAD  186 tok
+[411] knowledge    BAD  273 tok
+[412] knowledge    OK   258 tok
+[413] knowledge    BAD  106 tok
+[414] knowledge    OK   266 tok
+[415] knowledge    OK   230 tok
+[416] knowledge    OK   137 tok
+[417] knowledge    OK   140 tok
+[418] knowledge    BAD  129 tok
+[419] knowledge    OK   199 tok
+[420] knowledge    OK   338 tok
+[421] knowledge    OK   200 tok
+[422] knowledge    OK   271 tok
+[423] knowledge    BAD  224 tok
+[424] knowledge    OK   286 tok
+[425] knowledge    BAD  244 tok
+[426] knowledge    OK   261 tok
+[427] knowledge    OK   153 tok
+[428] knowledge    OK   246 tok
+[429] knowledge    OK   245 tok
+[430] knowledge    OK   247 tok
+[431] knowledge    BAD  228 tok
+[432] knowledge    BAD  110 tok
+[433] knowledge    OK   191 tok
+[434] knowledge    OK   318 tok
+[435] knowledge    OK   294 tok
+[436] knowledge    BAD  167 tok
+[437] knowledge    OK   194 tok
+[438] knowledge    OK   297 tok
+[439] knowledge    OK   234 tok
+[440] knowledge    OK   230 tok
+[441] knowledge    OK   213 tok
+[442] knowledge    OK   352 tok
+[443] knowledge    OK   202 tok
+[444] knowledge    BAD  228 tok
+[445] knowledge    BAD  239 tok
+[446] knowledge    BAD  364 tok
+[447] knowledge    BAD  300 tok
+[448] knowledge    OK   101 tok
+[449] knowledge    BAD  215 tok
+[450] knowledge    OK   221 tok
+[451] knowledge    OK   214 tok
+[452] knowledge    BAD  214 tok
+[453] knowledge    BAD  252 tok
+[454] knowledge    OK   138 tok
+[455] knowledge    BAD  176 tok
+[456] knowledge    BAD  164 tok
+[457] knowledge    BAD  333 tok
+[458] knowledge    OK   271 tok
+[459] knowledge    OK   262 tok
+[460] knowledge    OK   288 tok
+[461] knowledge    BAD  166 tok
+[462] knowledge    BAD   63 tok
+[463] knowledge    BAD  218 tok
+[464] knowledge    BAD  196 tok
+[465] knowledge    BAD  290 tok
+[466] knowledge    BAD  336 tok
+[467] knowledge    BAD  216 tok
+[468] knowledge    OK   247 tok
+[469] knowledge    OK   221 tok
+[470] knowledge    OK   338 tok
+[471] knowledge    BAD  195 tok
+[472] knowledge    OK   215 tok
+[473] knowledge    OK    64 tok
+[474] knowledge    OK   266 tok
+[475] knowledge    OK   256 tok
+[476] knowledge    OK   227 tok
+[477] knowledge    OK   238 tok
+[478] knowledge    OK   232 tok
+[479] knowledge    BAD  253 tok
+[480] knowledge    OK   276 tok
+[481] knowledge    BAD  289 tok
+[482] knowledge    BAD  558 tok
+[483] knowledge    OK   264 tok
+[484] knowledge    BAD  105 tok
+[485] knowledge    OK   187 tok
+[486] knowledge    BAD  358 tok
+[487] knowledge    OK   236 tok
+[488] knowledge    OK   299 tok
+[489] knowledge    BAD  241 tok
+[490] knowledge    OK   201 tok
+[491] knowledge    BAD  286 tok
+[492] knowledge    BAD  195 tok
+[493] knowledge    BAD  224 tok
+[494] knowledge    OK   107 tok
+[495] knowledge    BAD  300 tok
+[496] knowledge    OK   168 tok
+[497] knowledge    BAD  222 tok
+[498] knowledge    BAD  260 tok
+[499] knowledge    OK   257 tok
+[500] knowledge    OK   213 tok
+[501] knowledge    BAD  173 tok
+[502] knowledge    OK   324 tok
+[503] knowledge    OK   299 tok
+[504] knowledge    OK   192 tok
+[505] knowledge    BAD  361 tok
+[506] knowledge    OK   268 tok
+[507] knowledge    OK   214 tok
+[508] knowledge    BAD  253 tok
+[509] knowledge    BAD  238 tok
+[510] knowledge    OK   211 tok
+[511] knowledge    OK   280 tok
+[512] knowledge    BAD  196 tok
+[513] knowledge    OK   202 tok
+[514] knowledge    BAD  272 tok
+[515] knowledge    BAD   59 tok
+[516] knowledge    BAD   72 tok
+[517] knowledge    BAD  204 tok
+[518] knowledge    BAD  251 tok
+[519] knowledge    BAD  389 tok
+[520] knowledge    BAD  243 tok
+[521] knowledge    OK   270 tok
+[522] knowledge    BAD  180 tok
+[523] knowledge    BAD  152 tok
+[524] knowledge    BAD  321 tok
+[525] knowledge    OK   251 tok
+[526] knowledge    OK   184 tok
+[527] knowledge    BAD  259 tok
+[528] knowledge    OK   251 tok
+[529] knowledge    OK   247 tok
+[530] knowledge    BAD  258 tok
+[531] knowledge    OK   216 tok
+[532] knowledge    OK   283 tok
+[533] knowledge    OK   241 tok
+[534] knowledge    OK   172 tok
+[535] knowledge    BAD  297 tok
+[536] knowledge    OK   225 tok
+[537] knowledge    OK   185 tok
+[538] knowledge    BAD  316 tok
+[539] knowledge    OK   173 tok
+[540] knowledge    OK   165 tok
+[541] knowledge    OK   236 tok
+[542] knowledge    OK   268 tok
+[543] knowledge    OK   237 tok
+[544] knowledge    OK   139 tok
+[545] knowledge    BAD  229 tok
+[546] knowledge    OK   217 tok
+[547] knowledge    BAD  146 tok
+[548] knowledge    BAD  239 tok
+[549] knowledge    BAD  218 tok
+[550] instruction  BAD  267 tok
+[551] instruction  OK   205 tok
+[552] instruction  BAD   31 tok
+[553] instruction  OK    84 tok
+[554] instruction  BAD   74 tok
+[555] instruction  OK    52 tok
+[556] instruction  BAD   18 tok
+[557] instruction  BAD  170 tok
+[558] instruction  OK    87 tok
+[559] instruction  BAD    3 tok
+[560] instruction  BAD   14 tok
+[561] instruction  BAD   25 tok
+[562] instruction  BAD  287 tok
+[563] instruction  BAD  113 tok
+[564] instruction  BAD  197 tok
+[565] instruction  OK  8192 tok
+[566] instruction  OK    72 tok
+[567] instruction  BAD   51 tok
+[568] instruction  BAD 8192 tok
+[569] instruction  BAD   70 tok
+[570] instruction  BAD  139 tok
+[571] instruction  OK     3 tok
+[572] instruction  BAD  221 tok
+[573] instruction  BAD 8192 tok
+[574] instruction  BAD  204 tok
+[575] instruction  BAD 8192 tok
+[576] instruction  OK   271 tok
+[577] instruction  OK   123 tok
+[578] instruction  OK   135 tok
+[579] instruction  BAD 8192 tok
+[580] instruction  BAD  834 tok
+[581] instruction  BAD  145 tok
+[582] instruction  BAD  166 tok
+[583] instruction  BAD   59 tok
+[584] instruction  OK    37 tok
+[585] instruction  BAD  114 tok
+[586] instruction  BAD  395 tok
+[587] instruction  BAD  409 tok
+[588] instruction  OK    84 tok
+[589] instruction  BAD   13 tok
+[590] instruction  BAD   37 tok
+[591] instruction  BAD 8192 tok
+[592] instruction  BAD   65 tok
+[593] instruction  BAD  101 tok
+[594] instruction  OK   276 tok
+[595] instruction  BAD   58 tok
+[596] instruction  OK   165 tok
+[597] instruction  BAD  328 tok
+[598] instruction  BAD  132 tok
+[599] instruction  BAD  200 tok
+[600] instruction  BAD  258 tok
+[601] instruction  BAD 8192 tok
+[602] instruction  BAD   21 tok
+[603] instruction  OK  8192 tok
+[604] instruction  BAD    3 tok
+[605] instruction  BAD  166 tok
+[606] instruction  OK    67 tok
+[607] instruction  BAD  104 tok
+[608] instruction  OK   184 tok
+[609] instruction  OK   490 tok
+[610] instruction  BAD 8192 tok
+[611] instruction  OK   144 tok
+[612] instruction  BAD   80 tok
+[613] instruction  BAD  272 tok
+[614] instruction  BAD  332 tok
+[615] instruction  BAD 8192 tok
+[616] instruction  OK    88 tok
+[617] instruction  BAD  153 tok
+[618] instruction  BAD  325 tok
+[619] instruction  OK   131 tok
+[620] instruction  OK   218 tok
+[621] instruction  OK  8192 tok
+[622] instruction  BAD 8192 tok
+[623] instruction  BAD 8192 tok
+[624] instruction  BAD 8192 tok
+[625] instruction  OK   119 tok
+[626] instruction  OK   435 tok
+[627] instruction  BAD  138 tok
+[628] instruction  BAD   58 tok
+[629] instruction  BAD  138 tok
+[630] instruction  BAD   27 tok
+[631] instruction  OK   161 tok
+[632] instruction  BAD 8192 tok
+[633] instruction  OK   109 tok
+[634] instruction  BAD   23 tok
+[635] instruction  OK    13 tok
+[636] instruction  OK   109 tok
+[637] instruction  BAD   79 tok
+[638] instruction  BAD  223 tok
+[639] instruction  BAD   64 tok
+[640] instruction  BAD   20 tok
+[641] instruction  BAD   26 tok
+[642] instruction  BAD 8192 tok
+[643] instruction  BAD  454 tok
+[644] instruction  BAD  152 tok
+[645] instruction  BAD 8192 tok
+[646] instruction  OK    12 tok
+[647] instruction  OK   217 tok
+[648] instruction  OK   324 tok
+[649] instruction  BAD  236 tok
+[650] instruction  BAD 8192 tok
+[651] instruction  BAD    6 tok
+[652] instruction  OK     5 tok
+[653] instruction  BAD  187 tok
+[654] instruction  OK   288 tok
+[655] instruction  BAD   35 tok
+[656] instruction  OK    36 tok
+[657] instruction  OK    85 tok
+[658] instruction  BAD 8192 tok
+[659] instruction  BAD 8192 tok
+[660] instruction  BAD    9 tok
+[661] instruction  BAD  125 tok
+[662] instruction  OK    53 tok
+[663] instruction  BAD 8192 tok
+[664] instruction  BAD   74 tok
+[665] instruction  BAD 8192 tok
+[666] instruction  BAD 8192 tok
+[667] instruction  OK     2 tok
+[668] instruction  BAD  126 tok
+[669] instruction  BAD  118 tok
+[670] instruction  BAD   84 tok
+[671] instruction  BAD 8192 tok
+[672] instruction  OK   250 tok
+[673] instruction  BAD  243 tok
+[674] instruction  OK    27 tok
+[675] instruction  BAD 8192 tok
+[676] instruction  OK    94 tok
+[677] instruction  OK   458 tok
+[678] instruction  OK   202 tok
+[679] instruction  BAD 8192 tok
+[680] instruction  BAD   30 tok
+[681] instruction  BAD   76 tok
+[682] instruction  OK   104 tok
+[683] instruction  BAD   66 tok
+[684] instruction  OK   147 tok
+[685] instruction  BAD 8192 tok
+[686] instruction  BAD   26 tok
+[687] instruction  BAD 8192 tok
+[688] instruction  BAD  257 tok
+[689] instruction  BAD 8192 tok
+[690] instruction  OK   299 tok
+[691] instruction  BAD  175 tok
+[692] instruction  BAD 8192 tok
+[693] instruction  BAD  115 tok
+[694] instruction  OK  8192 tok
+[695] instruction  BAD 8192 tok
+[696] instruction  BAD    6 tok
+[697] instruction  BAD   82 tok
+[698] instruction  BAD  100 tok
+[699] instruction  BAD   41 tok
+{
+  "tag": "B700_w6144",
+  "model_dir": "../models/exp_width_minitron6144_ls_self",
+  "n": 700,
+  "accuracy": 0.487,
+  "accuracy_by_category": {
+    "instruction": 0.313,
+    "knowledge": 0.553,
+    "logic": 0.567,
+    "math": 0.667,
+    "multistep": 0.26
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.224,
+  "total_eval_s": 156.8,
+  "retried": 38,
+  "runaway": 38,
+  "params": 2010099712,
+  "peak_ram_gb": 1.72,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}
+(MainProcess pid=29477) INFO 11-27 19:15:16 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=29538) INFO 11-27 19:15:16 [core.py:1698] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=29538) INFO 11-27 19:15:16 [core.py:1889] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=29538) INFO 11-27 19:15:16 [core.py:1920] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=29538) INFO 11-27 19:15:16 [core.py:1746] [shutdown] EngineCore: exiting busy loop

@@ -1,0 +1,25 @@
+2026-11-29 12:47:25 Q0 prepare GGUF files (CPU, nice)
+72827684127c58050c21eadc1dd20ade975fe4eafa9d5e1acaec4d0706992b58  qwen0.5b-Q4_K_M.gguf
+8209e542fcb960e45ffbad5953df97d72a12d10cc02a6d937b582ed1888ffb5f  qwen0.5b-f16.gguf
+838ea27c0c5ba273524f1aaf3f610b7925592e0b8df05bb1202ae08692f20e14  qwen1.5b-Q3_K_M.gguf
+e0aa9261d83b8a8155af0d1e23d1c0a7f4d13679fd4ab3f3763011c6ca4e5fea  ours44-kd-Q3_K_M.gguf
+943241760 ours44-kd-Q3_K_M.gguf
+397808192 qwen0.5b-Q4_K_M.gguf
+994157120 qwen0.5b-f16.gguf
+824178944 qwen1.5b-Q3_K_M.gguf
+2026-11-29 12:48:25 Q1 waiting for the 1.5B job to finish (K15 DONE)
+2026-11-29 13:24:56 Q2 vLLM full precision: official 0.5B (5704 s left)
+../results/eval_V_rif_0p5b_summary.json:  "accuracy": 0.361,
+2026-11-29 13:26:18 Q3 llama.cpp accuracy, two servers in parallel (5622 s left)
+../results/eval_L_rif_1p5b_q3_summary.json:  "accuracy": 0.449,
+../results/eval_L_rif_0p5b_q4_summary.json:  "accuracy": 0.337,
+../results/eval_L_rif_kd15_q8_summary.json:  "accuracy": 0.503,
+2026-11-29 14:33:37 L_rif_ours_q3 not finished
+2026-11-29 14:33:38 Q4 GPU speed (1582 s left)
+2026-11-29 14:33:42 speed qwen0.5b-Q4_K_M not finished
+2026-11-29 14:33:46 speed qwen1.5b-Q3_K_M not finished
+2026-11-29 14:33:50 speed ours44-kd-Q3_K_M not finished
+2026-11-29 14:33:50 PLAN1 DONE
+2026-11-29 14:34:46 speed qwen0.5b-Q4_K_M done (port 8087)
+2026-11-29 14:35:10 speed qwen1.5b-Q3_K_M done (port 8087)
+2026-11-29 14:35:37 speed ours44-kd-Q3_K_M done (port 8087)

@@ -1,0 +1,245 @@
+{
+  "accuracy": {
+    "3B / full precision (vLLM)": {
+      "instruction": 60.0,
+      "math": 90.7,
+      "logic": 71.5,
+      "multistep": 71.0,
+      "overall": 71.4,
+      "runaway": 10,
+      "rescore_changed": 1
+    },
+    "Ours / full precision (vLLM)": {
+      "instruction": 56.0,
+      "math": 72.0,
+      "logic": 63.0,
+      "multistep": 45.0,
+      "overall": 59.9,
+      "runaway": 25,
+      "rescore_changed": 1
+    },
+    "1.5B / full precision (vLLM)": {
+      "instruction": 39.6,
+      "math": 74.7,
+      "logic": 62.5,
+      "multistep": 49.0,
+      "overall": 55.0,
+      "runaway": 7,
+      "rescore_changed": 0
+    },
+    "3B / Q8_0": {
+      "instruction": 58.8,
+      "math": 88.7,
+      "logic": 74.5,
+      "multistep": 73.0,
+      "overall": 71.7,
+      "runaway": 5,
+      "rescore_changed": 1
+    },
+    "Ours / Q8_0": {
+      "instruction": 52.4,
+      "math": 73.3,
+      "logic": 66.0,
+      "multistep": 42.0,
+      "overall": 59.3,
+      "runaway": 18,
+      "rescore_changed": 0
+    },
+    "3B / Q4_K_M": {
+      "instruction": 57.6,
+      "math": 85.3,
+      "logic": 76.5,
+      "multistep": 67.0,
+      "overall": 70.3,
+      "runaway": 5,
+      "rescore_changed": 2
+    },
+    "Ours / Q4_K_M": {
+      "instruction": 50.8,
+      "math": 75.3,
+      "logic": 69.0,
+      "multistep": 50.0,
+      "overall": 61.1,
+      "runaway": 24,
+      "rescore_changed": 0
+    },
+    "1.5B / Q4_K_M": {
+      "instruction": 38.4,
+      "math": 72.0,
+      "logic": 63.5,
+      "multistep": 43.0,
+      "overall": 53.4,
+      "runaway": 8,
+      "rescore_changed": 0
+    },
+    "Ours / Q4_K_M (full rerun)": {
+      "instruction": 50.8,
+      "math": 76.0,
+      "logic": 67.5,
+      "multistep": 50.0,
+      "overall": 60.9,
+      "runaway": 24,
+      "rescore_changed": 0
+    },
+    "0.88B cut (of 1.5B) / Stage B, no training (vLLM)": {
+      "instruction": 18.0,
+      "math": 31.3,
+      "logic": 36.0,
+      "multistep": 10.0,
+      "overall": 24.9,
+      "runaway": 61,
+      "rescore_changed": 0
+    },
+    "0.88B cut / KD 25% (vLLM)": {
+      "instruction": 40.8,
+      "math": 46.7,
+      "logic": 52.0,
+      "multistep": 23.0,
+      "overall": 42.7,
+      "runaway": 35,
+      "rescore_changed": 0
+    },
+    "0.88B cut / KD 50% (vLLM)": {
+      "instruction": 40.8,
+      "math": 54.0,
+      "logic": 53.5,
+      "multistep": 36.0,
+      "overall": 46.6,
+      "runaway": 27,
+      "rescore_changed": 2
+    },
+    "0.88B cut / KD 75% (vLLM)": {
+      "instruction": 44.0,
+      "math": 54.7,
+      "logic": 55.5,
+      "multistep": 27.0,
+      "overall": 47.1,
+      "runaway": 46,
+      "rescore_changed": 0
+    },
+    "0.88B cut / final, full precision (vLLM)": {
+      "instruction": 44.8,
+      "math": 61.3,
+      "logic": 56.5,
+      "multistep": 42.0,
+      "overall": 51.3,
+      "runaway": 26,
+      "rescore_changed": 2
+    },
+    "0.88B cut / Q8_0": {
+      "instruction": 45.6,
+      "math": 61.3,
+      "logic": 53.0,
+      "multistep": 40.0,
+      "overall": 50.3,
+      "runaway": 16,
+      "rescore_changed": 2
+    },
+    "0.88B cut / Q4_K_M": {
+      "instruction": 42.8,
+      "math": 56.7,
+      "logic": 55.5,
+      "multistep": 37.0,
+      "overall": 48.6,
+      "runaway": 19,
+      "rescore_changed": 0
+    },
+    "Official 0.5B / full precision (vLLM)": {
+      "instruction": 29.6,
+      "math": 43.3,
+      "logic": 47.0,
+      "multistep": 20.0,
+      "overall": 36.1,
+      "runaway": 30,
+      "rescore_changed": 0
+    },
+    "Official 0.5B / Q4_K_M": {
+      "instruction": 27.6,
+      "math": 42.0,
+      "logic": 43.5,
+      "multistep": 17.0,
+      "overall": 33.7,
+      "runaway": 32,
+      "rescore_changed": 0
+    },
+    "1.5B / Q3_K_M": {
+      "instruction": 35.2,
+      "math": 60.7,
+      "logic": 52.5,
+      "multistep": 30.0,
+      "overall": 44.9,
+      "runaway": 11,
+      "rescore_changed": 0
+    }
+  },
+  "q4_rerun_check": {
+    "n_shared": 550,
+    "answers_changed": 66,
+    "old_score": 61.82,
+    "rerun_score": 61.45,
+    "mcnemar": {
+      "a_only": 34,
+      "b_only": 32,
+      "p": 0.9022
+    }
+  },
+  "mcnemar": {
+    "ours vs 1.5B, full precision": {
+      "a_only": 135,
+      "b_only": 101,
+      "p": 0.0315
+    },
+    "ours vs 1.5B, Q4_K_M": {
+      "a_only": 148,
+      "b_only": 94,
+      "p": 0.0006
+    },
+    "ours full precision vs ours Q4_K_M": {
+      "a_only": 74,
+      "b_only": 83,
+      "p": 0.5233
+    },
+    "3B full precision vs 3B Q4_K_M": {
+      "a_only": 76,
+      "b_only": 68,
+      "p": 0.5598
+    },
+    "0.88B cut Q4_K_M vs official 0.5B Q4_K_M": {
+      "a_only": 186,
+      "b_only": 82,
+      "p": 0.0
+    },
+    "0.88B cut Q4_K_M vs 1.5B Q3_K_M": {
+      "a_only": 141,
+      "b_only": 115,
+      "p": 0.118
+    },
+    "0.88B cut Q4_K_M vs 1.5B Q4_K_M": {
+      "a_only": 106,
+      "b_only": 140,
+      "p": 0.0352
+    },
+    "0.88B cut full precision vs 0.88B cut Q4_K_M": {
+      "a_only": 108,
+      "b_only": 89,
+      "p": 0.1996
+    }
+  },
+  "knowledge_arc150": {
+    "3B": {
+      "full": 83.3,
+      "q4": 79.3
+    },
+    "Ours": {
+      "full": 63.3,
+      "q4": 62.7
+    },
+    "1.5B": {
+      "full": 69.3,
+      "q4": 72.0
+    },
+    "0.88B cut": {
+      "full": 46.7
+    }
+  }
+}

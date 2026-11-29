@@ -1,0 +1,8 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  28%|██▊       | 94/338 [00:00<00:00, 930.62it/s]Loading weights:  57%|█████▋    | 191/338 [00:00<00:00, 938.77it/s]Loading weights:  85%|████████▌ | 288/338 [00:00<00:00, 951.94it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 954.98it/s]
+limit 384: 64/256 generated, 46 kept
+limit 384: 128/256 generated, 95 kept
+limit 384: 192/256 generated, 149 kept
+limit 384: 256/256 generated, 200 kept
+limit 512: 64/64 generated, 245 kept
+saved 245 examples (184 calib, 61 heldout) of 320 prompts

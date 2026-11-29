@@ -1,0 +1,22 @@
+{
+  "tag": "R50_3b_q4",
+  "model_dir": "../models/gguf/qwen3b-Q4_K_M.gguf",
+  "n": 50,
+  "accuracy": 0.86,
+  "accuracy_by_category": {
+    "knowledge_if": 1.0,
+    "logic": 0.733,
+    "math": 0.933,
+    "multistep": 0.8
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 6.84,
+  "total_eval_s": 342.0,
+  "retried": 1,
+  "runaway": 0,
+  "params": 3085938688,
+  "peak_ram_gb": 0.77,
+  "dtype": "GGUF qwen3b-Q4_K_M (llama.cpp)",
+  "threads": 12
+}

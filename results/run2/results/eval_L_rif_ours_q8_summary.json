@@ -1,0 +1,22 @@
+{
+  "tag": "L_rif_ours_q8",
+  "model_dir": "../models/gguf/ours44-kd-Q8_0.gguf",
+  "n": 700,
+  "accuracy": 0.593,
+  "accuracy_by_category": {
+    "instruction": 0.524,
+    "logic": 0.66,
+    "math": 0.733,
+    "multistep": 0.42
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 27.077,
+  "total_eval_s": 18954.1,
+  "retried": 28,
+  "runaway": 18,
+  "params": 1726984192,
+  "peak_ram_gb": 0.99,
+  "dtype": "GGUF ours44-kd-Q8_0 (llama.cpp)",
+  "threads": 12
+}

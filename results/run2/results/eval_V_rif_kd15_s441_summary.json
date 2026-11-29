@@ -1,0 +1,22 @@
+{
+  "tag": "V_rif_kd15_s441",
+  "model_dir": "../models/kd15_w3840_step441",
+  "n": 700,
+  "accuracy": 0.427,
+  "accuracy_by_category": {
+    "instruction": 0.408,
+    "logic": 0.52,
+    "math": 0.467,
+    "multistep": 0.23
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.139,
+  "total_eval_s": 97.2,
+  "retried": 41,
+  "runaway": 35,
+  "params": 883111424,
+  "peak_ram_gb": 1.72,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

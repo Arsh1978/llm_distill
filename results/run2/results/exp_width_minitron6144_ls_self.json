@@ -1,0 +1,20 @@
+{
+  "experiment": "width_minitron6144_ls_self",
+  "description": "MLP 11008 -> 6144 (~35%), Minitron + LS compensation",
+  "source": "qwen2.5-3b-instruct",
+  "params_before": 3085938688,
+  "params_after": 2010099712,
+  "params_removed_pct": 34.86,
+  "num_layers": 36,
+  "intermediate_size": 6144,
+  "baseline_heldout_ppl": 5.5823,
+  "heldout_ppl": 20.5724,
+  "baseline_self_heldout_ppl": 1.215,
+  "self_heldout_ppl": 1.5758,
+  "calibration": "self",
+  "calib_examples": 128,
+  "seq_len": 512,
+  "minutes": 1.0,
+  "importance": "minitron",
+  "ls_compensation": true
+}

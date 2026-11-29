@@ -1,0 +1,6 @@
+114a78e2e4fca06b38ddc7d401a5866e21cd81b5ba1f9a968870af319f63fbca  ours15-kd-Q4_K_M.gguf
+8aba4bedeffd552b480ace000f12bff0a3e0ca0ebf9cb7a65e8dc4977b964859  ours15-kd-Q8_0.gguf
+53830536da5feffe2c1c64dfcc513a1f262d245e747e97e6bda8465307d95b2a  ours15-kd-f16.gguf
+586073760 ours15-kd-Q4_K_M.gguf
+944682144 ours15-kd-Q8_0.gguf
+1772463264 ours15-kd-f16.gguf

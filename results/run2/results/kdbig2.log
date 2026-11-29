@@ -1,0 +1,10 @@
+2026-11-28 01:56:26 K start: 2877 steps total
+2026-11-28 01:56:26 K seg 1: train to step 719 
+2026-11-28 04:19:19 K seg 1: eval KB700_w4864_s719
+2026-11-28 04:22:06 K seg 2: train to step 1438 --resume
+2026-11-28 06:45:24 K seg 2: eval KB700_w4864_s1438
+2026-11-28 06:48:10 K seg 3: train to step 2157 --resume
+2026-11-28 09:11:57 K seg 3: eval KB700_w4864_s2157
+2026-11-28 09:14:47 K seg 4: train to step 2877 --resume
+2026-11-28 11:37:56 K seg 4: eval KB700_w4864_s2877
+2026-11-28 11:41:29 KDBIG DONE

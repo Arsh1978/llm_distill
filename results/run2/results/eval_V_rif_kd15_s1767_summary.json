@@ -1,0 +1,22 @@
+{
+  "tag": "V_rif_kd15_s1767",
+  "model_dir": "../models/kd15_w3840",
+  "n": 700,
+  "accuracy": 0.513,
+  "accuracy_by_category": {
+    "instruction": 0.448,
+    "logic": 0.565,
+    "math": 0.613,
+    "multistep": 0.42
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.118,
+  "total_eval_s": 82.9,
+  "retried": 28,
+  "runaway": 26,
+  "params": 883111424,
+  "peak_ram_gb": 1.74,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

@@ -1,0 +1,19 @@
+{
+  "tag": "T20_ours_f16",
+  "model_dir": "../models/gguf/ours44-kd-f16.gguf",
+  "n": 20,
+  "accuracy": 0.7,
+  "accuracy_by_category": {
+    "math": 0.7
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 7.415,
+  "total_eval_s": 148.3,
+  "retried": 0,
+  "runaway": 0,
+  "params": 1726984192,
+  "peak_ram_gb": 0.77,
+  "dtype": "GGUF ours44-kd-f16 (llama.cpp)",
+  "threads": 12
+}

@@ -1,0 +1,22 @@
+{
+  "tag": "G50_1p5b_q4",
+  "model_dir": "../models/gguf/qwen1.5b-Q4_K_M.gguf",
+  "n": 50,
+  "accuracy": 0.68,
+  "accuracy_by_category": {
+    "knowledge_if": 0.8,
+    "logic": 0.533,
+    "math": 0.8,
+    "multistep": 0.6
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 6.062,
+  "total_eval_s": 303.1,
+  "retried": 0,
+  "runaway": 0,
+  "params": 1543714304,
+  "peak_ram_gb": 0.77,
+  "dtype": "GGUF qwen1.5b-Q4_K_M (llama.cpp)",
+  "threads": 12
+}

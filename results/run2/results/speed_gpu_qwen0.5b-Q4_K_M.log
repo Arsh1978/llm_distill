@@ -1,0 +1,47 @@
+[00] short   154 in  ttft 0.019s  pp  24340.1 tok/s  gen  493.4 tok/s  total 0.54s
+[01] short    86 in  ttft 0.011s  pp  13137.8 tok/s  gen  495.5 tok/s  total 0.53s
+[02] short   150 in  ttft 0.012s  pp  22992.0 tok/s  gen  493.1 tok/s  total 0.53s
+[03] short    99 in  ttft 0.013s  pp  14606.1 tok/s  gen  501.6 tok/s  total 0.52s
+[04] short   101 in  ttft 0.012s  pp  15813.4 tok/s  gen  496.7 tok/s  total 0.53s
+[05] short    64 in  ttft 0.011s  pp  10943.9 tok/s  gen  499.4 tok/s  total 0.52s
+[06] short    95 in  ttft 0.011s  pp  15857.1 tok/s  gen  505.3 tok/s  total 0.52s
+[07] short    90 in  ttft 0.011s  pp  15035.1 tok/s  gen  501.4 tok/s  total 0.52s
+[08] short    99 in  ttft 0.012s  pp  15548.9 tok/s  gen  506.6 tok/s  total 0.52s
+[09] short    75 in  ttft 0.011s  pp  12989.3 tok/s  gen  500.9 tok/s  total 0.52s
+[10] long   1055 in  ttft 0.036s  pp  42728.1 tok/s  gen  474.6 tok/s  total 0.57s
+[11] long   1078 in  ttft 0.041s  pp  40862.7 tok/s  gen  483.2 tok/s  total 0.57s
+[12] long   1077 in  ttft 0.036s  pp  50329.4 tok/s  gen  473.9 tok/s  total 0.57s
+[13] long   1073 in  ttft 0.039s  pp  49666.7 tok/s  gen  487.6 tok/s  total 0.56s
+[14] long   1066 in  ttft 0.036s  pp  49233.3 tok/s  gen  489.1 tok/s  total 0.56s
+[15] long   1026 in  ttft 0.053s  pp  26134.8 tok/s  gen  494.2 tok/s  total 0.57s
+[16] long   1002 in  ttft 0.054s  pp  24699.3 tok/s  gen  486.7 tok/s  total 0.58s
+[17] long   1041 in  ttft 0.051s  pp  29647.1 tok/s  gen  489.1 tok/s  total 0.57s
+[18] long   1056 in  ttft 0.035s  pp  50113.9 tok/s  gen  484.3 tok/s  total 0.56s
+[19] long   1064 in  ttft 0.040s  pp  49027.7 tok/s  gen  489.4 tok/s  total 0.56s
+{
+  "tag": "gpu_qwen0.5b-Q4_K_M",
+  "model": "/models/qwen0.5b-Q4_K_M.gguf",
+  "n_ctx": 4096,
+  "build": "b12808-ed2153e70",
+  "n_gen_per_request": 256,
+  "short": {
+    "n_prompt": 97.0,
+    "ttft_s": 0.0116,
+    "prompt_tok_s": 15292.0,
+    "gen_tok_s": 500.18,
+    "total_s": 0.522
+  },
+  "long": {
+    "n_prompt": 1060.0,
+    "ttft_s": 0.0397,
+    "prompt_tok_s": 45877.93,
+    "gen_tok_s": 487.17,
+    "total_s": 0.5695
+  },
+  "all_gen_tok_s_median": 493.25,
+  "peak_rss_gb": 0.827,
+  "cpu_percent_mean": 119.7,
+  "logical_cpus": 12,
+  "peak_vram_mib": 967.0,
+  "gpu_util_mean": 59.9
+}

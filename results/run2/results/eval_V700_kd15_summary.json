@@ -1,0 +1,23 @@
+{
+  "tag": "V700_kd15",
+  "model_dir": "../models/kd15_w3840",
+  "n": 700,
+  "accuracy": 0.511,
+  "accuracy_by_category": {
+    "instruction": 0.447,
+    "knowledge": 0.467,
+    "logic": 0.587,
+    "math": 0.613,
+    "multistep": 0.41
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.093,
+  "total_eval_s": 65.4,
+  "retried": 16,
+  "runaway": 14,
+  "params": 883111424,
+  "peak_ram_gb": 1.72,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

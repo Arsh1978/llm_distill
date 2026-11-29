@@ -1,0 +1,27 @@
+{
+  "tag": "gpu_ours44-kd-Q8_0",
+  "model": "/models/ours44-kd-Q8_0.gguf",
+  "n_ctx": 4096,
+  "build": "b12808-ed2153e70",
+  "n_gen_per_request": 256,
+  "short": {
+    "n_prompt": 97.0,
+    "ttft_s": 0.019,
+    "prompt_tok_s": 8297.715,
+    "gen_tok_s": 247.645,
+    "total_s": 1.0495
+  },
+  "long": {
+    "n_prompt": 1060.0,
+    "ttft_s": 0.0671,
+    "prompt_tok_s": 25474.08,
+    "gen_tok_s": 242.665,
+    "total_s": 1.117
+  },
+  "all_gen_tok_s_median": 244.32,
+  "peak_rss_gb": 1.37,
+  "cpu_percent_mean": 111.0,
+  "logical_cpus": 12,
+  "peak_vram_mib": 2455.0,
+  "gpu_util_mean": 79.2
+}

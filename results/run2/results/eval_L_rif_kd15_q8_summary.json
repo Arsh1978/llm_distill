@@ -1,0 +1,22 @@
+{
+  "tag": "L_rif_kd15_q8",
+  "model_dir": "../models/gguf/ours15-kd-Q8_0.gguf",
+  "n": 700,
+  "accuracy": 0.503,
+  "accuracy_by_category": {
+    "instruction": 0.456,
+    "logic": 0.53,
+    "math": 0.613,
+    "multistep": 0.4
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 16.832,
+  "total_eval_s": 11782.6,
+  "retried": 22,
+  "runaway": 16,
+  "params": 883111424,
+  "peak_ram_gb": 1.0,
+  "dtype": "GGUF ours15-kd-Q8_0 (llama.cpp)",
+  "threads": 12
+}

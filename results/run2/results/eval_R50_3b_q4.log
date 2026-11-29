@@ -1,0 +1,73 @@
+1 answers hit the limit, retrying with 2x
+[000] math         OK   185 tok
+[001] math         OK   232 tok
+[002] math         BAD  291 tok
+[003] math         OK   197 tok
+[004] math         OK   231 tok
+[005] math         OK   189 tok
+[006] math         OK   103 tok
+[007] math         OK   365 tok
+[008] math         OK   137 tok
+[009] math         OK   168 tok
+[010] math         OK   297 tok
+[011] math         OK   251 tok
+[012] math         OK   208 tok
+[013] math         OK   221 tok
+[014] math         OK   204 tok
+[015] logic        BAD  199 tok
+[016] logic        OK   207 tok
+[017] logic        OK   157 tok
+[018] logic        OK   238 tok
+[019] logic        BAD  101 tok
+[020] logic        OK   109 tok
+[021] logic        OK   118 tok
+[022] logic        OK   139 tok
+[023] logic        OK   163 tok
+[024] logic        BAD  155 tok
+[025] logic        OK   391 tok
+[026] logic        OK   226 tok
+[027] logic        OK   382 tok
+[028] logic        OK   271 tok
+[029] logic        BAD  207 tok
+[030] multistep    OK   239 tok
+[031] multistep    OK   242 tok
+[032] multistep    OK   298 tok
+[033] multistep    OK   329 tok
+[034] multistep    OK   260 tok
+[035] multistep    OK   173 tok
+[036] multistep    OK   173 tok
+[037] multistep    BAD  171 tok
+[038] multistep    BAD  209 tok
+[039] multistep    OK   170 tok
+[040] knowledge_if OK   214 tok
+[041] knowledge_if OK   321 tok
+[042] knowledge_if OK   201 tok
+[043] knowledge_if OK   309 tok
+[044] knowledge_if OK   220 tok
+[045] knowledge_if OK     4 tok
+[046] knowledge_if OK     4 tok
+[047] knowledge_if OK     3 tok
+[048] knowledge_if OK    18 tok
+[049] knowledge_if OK     6 tok
+{
+  "tag": "R50_3b_q4",
+  "model_dir": "../models/gguf/qwen3b-Q4_K_M.gguf",
+  "n": 50,
+  "accuracy": 0.86,
+  "accuracy_by_category": {
+    "knowledge_if": 1.0,
+    "logic": 0.733,
+    "math": 0.933,
+    "multistep": 0.8
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 6.84,
+  "total_eval_s": 342.0,
+  "retried": 1,
+  "runaway": 0,
+  "params": 3085938688,
+  "peak_ram_gb": 0.77,
+  "dtype": "GGUF qwen3b-Q4_K_M (llama.cpp)",
+  "threads": 12
+}

@@ -1,0 +1,27 @@
+2026-11-27 20:04:07 R1 download Qwen2.5-1.5B-Instruct
+2026-11-27 20:04:36 R2 eval 1.5B (700 + 50)
+2026-11-27 20:07:17 R3 build llama.cpp (convert + quantize, CPU)
+2026-11-27 20:07:20 FAILED (see the last log)
+2026-11-27 20:08:10 R1 download Qwen2.5-1.5B-Instruct
+2026-11-27 20:08:10 R2 eval 1.5B (700 + 50)
+2026-11-27 20:08:10 R3 build llama.cpp (convert + quantize, CPU)
+2026-11-27 20:09:15 R4 convert original 3B -> GGUF f16 -> Q4_K_M
+2026-11-27 20:09:18 FAILED (see the last log)
+2026-11-27 20:09:48 R1 download Qwen2.5-1.5B-Instruct
+2026-11-27 20:09:48 R2 eval 1.5B (700 + 50)
+2026-11-27 20:09:48 R3 build llama.cpp (convert + quantize, CPU)
+2026-11-27 20:09:49 R4 convert original 3B -> GGUF f16 -> Q4_K_M
+total 7918196
+-rw-r--r-- 1 shadeform shadeform 1929903296 Nov 27 20:10 qwen3b-Q4_K_M.gguf
+-rw-r--r-- 1 shadeform shadeform 6178317504 Nov 27 20:10 qwen3b-f16.gguf
+2026-11-27 20:10:36 R5 eval 3B Q4_K_M (700 + 50)
+
+2026-11-27 20:16:33 FAILED (see the last log)
+image ghcr.io/ggml-org/llama.cpp@sha256:c94503b4e7839fcacebc7fd04b7cef66376dc15a38e50e221e73871241a12982
+2026-11-27 20:17:19 R5 llama-server 3B Q4_K_M
+image ghcr.io/ggml-org/llama.cpp@sha256:c94503b4e7839fcacebc7fd04b7cef66376dc15a38e50e221e73871241a12982
+2026-11-27 20:19:05 R5 llama-server 3B Q4_K_M
+  "accuracy": 0.95,
+2026-11-27 20:19:27 R5 eval 3B Q4_K_M (700 + 50)
+2026-11-27 20:26:38 R6 llama-server 3B f16 GGUF (engine check: llama.cpp vs vLLM at the same precision)
+2026-11-27 20:36:27 REFS DONE

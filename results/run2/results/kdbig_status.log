@@ -1,0 +1,107 @@
+2026-11-27 22:21:26 B1 small test corpus (scale 0.01)
+leak index: 4352 eval questions -> 92023 13-grams, 755 short questions, 51 too short to check (< 6 words)
+tulu_general     0.4M tokens, {'candidates': 1081, 'kept': 803, 'non_ascii': 162, 'too_long_or_bad': 110, 'duplicate': 5, 'leak': 1, 'tokens': 400443, 'loss_tokens': 187255}  (0.3 min)
+tulu_safety      0.0M tokens, {'candidates': 164, 'kept': 160, 'non_ascii': 1, 'duplicate': 2, 'too_long_or_bad': 1, 'tokens': 40048, 'loss_tokens': 28696}  (0.4 min)
+tulu_math        0.3M tokens, {'candidates': 292, 'kept': 284, 'too_long_or_bad': 7, 'leak': 1, 'tokens': 251165, 'loss_tokens': 191470}  (0.5 min)
+tulu_if          0.2M tokens, {'candidates': 376, 'kept': 375, 'non_ascii': 1, 'tokens': 150403, 'loss_tokens': 117138}  (0.6 min)
+tulu_code        0.1M tokens, {'candidates': 166, 'kept': 161, 'too_long_or_bad': 5, 'tokens': 80019, 'loss_tokens': 51816}  (0.7 min)
+smol_general     0.6M tokens, {'candidates': 630, 'kept': 588, 'too_long_or_bad': 38, 'duplicate': 4, 'tokens': 551665, 'loss_tokens': 426842}  (0.9 min)
+smol_if          0.2M tokens, {'candidates': 1347, 'leak': 626, 'kept': 713, 'duplicate': 8, 'tokens': 150460, 'loss_tokens': 87505}  (1.0 min)
+smol_math        0.1M tokens, {'candidates': 187, 'kept': 187, 'tokens': 100019, 'loss_tokens': 79856}  (1.1 min)
+metamath         0.2M tokens, {'candidates': 580, 'kept': 575, 'leak': 2, 'duplicate': 3, 'tokens': 150009, 'loss_tokens': 99281}  (1.1 min)
+fineweb_edu      0.1M tokens, {'candidates': 134, 'kept': 140, 'too_short': 3, 'tokens': 100545, 'loss_tokens': 100405}  (1.2 min)
+own_teacher      1.9M tokens, {'candidates': 18496, 'leak': 10922, 'kept': 7568, 'duplicate': 2, 'non_ascii': 4, 'tokens': 1913994, 'loss_tokens': 1591308}  (1.2 min)
+2026-11-27 22:22:40 B2 selftest (flex_attention)
+2026-11-27 22:28:07 B1 small test corpus (scale 0.01)
+leak index: 4352 eval questions -> 92011 13-grams (12 template-only grams removed), 755 short questions, 51 too short to check (< 6 words)
+tulu_general     0.4M tokens, {'candidates': 1081, 'kept': 803, 'non_ascii': 162, 'too_long_or_bad': 110, 'duplicate': 5, 'leak': 1, 'tokens': 400443, 'loss_tokens': 187255}  (0.3 min)
+tulu_safety      0.0M tokens, {'candidates': 164, 'kept': 160, 'non_ascii': 1, 'duplicate': 2, 'too_long_or_bad': 1, 'tokens': 40048, 'loss_tokens': 28696}  (0.4 min)
+tulu_math        0.3M tokens, {'candidates': 292, 'kept': 284, 'too_long_or_bad': 7, 'leak': 1, 'tokens': 251165, 'loss_tokens': 191470}  (0.5 min)
+tulu_if          0.2M tokens, {'candidates': 376, 'kept': 375, 'non_ascii': 1, 'tokens': 150403, 'loss_tokens': 117138}  (0.6 min)
+tulu_code        0.1M tokens, {'candidates': 166, 'kept': 161, 'too_long_or_bad': 5, 'tokens': 80019, 'loss_tokens': 51816}  (0.7 min)
+smol_general     0.6M tokens, {'candidates': 630, 'kept': 588, 'too_long_or_bad': 38, 'duplicate': 4, 'tokens': 551665, 'loss_tokens': 426842}  (0.8 min)
+smol_if          0.2M tokens, {'candidates': 1347, 'leak': 626, 'kept': 713, 'duplicate': 8, 'tokens': 150460, 'loss_tokens': 87505}  (0.9 min)
+smol_math        0.1M tokens, {'candidates': 187, 'kept': 187, 'tokens': 100019, 'loss_tokens': 79856}  (1.1 min)
+metamath         0.2M tokens, {'candidates': 580, 'kept': 575, 'leak': 2, 'duplicate': 3, 'tokens': 150009, 'loss_tokens': 99281}  (1.1 min)
+fineweb_edu      0.1M tokens, {'candidates': 134, 'kept': 140, 'too_short': 3, 'tokens': 100545, 'loss_tokens': 100405}  (1.1 min)
+own_teacher      5.0M tokens, {'candidates': 18496, 'kept': 16560, 'leak': 1930, 'duplicate': 2, 'non_ascii': 4, 'tokens': 5001015, 'loss_tokens': 3689639}  (1.2 min)
+2026-11-27 22:29:21 B2 selftest (flex_attention)
+  [PASS] A1 1-turn chat encoder == v1 encoder: 300/300 identical
+  [PASS] A2 2-turn chat: tokens with loss decode to 'Hi.<|im_end|>Bye!<|im_end|>' (want 'Hi.<|im_end|>Bye!<|im_end|>')
+  [PASS] A3 2-turn chat: ids decode to the exact chat-template text
+  [PASS] A4 raw text: every next token is a target
+  [PASS] B  multi-turn: our CE vs HF loss (relative diff): 6.668e-07 (must be < 1e-04)
+  [PASS] C1 flex_attention padded row (13 examples + 21 pad) vs sdpa alone, fp32: 7.357e-05 (must be < 1e-04)
+  [PASS] C2 flex_attention padded row (3 examples + 467 pad) vs sdpa alone, fp32: 1.282e-05 (must be < 1e-04)
+  [PASS] D1 flex_attention vs sdpa loss, fp32 (relative diff): 7.487e-08 (must be < 1e-05)
+  [PASS] D2 flex_attention vs sdpa grad, last layer down_proj, fp32 (relative norm diff): 2.969e-06 (must be < 1e-03)
+  [PASS] D2 flex_attention vs sdpa grad, first layer q_proj, fp32 (relative norm diff): 2.769e-05 (must be < 1e-03)
+2026-11-27 22:30:13 B3 full corpus (scale 0.5, attn sdpa)
+2026-11-27 22:33:42 B1 small test corpus (scale 0.01)
+leak index: 4352 eval questions -> 92011 13-grams (12 template-only grams removed), 755 short questions, 51 too short to check (< 6 words)
+tulu_general     0.4M tokens, {'candidates': 1081, 'kept': 803, 'non_ascii': 162, 'too_long_or_bad': 110, 'duplicate': 5, 'leak': 1, 'tokens': 400443, 'loss_tokens': 187255}  (0.2 min)
+tulu_safety      0.0M tokens, {'candidates': 164, 'kept': 160, 'non_ascii': 1, 'duplicate': 2, 'too_long_or_bad': 1, 'tokens': 40048, 'loss_tokens': 28696}  (0.3 min)
+tulu_math        0.3M tokens, {'candidates': 292, 'kept': 284, 'too_long_or_bad': 7, 'leak': 1, 'tokens': 251165, 'loss_tokens': 191470}  (0.5 min)
+tulu_if          0.2M tokens, {'candidates': 376, 'kept': 375, 'non_ascii': 1, 'tokens': 150403, 'loss_tokens': 117138}  (0.6 min)
+tulu_code        0.1M tokens, {'candidates': 166, 'kept': 161, 'too_long_or_bad': 5, 'tokens': 80019, 'loss_tokens': 51816}  (0.7 min)
+smol_general     0.6M tokens, {'candidates': 630, 'kept': 588, 'too_long_or_bad': 38, 'duplicate': 4, 'tokens': 551665, 'loss_tokens': 426842}  (0.8 min)
+smol_if          0.2M tokens, {'candidates': 1347, 'leak': 626, 'kept': 713, 'duplicate': 8, 'tokens': 150460, 'loss_tokens': 87505}  (0.9 min)
+smol_math        0.1M tokens, {'candidates': 187, 'kept': 187, 'tokens': 100019, 'loss_tokens': 79856}  (1.0 min)
+metamath         0.2M tokens, {'candidates': 580, 'kept': 575, 'leak': 2, 'duplicate': 3, 'tokens': 150009, 'loss_tokens': 99281}  (1.0 min)
+fineweb_edu      0.1M tokens, {'candidates': 134, 'kept': 140, 'too_short': 3, 'tokens': 100545, 'loss_tokens': 100405}  (1.1 min)
+own_teacher      5.0M tokens, {'candidates': 18496, 'kept': 16560, 'leak': 1930, 'duplicate': 2, 'non_ascii': 4, 'tokens': 5001015, 'loss_tokens': 3689639}  (1.2 min)
+2026-11-27 22:34:54 B2 selftest (flex_attention)
+  [PASS] A1 1-turn chat encoder == v1 encoder: 300/300 identical
+  [PASS] A2 2-turn chat: tokens with loss decode to 'Hi.<|im_end|>Bye!<|im_end|>' (want 'Hi.<|im_end|>Bye!<|im_end|>')
+  [PASS] A3 2-turn chat: ids decode to the exact chat-template text
+  [PASS] A4 raw text: every next token is a target
+  [PASS] B  multi-turn: our CE vs HF loss (relative diff): 6.668e-07 (must be < 1e-04)
+  [PASS] C1 flex_attention padded row (13 examples + 21 pad) vs sdpa alone, fp32: 7.357e-05 (must be < 1e-04)
+  [PASS] C2 flex_attention padded row (3 examples + 467 pad) vs sdpa alone, fp32: 1.282e-05 (must be < 1e-04)
+  [PASS] D1 flex_attention vs sdpa loss, fp32 (relative diff): 7.487e-08 (must be < 1e-05)
+  [PASS] D2 flex_attention vs sdpa grad, last layer down_proj, fp32 (relative norm diff): 2.969e-06 (must be < 1e-03)
+  [PASS] D2 flex_attention vs sdpa grad, first layer q_proj, fp32 (relative norm diff): 2.769e-05 (must be < 1e-03)
+  [PASS] E  resume: weights True, optimizer True, scheduler True
+SELFTEST PASSED
+2026-11-27 22:35:47 B3 full corpus (scale 1.0, attn flex_attention)
+leak index: 4352 eval questions -> 92011 13-grams (12 template-only grams removed), 755 short questions, 51 too short to check (< 6 words)
+tulu_general    40.0M tokens, {'candidates': 109192, 'kept': 77850, 'non_ascii': 16234, 'too_long_or_bad': 11303, 'duplicate': 3737, 'leak': 68, 'tokens': 40000187, 'loss_tokens': 18739316}  (1.3 min)
+tulu_safety      4.0M tokens, {'candidates': 17538, 'kept': 16490, 'non_ascii': 13, 'duplicate': 915, 'too_long_or_bad': 120, 'tokens': 4000063, 'loss_tokens': 2671431}  (1.5 min)
+tulu_math       25.0M tokens, {'candidates': 29306, 'kept': 28154, 'too_long_or_bad': 893, 'leak': 10, 'non_ascii': 7, 'duplicate': 242, 'tokens': 25001322, 'loss_tokens': 19196639}  (1.8 min)
+tulu_if         11.6M tokens, {'candidates': 29980, 'kept': 29662, 'non_ascii': 132, 'too_long_or_bad': 161, 'duplicate': 19, 'leak': 6, 'tokens': 11599334, 'loss_tokens': 8988889}  (2.0 min)
+tulu_code        8.0M tokens, {'candidates': 16420, 'kept': 16147, 'too_long_or_bad': 270, 'non_ascii': 2, 'duplicate': 1, 'tokens': 8000236, 'loss_tokens': 4923718}  (2.2 min)
+smol_general    55.0M tokens, {'candidates': 64962, 'kept': 59759, 'too_long_or_bad': 3683, 'duplicate': 1406, 'non_ascii': 106, 'leak': 8, 'tokens': 55000251, 'loss_tokens': 42715370}  (3.0 min)
+smol_if          3.6M tokens, {'candidates': 34424, 'leak': 16349, 'kept': 16918, 'duplicate': 1156, 'non_ascii': 1, 'tokens': 3649314, 'loss_tokens': 2137487}  (3.2 min)
+smol_math       10.0M tokens, {'candidates': 18742, 'kept': 18453, 'duplicate': 235, 'leak': 15, 'too_long_or_bad': 23, 'non_ascii': 16, 'tokens': 10000118, 'loss_tokens': 7902357}  (3.4 min)
+metamath        15.0M tokens, {'candidates': 88827, 'kept': 52678, 'duplicate': 35772, 'leak': 374, 'too_long_or_bad': 3, 'tokens': 15000143, 'loss_tokens': 10191935}  (3.6 min)
+fineweb_edu     10.0M tokens, {'candidates': 9691, 'kept': 11155, 'too_short': 232, 'non_ascii': 3, 'tokens': 10001060, 'loss_tokens': 9989905}  (3.8 min)
+own_teacher      5.0M tokens, {'candidates': 18496, 'kept': 16473, 'leak': 1930, 'duplicate': 89, 'non_ascii': 4, 'tokens': 4972005, 'loss_tokens': 3664887}  (3.8 min)
+2026-11-27 22:39:44 B4 smoke test: 20 steps on the full corpus
+student trainable 1.416B | corpus 343739 examples, 187.2M tokens (131.1M with loss), 46030 rows of 4096 (fill 99.3%), 2877 steps
+step 0 held-out {'kl': 0.22503, 'ppl': 1.3749, 'self_ppl_32': 1.468}
+step 1/2877 kl 0.9649 ce 1.8041 gnorm 2.85 lr 1.20e-06 | 2,856 tok/s, 37.5 GiB peak, eta 7 min to step 20
+step 2/2877 kl 1.2110 ce 2.0240 gnorm 14.73 lr 1.80e-06 | 3,755 tok/s, 40.3 GiB peak, eta 5 min to step 20
+step 3/2877 kl 1.0914 ce 1.8648 gnorm 3.18 lr 2.40e-06 | 4,239 tok/s, 40.3 GiB peak, eta 4 min to step 20
+step 10/2877 kl 1.1210 ce 1.9478 gnorm 1.57 lr 6.60e-06 | 5,043 tok/s, 40.3 GiB peak, eta 2 min to step 20
+step 20/2877 kl 1.0393 ce 1.8827 gnorm 1.15 lr 1.26e-05 | 5,264 tok/s, 40.3 GiB peak, eta 0 min to step 20
+step 20 held-out {'kl': 0.1645, 'ppl': 1.4421, 'self_ppl_32': 1.5709}
+2026-11-27 22:44:41 STAGE1 DONE
+2026-11-28 01:56:26 K start: 2877 steps total
+2026-11-28 01:56:26 K seg 1: train to step 719 
+step 719 held-out {'kl': 0.1082, 'ppl': 1.353, 'self_ppl_32': 1.4224}
+2026-11-28 04:19:19 K seg 1: eval KB700_w4864_s719
+../results/eval_KB700_w4864_s719_summary.json:  "accuracy": 0.584,
+2026-11-28 04:22:06 K seg 2: train to step 1438 --resume
+step 1438 held-out {'kl': 0.09639, 'ppl': 1.3305, 'self_ppl_32': 1.3925}
+2026-11-28 06:45:24 K seg 2: eval KB700_w4864_s1438
+../results/eval_KB700_w4864_s1438_summary.json:  "accuracy": 0.604,
+2026-11-28 06:48:10 K seg 3: train to step 2157 --resume
+step 2157 held-out {'kl': 0.0889, 'ppl': 1.322, 'self_ppl_32': 1.3778}
+2026-11-28 09:11:57 K seg 3: eval KB700_w4864_s2157
+../results/eval_KB700_w4864_s2157_summary.json:  "accuracy": 0.619,
+2026-11-28 09:14:47 K seg 4: train to step 2877 --resume
+step 2877 held-out {'kl': 0.07638, 'ppl': 1.3016, 'self_ppl_32': 1.3554}
+2026-11-28 11:37:56 K seg 4: eval KB700_w4864_s2877
+../results/eval_KB700_w4864_s2877_summary.json:  "accuracy": 0.606,
+../results/eval_KB50_w4864_summary.json:  "accuracy": 0.66,
+2026-11-28 11:41:29 KDBIG DONE

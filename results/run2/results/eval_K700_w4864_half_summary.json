@@ -1,0 +1,23 @@
+{
+  "tag": "K700_w4864_half",
+  "model_dir": "../models/kd_w4864_half",
+  "n": 700,
+  "accuracy": 0.51,
+  "accuracy_by_category": {
+    "instruction": 0.167,
+    "knowledge": 0.547,
+    "logic": 0.72,
+    "math": 0.687,
+    "multistep": 0.39
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.157,
+  "total_eval_s": 110.0,
+  "retried": 19,
+  "runaway": 17,
+  "params": 1726984192,
+  "peak_ram_gb": 1.74,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

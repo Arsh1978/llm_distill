@@ -1,0 +1,26 @@
+{
+  "tag": "cpu_ours15-kd-Q4_K_M",
+  "model": "../models/gguf/ours15-kd-Q4_K_M.gguf",
+  "n_ctx": 4096,
+  "build": "b12808-ed2153e70",
+  "n_gen_per_request": 256,
+  "short": {
+    "n_prompt": 97.0,
+    "ttft_s": 0.3043,
+    "prompt_tok_s": 337.735,
+    "gen_tok_s": 35.775,
+    "total_s": 7.4375
+  },
+  "long": {
+    "n_prompt": 1060.0,
+    "ttft_s": 3.5465,
+    "prompt_tok_s": 304.74,
+    "gen_tok_s": 30.24,
+    "total_s": 11.9795
+  },
+  "all_gen_tok_s_median": 32.08,
+  "peak_rss_gb": 1.584,
+  "peak_wset_gb": 1.621,
+  "cpu_percent_mean": 596.1,
+  "logical_cpus": 12
+}

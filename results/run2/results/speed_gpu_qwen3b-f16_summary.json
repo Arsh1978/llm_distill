@@ -1,0 +1,27 @@
+{
+  "tag": "gpu_qwen3b-f16",
+  "model": "/models/qwen3b-f16.gguf",
+  "n_ctx": 4096,
+  "build": "b12808-ed2153e70",
+  "n_gen_per_request": 256,
+  "short": {
+    "n_prompt": 97.0,
+    "ttft_s": 0.0233,
+    "prompt_tok_s": 6296.575,
+    "gen_tok_s": 110.415,
+    "total_s": 2.3325
+  },
+  "long": {
+    "n_prompt": 1060.0,
+    "ttft_s": 0.0869,
+    "prompt_tok_s": 16958.02,
+    "gen_tok_s": 109.145,
+    "total_s": 2.422
+  },
+  "all_gen_tok_s_median": 109.81,
+  "peak_rss_gb": 1.769,
+  "cpu_percent_mean": 104.7,
+  "logical_cpus": 12,
+  "peak_vram_mib": 6643.0,
+  "gpu_util_mean": 90.2
+}

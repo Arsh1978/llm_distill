@@ -1,0 +1,23 @@
+{
+  "tag": "C700_w6144",
+  "model_dir": "../models/rec_w6144",
+  "n": 700,
+  "accuracy": 0.514,
+  "accuracy_by_category": {
+    "instruction": 0.353,
+    "knowledge": 0.553,
+    "logic": 0.607,
+    "math": 0.667,
+    "multistep": 0.33
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.143,
+  "total_eval_s": 99.9,
+  "retried": 8,
+  "runaway": 8,
+  "params": 2010099712,
+  "peak_ram_gb": 1.74,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

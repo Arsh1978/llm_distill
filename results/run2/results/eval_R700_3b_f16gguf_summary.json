@@ -1,0 +1,23 @@
+{
+  "tag": "R700_3b_f16gguf",
+  "model_dir": "../models/gguf/qwen3b-f16.gguf",
+  "n": 700,
+  "accuracy": 0.747,
+  "accuracy_by_category": {
+    "instruction": 0.573,
+    "knowledge": 0.847,
+    "logic": 0.7,
+    "math": 0.887,
+    "multistep": 0.72
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 10.973,
+  "total_eval_s": 7681.3,
+  "retried": 6,
+  "runaway": 3,
+  "params": 3085938688,
+  "peak_ram_gb": 1.0,
+  "dtype": "GGUF qwen3b-f16 (llama.cpp)",
+  "threads": 12
+}

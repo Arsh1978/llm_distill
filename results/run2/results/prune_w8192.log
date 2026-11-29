@@ -1,0 +1,28 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 58/434 [00:00<00:00, 553.81it/s]Loading weights:  29%|██▉       | 125/434 [00:00<00:00, 610.22it/s]Loading weights:  48%|████▊     | 209/434 [00:00<00:00, 672.68it/s]Loading weights:  67%|██████▋   | 291/434 [00:00<00:00, 696.84it/s]Loading weights:  84%|████████▍ | 364/434 [00:00<00:00, 704.49it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 693.35it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating test split:   0%|          | 0/4358 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 4358/4358 [00:00<00:00, 446248.31 examples/s]
+Generating train split:   0%|          | 0/36718 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 36718/36718 [00:00<00:00, 1034676.71 examples/s]
+Generating validation split:   0%|          | 0/3760 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 3760/3760 [00:00<00:00, 860933.67 examples/s]
+baseline: 3,085,938,688 params, held-out ppl 5.582, self held-out ppl 1.215, 128 calibration examples
+  least-squares compensation of down_proj ...
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:07<00:00,  7.19s/it]Writing model shards: 100%|██████████| 1/1 [00:07<00:00,  7.19s/it]
+{
+  "experiment": "width_minitron8192_ls_self",
+  "description": "same + bias-free least-squares compensation of down_proj (FASP/SlimGPT-style)",
+  "source": "qwen2.5-3b-instruct",
+  "params_before": 3085938688,
+  "params_after": 2463084544,
+  "params_removed_pct": 20.18,
+  "num_layers": 36,
+  "intermediate_size": 8192,
+  "baseline_heldout_ppl": 5.5823,
+  "heldout_ppl": 13.1648,
+  "baseline_self_heldout_ppl": 1.215,
+  "self_heldout_ppl": 1.386,
+  "calibration": "self",
+  "calib_examples": 128,
+  "seq_len": 512,
+  "minutes": 1.1,
+  "importance": "minitron",
+  "ls_compensation": true
+}

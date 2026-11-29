@@ -1,0 +1,72 @@
+[000] math         BAD  188 tok
+[001] math         OK   236 tok
+[002] math         BAD  238 tok
+[003] math         OK   200 tok
+[004] math         OK   287 tok
+[005] math         OK   186 tok
+[006] math         BAD  170 tok
+[007] math         OK   317 tok
+[008] math         OK   145 tok
+[009] math         OK   187 tok
+[010] math         OK   180 tok
+[011] math         OK   275 tok
+[012] math         OK   155 tok
+[013] math         OK   163 tok
+[014] math         OK   150 tok
+[015] logic        BAD  159 tok
+[016] logic        OK   162 tok
+[017] logic        OK   138 tok
+[018] logic        BAD  151 tok
+[019] logic        BAD  108 tok
+[020] logic        OK     3 tok
+[021] logic        OK    88 tok
+[022] logic        OK    98 tok
+[023] logic        OK   324 tok
+[024] logic        BAD  115 tok
+[025] logic        BAD  251 tok
+[026] logic        OK   375 tok
+[027] logic        OK   166 tok
+[028] logic        BAD  275 tok
+[029] logic        BAD  359 tok
+[030] multistep    OK   169 tok
+[031] multistep    OK   180 tok
+[032] multistep    OK   198 tok
+[033] multistep    BAD  180 tok
+[034] multistep    OK   234 tok
+[035] multistep    BAD  166 tok
+[036] multistep    OK   147 tok
+[037] multistep    BAD  149 tok
+[038] multistep    BAD  149 tok
+[039] multistep    OK    56 tok
+[040] knowledge_if BAD   78 tok
+[041] knowledge_if OK   343 tok
+[042] knowledge_if OK   136 tok
+[043] knowledge_if BAD  213 tok
+[044] knowledge_if OK   116 tok
+[045] knowledge_if OK     4 tok
+[046] knowledge_if OK     4 tok
+[047] knowledge_if OK     3 tok
+[048] knowledge_if OK    22 tok
+[049] knowledge_if OK     6 tok
+{
+  "tag": "G50_1p5b_q4",
+  "model_dir": "../models/gguf/qwen1.5b-Q4_K_M.gguf",
+  "n": 50,
+  "accuracy": 0.68,
+  "accuracy_by_category": {
+    "knowledge_if": 0.8,
+    "logic": 0.533,
+    "math": 0.8,
+    "multistep": 0.6
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 6.062,
+  "total_eval_s": 303.1,
+  "retried": 0,
+  "runaway": 0,
+  "params": 1543714304,
+  "peak_ram_gb": 0.77,
+  "dtype": "GGUF qwen1.5b-Q4_K_M (llama.cpp)",
+  "threads": 12
+}

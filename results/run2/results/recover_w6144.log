@@ -1,0 +1,49 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  19%|█▉        | 82/434 [00:00<00:00, 800.53it/s]Loading weights:  44%|████▍     | 191/434 [00:00<00:00, 958.58it/s]Loading weights:  69%|██████▉   | 301/434 [00:00<00:00, 1018.98it/s]Loading weights:  95%|█████████▍| 411/434 [00:00<00:00, 1045.97it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 1026.37it/s]
+4559 training examples, self held-out ppl before 1.5759
+/home/shadeform/venv/lib/python3.11/site-packages/transformers/modeling_utils.py:3195: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+trainable params: 21,528,576 || all params: 2,031,628,288 || trainable%: 1.0597
+step 10/285 loss 0.7298 lr 1.43e-04 0.3 min
+step 20/285 loss 0.6169 lr 2.00e-04 0.6 min
+step 30/285 loss 0.5362 lr 1.98e-04 0.8 min
+step 40/285 loss 0.4661 lr 1.95e-04 1.0 min
+step 50/285 loss 0.5256 lr 1.91e-04 1.2 min
+step 60/285 loss 0.5001 lr 1.86e-04 1.4 min
+step 70/285 loss 0.4914 lr 1.80e-04 1.6 min
+step 80/285 loss 0.4602 lr 1.72e-04 1.8 min
+step 90/285 loss 0.4312 lr 1.64e-04 2.1 min
+step 100/285 loss 0.5007 lr 1.54e-04 2.3 min
+step 110/285 loss 0.5147 lr 1.44e-04 2.5 min
+step 120/285 loss 0.5358 lr 1.34e-04 2.7 min
+step 130/285 loss 0.5602 lr 1.22e-04 2.9 min
+step 140/285 loss 0.4068 lr 1.11e-04 3.2 min
+step 150/285 loss 0.4918 lr 9.94e-05 3.4 min
+step 160/285 loss 0.4287 lr 8.79e-05 3.6 min
+step 170/285 loss 0.4926 lr 7.65e-05 3.8 min
+step 180/285 loss 0.5987 lr 6.54e-05 4.0 min
+step 190/285 loss 0.4616 lr 5.48e-05 4.3 min
+step 200/285 loss 0.5172 lr 4.47e-05 4.5 min
+step 210/285 loss 0.4454 lr 3.55e-05 4.7 min
+step 220/285 loss 0.4649 lr 2.71e-05 4.9 min
+step 230/285 loss 0.5238 lr 1.96e-05 5.1 min
+step 240/285 loss 0.4796 lr 1.33e-05 5.4 min
+step 250/285 loss 0.4508 lr 8.12e-06 5.6 min
+step 260/285 loss 0.5535 lr 4.17e-06 5.8 min
+step 270/285 loss 0.5594 lr 1.51e-06 6.0 min
+step 280/285 loss 0.4271 lr 1.68e-07 6.3 min
+step 285/285 loss 0.4819 lr 0.00e+00 6.4 min
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.74s/it]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.74s/it]
+{
+  "tag": "w6144",
+  "source": "../models/exp_width_minitron6144_ls_self",
+  "examples": 4559,
+  "steps": 285,
+  "epochs": 1.0,
+  "lr": 0.0002,
+  "rank": 16,
+  "effective_batch": 16,
+  "max_len": 768,
+  "self_heldout_ppl_before": 1.5759,
+  "self_heldout_ppl_after": 1.3712,
+  "minutes": 6.5
+}

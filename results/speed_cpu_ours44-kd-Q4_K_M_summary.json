@@ -1,0 +1,26 @@
+{
+  "tag": "cpu_ours44-kd-Q4_K_M",
+  "model": "../models/gguf/ours44-kd-Q4_K_M.gguf",
+  "n_ctx": 4096,
+  "build": "b12808-ed2153e70",
+  "n_gen_per_request": 256,
+  "short": {
+    "n_prompt": 97.0,
+    "ttft_s": 0.6619,
+    "prompt_tok_s": 146.715,
+    "gen_tok_s": 19.815,
+    "total_s": 13.507
+  },
+  "long": {
+    "n_prompt": 1060.0,
+    "ttft_s": 8.2806,
+    "prompt_tok_s": 129.13,
+    "gen_tok_s": 16.94,
+    "total_s": 23.3025
+  },
+  "all_gen_tok_s_median": 18.0,
+  "peak_rss_gb": 2.599,
+  "peak_wset_gb": 2.601,
+  "cpu_percent_mean": 593.2,
+  "logical_cpus": 12
+}

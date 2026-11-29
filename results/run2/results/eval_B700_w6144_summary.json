@@ -1,0 +1,23 @@
+{
+  "tag": "B700_w6144",
+  "model_dir": "../models/exp_width_minitron6144_ls_self",
+  "n": 700,
+  "accuracy": 0.487,
+  "accuracy_by_category": {
+    "instruction": 0.313,
+    "knowledge": 0.553,
+    "logic": 0.567,
+    "math": 0.667,
+    "multistep": 0.26
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.224,
+  "total_eval_s": 156.8,
+  "retried": 38,
+  "runaway": 38,
+  "params": 2010099712,
+  "peak_ram_gb": 1.72,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

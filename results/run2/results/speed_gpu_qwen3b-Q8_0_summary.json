@@ -1,0 +1,27 @@
+{
+  "tag": "gpu_qwen3b-Q8_0",
+  "model": "/models/qwen3b-Q8_0.gguf",
+  "n_ctx": 4096,
+  "build": "b12808-ed2153e70",
+  "n_gen_per_request": 256,
+  "short": {
+    "n_prompt": 97.0,
+    "ttft_s": 0.0212,
+    "prompt_tok_s": 7621.385,
+    "gen_tok_s": 174.39,
+    "total_s": 1.4845
+  },
+  "long": {
+    "n_prompt": 1060.0,
+    "ttft_s": 0.0779,
+    "prompt_tok_s": 19748.455,
+    "gen_tok_s": 171.495,
+    "total_s": 1.567
+  },
+  "all_gen_tok_s_median": 172.48,
+  "peak_rss_gb": 1.368,
+  "cpu_percent_mean": 105.8,
+  "logical_cpus": 12,
+  "peak_vram_mib": 3871.0,
+  "gpu_util_mean": 85.5
+}

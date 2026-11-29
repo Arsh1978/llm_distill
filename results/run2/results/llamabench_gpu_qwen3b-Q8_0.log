@@ -1,0 +1,4 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 48513 MiB):
+  Device 0: NVIDIA L40S, compute capability 8.9, VMM: yes, VRAM: 48513 MiB
+load_backend: loaded CUDA backend from /app/libggml-cuda.so
+load_backend: loaded CPU backend from /app/libggml-cpu-zen4.so

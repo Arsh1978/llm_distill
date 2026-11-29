@@ -1,0 +1,23 @@
+{
+  "tag": "KB700_w4864_s1438",
+  "model_dir": "../models/kdbig_w4864_step1438",
+  "n": 700,
+  "accuracy": 0.604,
+  "accuracy_by_category": {
+    "instruction": 0.493,
+    "knowledge": 0.607,
+    "logic": 0.693,
+    "math": 0.74,
+    "multistep": 0.43
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.147,
+  "total_eval_s": 103.2,
+  "retried": 15,
+  "runaway": 14,
+  "params": 1726984192,
+  "peak_ram_gb": 1.74,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

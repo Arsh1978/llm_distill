@@ -1,0 +1,22 @@
+{
+  "tag": "G50_ours_q4",
+  "model_dir": "../models/gguf/ours44-kd-Q4_K_M.gguf",
+  "n": 50,
+  "accuracy": 0.72,
+  "accuracy_by_category": {
+    "knowledge_if": 0.8,
+    "logic": 0.8,
+    "math": 0.733,
+    "multistep": 0.5
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 7.507,
+  "total_eval_s": 375.4,
+  "retried": 1,
+  "runaway": 0,
+  "params": 1726984192,
+  "peak_ram_gb": 0.77,
+  "dtype": "GGUF ours44-kd-Q4_K_M (llama.cpp)",
+  "threads": 12
+}

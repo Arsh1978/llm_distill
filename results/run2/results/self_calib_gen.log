@@ -1,0 +1,13 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 496091.19 examples/s]
+Generating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1319/1319 [00:00<00:00, 343962.13 examples/s]
+Generating train split:   0%|          | 0/1119 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 1119/1119 [00:00<00:00, 198671.95 examples/s]
+Generating test split:   0%|          | 0/1172 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1172/1172 [00:00<00:00, 266132.01 examples/s]
+Generating validation split:   0%|          | 0/299 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 299/299 [00:00<00:00, 117645.11 examples/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  18%|█▊        | 77/434 [00:00<00:00, 717.45it/s]Loading weights:  36%|███▌      | 155/434 [00:00<00:00, 725.77it/s]Loading weights:  54%|█████▎    | 233/434 [00:00<00:00, 739.49it/s]Loading weights:  71%|███████   | 307/434 [00:00<00:00, 729.98it/s]Loading weights:  88%|████████▊ | 381/434 [00:00<00:00, 466.51it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 581.32it/s]
+limit 384: 64/256 generated, 53 kept
+limit 384: 128/256 generated, 110 kept
+limit 384: 192/256 generated, 169 kept
+limit 384: 256/256 generated, 229 kept
+limit 512: 64/64 generated, 282 kept
+saved 282 examples (212 calib, 70 heldout) of 320 prompts

@@ -1,0 +1,25 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   0%|          | 1/434 [00:00<00:45,  9.57it/s]Loading weights:  22%|██▏       | 95/434 [00:00<00:00, 524.64it/s]Loading weights:  37%|███▋      | 161/434 [00:00<00:00, 566.82it/s]Loading weights:  53%|█████▎    | 231/434 [00:00<00:00, 610.20it/s]Loading weights:  68%|██████▊   | 297/434 [00:00<00:00, 617.01it/s]Loading weights:  83%|████████▎ | 359/434 [00:00<00:00, 613.36it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 596.70it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+baseline: 3,085,938,688 params, held-out ppl 5.582, self held-out ppl 1.215, 128 calibration examples
+  least-squares compensation of down_proj ...
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.04s/it]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.04s/it]
+{
+  "experiment": "width_minitron4864_ls_self",
+  "description": "MLP 11008 -> 4864 (~45%), Minitron + LS compensation",
+  "source": "qwen2.5-3b-instruct",
+  "params_before": 3085938688,
+  "params_after": 1726984192,
+  "params_removed_pct": 44.04,
+  "num_layers": 36,
+  "intermediate_size": 4864,
+  "baseline_heldout_ppl": 5.5823,
+  "heldout_ppl": 28.4005,
+  "baseline_self_heldout_ppl": 1.215,
+  "self_heldout_ppl": 1.7519,
+  "calibration": "self",
+  "calib_examples": 128,
+  "seq_len": 512,
+  "minutes": 1.0,
+  "importance": "minitron",
+  "ls_compensation": true
+}

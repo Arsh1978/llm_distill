@@ -1,0 +1,22 @@
+{
+  "tag": "B50_w4864",
+  "model_dir": "../models/exp_width_minitron4864_ls_self",
+  "n": 50,
+  "accuracy": 0.48,
+  "accuracy_by_category": {
+    "knowledge_if": 0.4,
+    "logic": 0.533,
+    "math": 0.733,
+    "multistep": 0.1
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.057,
+  "total_eval_s": 2.8,
+  "retried": 0,
+  "runaway": 0,
+  "params": 1726984192,
+  "peak_ram_gb": 1.57,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

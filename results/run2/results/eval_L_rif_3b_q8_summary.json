@@ -1,0 +1,22 @@
+{
+  "tag": "L_rif_3b_q8",
+  "model_dir": "../models/gguf/qwen3b-Q8_0.gguf",
+  "n": 700,
+  "accuracy": 0.716,
+  "accuracy_by_category": {
+    "instruction": 0.584,
+    "logic": 0.745,
+    "math": 0.887,
+    "multistep": 0.73
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 12.562,
+  "total_eval_s": 8793.5,
+  "retried": 8,
+  "runaway": 5,
+  "params": 3085938688,
+  "peak_ram_gb": 0.99,
+  "dtype": "GGUF qwen3b-Q8_0 (llama.cpp)",
+  "threads": 12
+}

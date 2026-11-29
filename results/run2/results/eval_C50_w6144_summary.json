@@ -1,0 +1,22 @@
+{
+  "tag": "C50_w6144",
+  "model_dir": "../models/rec_w6144",
+  "n": 50,
+  "accuracy": 0.62,
+  "accuracy_by_category": {
+    "knowledge_if": 0.4,
+    "logic": 0.667,
+    "math": 0.8,
+    "multistep": 0.5
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.137,
+  "total_eval_s": 6.8,
+  "retried": 2,
+  "runaway": 0,
+  "params": 2010099712,
+  "peak_ram_gb": 1.59,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

@@ -1,0 +1,20 @@
+{
+  "tag": "L_new_1p5b_q4",
+  "model_dir": "../models/gguf/qwen1.5b-Q4_K_M.gguf",
+  "n": 150,
+  "accuracy": 0.493,
+  "accuracy_by_category": {
+    "instruction": 0.41,
+    "logic": 0.66
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 7.474,
+  "total_eval_s": 1121.2,
+  "retried": 3,
+  "runaway": 2,
+  "params": 1543714304,
+  "peak_ram_gb": 0.99,
+  "dtype": "GGUF qwen1.5b-Q4_K_M (llama.cpp)",
+  "threads": 12
+}

@@ -1,0 +1,232 @@
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  33%|███▎      | 113/338 [00:00<00:00, 1129.41it/s]Loading weights:  72%|███████▏  | 243/338 [00:00<00:00, 1218.37it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 1257.94it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 5639.06it/s]
+token budget 115,000,000: 211339 of 343739 examples, by source {'tulu_general': 47796, 'tulu_safety': 10118, 'tulu_math': 17275, 'tulu_if': 18254, 'tulu_code': 10013, 'smol_general': 36786, 'smol_if': 10361, 'smol_math': 11345, 'metamath': 32461, 'fineweb_edu': 6800, 'own_teacher': 10130}
+student trainable 0.650B | corpus 211339 examples, 115.0M tokens (80.5M with loss), 28272 rows of 4096 (fill 99.3%), 1767 steps
+step 0 held-out {'kl': 0.35596, 'ppl': 1.7753, 'self_ppl_32': 1.9729}
+/home/shadeform/venv/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+step 1/1767 kl 2.0517 ce 2.9923 gnorm 11.56 lr 1.20e-06 | 5,302 tok/s, 25.0 GiB peak, eta 91 min to step 441
+step 2/1767 kl 1.9100 ce 2.6823 gnorm 9.33 lr 1.80e-06 | 6,146 tok/s, 26.3 GiB peak, eta 78 min to step 441
+step 3/1767 kl 1.9596 ce 2.9674 gnorm 8.88 lr 2.40e-06 | 6,512 tok/s, 26.3 GiB peak, eta 73 min to step 441
+step 10/1767 kl 1.3364 ce 1.9908 gnorm 3.29 lr 6.60e-06 | 7,217 tok/s, 26.3 GiB peak, eta 65 min to step 441
+step 20/1767 kl 1.4510 ce 2.3836 gnorm 2.06 lr 1.26e-05 | 7,335 tok/s, 26.3 GiB peak, eta 63 min to step 441
+step 30/1767 kl 1.3468 ce 2.2261 gnorm 1.02 lr 1.86e-05 | 7,354 tok/s, 26.3 GiB peak, eta 61 min to step 441
+step 40/1767 kl 1.0915 ce 1.9276 gnorm 0.86 lr 2.46e-05 | 7,385 tok/s, 26.3 GiB peak, eta 59 min to step 441
+step 50/1767 kl 0.9959 ce 1.7492 gnorm 0.85 lr 3.00e-05 | 7,373 tok/s, 26.3 GiB peak, eta 58 min to step 441
+step 60/1767 kl 1.1717 ce 2.1231 gnorm 0.97 lr 3.00e-05 | 7,375 tok/s, 26.3 GiB peak, eta 56 min to step 441
+step 70/1767 kl 0.9002 ce 1.7683 gnorm 0.80 lr 3.00e-05 | 7,388 tok/s, 26.3 GiB peak, eta 55 min to step 441
+step 80/1767 kl 0.9700 ce 1.8101 gnorm 1.87 lr 3.00e-05 | 7,398 tok/s, 26.3 GiB peak, eta 53 min to step 441
+step 90/1767 kl 1.0212 ce 1.9040 gnorm 0.87 lr 3.00e-05 | 7,406 tok/s, 26.3 GiB peak, eta 52 min to step 441
+step 100/1767 kl 0.8956 ce 1.8113 gnorm 0.79 lr 3.00e-05 | 7,414 tok/s, 26.3 GiB peak, eta 50 min to step 441
+step 110/1767 kl 0.9915 ce 1.8268 gnorm 0.84 lr 3.00e-05 | 7,416 tok/s, 26.3 GiB peak, eta 49 min to step 441
+step 120/1767 kl 0.9535 ce 1.7765 gnorm 0.83 lr 3.00e-05 | 7,422 tok/s, 26.3 GiB peak, eta 47 min to step 441
+step 130/1767 kl 1.0424 ce 1.8230 gnorm 1.00 lr 3.00e-05 | 7,414 tok/s, 26.3 GiB peak, eta 46 min to step 441
+step 140/1767 kl 0.8029 ce 1.6134 gnorm 0.70 lr 3.00e-05 | 7,415 tok/s, 26.3 GiB peak, eta 44 min to step 441
+step 150/1767 kl 0.8751 ce 1.6143 gnorm 0.78 lr 3.00e-05 | 7,418 tok/s, 26.3 GiB peak, eta 43 min to step 441
+step 160/1767 kl 0.8635 ce 1.7289 gnorm 0.72 lr 3.00e-05 | 7,417 tok/s, 26.3 GiB peak, eta 41 min to step 441
+step 170/1767 kl 1.0571 ce 2.0791 gnorm 0.90 lr 3.00e-05 | 7,411 tok/s, 26.3 GiB peak, eta 40 min to step 441
+step 180/1767 kl 0.9136 ce 2.0723 gnorm 0.79 lr 3.00e-05 | 7,416 tok/s, 26.3 GiB peak, eta 38 min to step 441
+step 190/1767 kl 0.8678 ce 1.7238 gnorm 0.79 lr 3.00e-05 | 7,425 tok/s, 26.3 GiB peak, eta 37 min to step 441
+step 200/1767 kl 0.7801 ce 1.4578 gnorm 0.77 lr 3.00e-05 | 7,426 tok/s, 26.3 GiB peak, eta 35 min to step 441
+step 210/1767 kl 0.7953 ce 1.6196 gnorm 0.77 lr 3.00e-05 | 7,424 tok/s, 26.3 GiB peak, eta 34 min to step 441
+step 220/1767 kl 0.7903 ce 1.6072 gnorm 0.72 lr 3.00e-05 | 7,424 tok/s, 26.3 GiB peak, eta 33 min to step 441
+step 230/1767 kl 0.8176 ce 1.6170 gnorm 0.74 lr 3.00e-05 | 7,422 tok/s, 26.3 GiB peak, eta 31 min to step 441
+step 240/1767 kl 0.7742 ce 1.5531 gnorm 0.69 lr 3.00e-05 | 7,423 tok/s, 26.3 GiB peak, eta 30 min to step 441
+step 250/1767 kl 0.8936 ce 1.8265 gnorm 0.76 lr 3.00e-05 | 7,422 tok/s, 26.3 GiB peak, eta 28 min to step 441
+step 260/1767 kl 0.7652 ce 1.5722 gnorm 0.74 lr 3.00e-05 | 7,423 tok/s, 26.3 GiB peak, eta 27 min to step 441
+step 270/1767 kl 0.7437 ce 1.3835 gnorm 0.68 lr 3.00e-05 | 7,424 tok/s, 26.3 GiB peak, eta 25 min to step 441
+step 280/1767 kl 0.7394 ce 1.5113 gnorm 0.64 lr 3.00e-05 | 7,424 tok/s, 26.3 GiB peak, eta 24 min to step 441
+step 290/1767 kl 0.8718 ce 1.7288 gnorm 0.94 lr 3.00e-05 | 7,425 tok/s, 26.3 GiB peak, eta 22 min to step 441
+step 300/1767 kl 0.8054 ce 1.6119 gnorm 0.69 lr 3.00e-05 | 7,426 tok/s, 26.3 GiB peak, eta 21 min to step 441
+step 310/1767 kl 0.7559 ce 1.5757 gnorm 0.73 lr 3.00e-05 | 7,426 tok/s, 26.3 GiB peak, eta 19 min to step 441
+step 320/1767 kl 0.8063 ce 1.6777 gnorm 0.79 lr 3.00e-05 | 7,428 tok/s, 26.3 GiB peak, eta 18 min to step 441
+step 330/1767 kl 0.8849 ce 1.7114 gnorm 0.80 lr 3.00e-05 | 7,428 tok/s, 26.3 GiB peak, eta 16 min to step 441
+step 340/1767 kl 0.8496 ce 1.7612 gnorm 0.73 lr 3.00e-05 | 7,431 tok/s, 26.3 GiB peak, eta 15 min to step 441
+step 350/1767 kl 0.8721 ce 1.7155 gnorm 0.80 lr 3.00e-05 | 7,431 tok/s, 26.3 GiB peak, eta 13 min to step 441
+step 360/1767 kl 0.7023 ce 1.4456 gnorm 0.68 lr 3.00e-05 | 7,432 tok/s, 26.3 GiB peak, eta 12 min to step 441
+step 370/1767 kl 0.6988 ce 1.4845 gnorm 0.69 lr 3.00e-05 | 7,432 tok/s, 26.3 GiB peak, eta 10 min to step 441
+step 380/1767 kl 0.8086 ce 1.7959 gnorm 0.69 lr 3.00e-05 | 7,434 tok/s, 26.3 GiB peak, eta 9 min to step 441
+step 390/1767 kl 0.6938 ce 1.5155 gnorm 0.78 lr 3.00e-05 | 7,435 tok/s, 26.3 GiB peak, eta 7 min to step 441
+step 400/1767 kl 0.7866 ce 1.6913 gnorm 0.71 lr 3.00e-05 | 7,434 tok/s, 26.3 GiB peak, eta 6 min to step 441
+step 410/1767 kl 0.8001 ce 1.6566 gnorm 0.65 lr 3.00e-05 | 7,433 tok/s, 26.3 GiB peak, eta 5 min to step 441
+step 420/1767 kl 0.7305 ce 1.6575 gnorm 0.65 lr 3.00e-05 | 7,434 tok/s, 26.3 GiB peak, eta 3 min to step 441
+step 430/1767 kl 0.6833 ce 1.4752 gnorm 0.66 lr 3.00e-05 | 7,436 tok/s, 26.3 GiB peak, eta 2 min to step 441
+step 440/1767 kl 0.6355 ce 1.3597 gnorm 0.65 lr 3.00e-05 | 7,438 tok/s, 26.3 GiB peak, eta 0 min to step 441
+step 441 held-out {'kl': 0.1773, 'ppl': 1.4732, 'self_ppl_32': 1.5714}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.31s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.31s/it]
+paused at step 441/1767: eval checkpoint ../models/kd15_w3840_step441, state ../models/kd15_w3840_state
+segment took 65.2 min
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  28%|██▊       | 94/338 [00:00<00:00, 932.28it/s]Loading weights:  65%|██████▌   | 220/338 [00:00<00:00, 1096.44it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 1188.23it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 4363.23it/s]
+token budget 115,000,000: 211339 of 343739 examples, by source {'tulu_general': 47796, 'tulu_safety': 10118, 'tulu_math': 17275, 'tulu_if': 18254, 'tulu_code': 10013, 'smol_general': 36786, 'smol_if': 10361, 'smol_math': 11345, 'metamath': 32461, 'fineweb_edu': 6800, 'own_teacher': 10130}
+student trainable 0.650B | corpus 211339 examples, 115.0M tokens (80.5M with loss), 28272 rows of 4096 (fill 99.3%), 1767 steps
+resumed at step 441/1767
+/home/shadeform/venv/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+step 442/1767 kl 0.8430 ce 1.7356 gnorm 0.72 lr 3.00e-05 | 5,654 tok/s, 26.2 GiB peak, eta 85 min to step 883
+step 443/1767 kl 0.6328 ce 1.4385 gnorm 0.65 lr 3.00e-05 | 6,492 tok/s, 26.2 GiB peak, eta 74 min to step 883
+step 444/1767 kl 0.7737 ce 1.5422 gnorm 0.74 lr 3.00e-05 | 6,835 tok/s, 26.2 GiB peak, eta 70 min to step 883
+step 450/1767 kl 0.8149 ce 1.7610 gnorm 0.73 lr 3.00e-05 | 7,253 tok/s, 26.2 GiB peak, eta 65 min to step 883
+step 460/1767 kl 0.7951 ce 1.6069 gnorm 0.76 lr 3.00e-05 | 7,337 tok/s, 26.2 GiB peak, eta 63 min to step 883
+step 470/1767 kl 0.6997 ce 1.5007 gnorm 0.61 lr 3.00e-05 | 7,407 tok/s, 26.2 GiB peak, eta 61 min to step 883
+step 480/1767 kl 0.6384 ce 1.3638 gnorm 0.75 lr 3.00e-05 | 7,435 tok/s, 26.2 GiB peak, eta 59 min to step 883
+step 490/1767 kl 0.7732 ce 1.5860 gnorm 0.71 lr 3.00e-05 | 7,464 tok/s, 26.2 GiB peak, eta 58 min to step 883
+step 500/1767 kl 0.6638 ce 1.3966 gnorm 0.65 lr 3.00e-05 | 7,484 tok/s, 26.2 GiB peak, eta 56 min to step 883
+step 510/1767 kl 0.7748 ce 1.5646 gnorm 0.67 lr 3.00e-05 | 7,485 tok/s, 26.2 GiB peak, eta 54 min to step 883
+step 520/1767 kl 0.6271 ce 1.4026 gnorm 0.64 lr 3.00e-05 | 7,494 tok/s, 26.2 GiB peak, eta 53 min to step 883
+step 530/1767 kl 0.7039 ce 1.5711 gnorm 0.71 lr 3.00e-05 | 7,499 tok/s, 26.2 GiB peak, eta 51 min to step 883
+step 540/1767 kl 0.7604 ce 1.6378 gnorm 0.73 lr 3.00e-05 | 7,503 tok/s, 26.2 GiB peak, eta 50 min to step 883
+step 550/1767 kl 0.7429 ce 1.5081 gnorm 0.74 lr 3.00e-05 | 7,497 tok/s, 26.2 GiB peak, eta 49 min to step 883
+step 560/1767 kl 0.6267 ce 1.3941 gnorm 0.63 lr 3.00e-05 | 7,495 tok/s, 26.2 GiB peak, eta 47 min to step 883
+step 570/1767 kl 0.7141 ce 1.5497 gnorm 0.66 lr 3.00e-05 | 7,497 tok/s, 26.2 GiB peak, eta 46 min to step 883
+step 580/1767 kl 0.7766 ce 1.5740 gnorm 0.75 lr 3.00e-05 | 7,496 tok/s, 26.2 GiB peak, eta 44 min to step 883
+step 590/1767 kl 0.6356 ce 1.3300 gnorm 0.67 lr 3.00e-05 | 7,495 tok/s, 26.2 GiB peak, eta 43 min to step 883
+step 600/1767 kl 0.7224 ce 1.4867 gnorm 0.72 lr 3.00e-05 | 7,494 tok/s, 26.2 GiB peak, eta 41 min to step 883
+step 610/1767 kl 0.6607 ce 1.5159 gnorm 0.69 lr 3.00e-05 | 7,495 tok/s, 26.2 GiB peak, eta 40 min to step 883
+step 620/1767 kl 0.7367 ce 1.6123 gnorm 0.65 lr 3.00e-05 | 7,495 tok/s, 26.2 GiB peak, eta 38 min to step 883
+step 630/1767 kl 0.6138 ce 1.3750 gnorm 0.63 lr 3.00e-05 | 7,493 tok/s, 26.2 GiB peak, eta 37 min to step 883
+step 640/1767 kl 0.5966 ce 1.3141 gnorm 0.66 lr 3.00e-05 | 7,495 tok/s, 26.2 GiB peak, eta 35 min to step 883
+step 650/1767 kl 0.6579 ce 1.4285 gnorm 0.62 lr 3.00e-05 | 7,495 tok/s, 26.2 GiB peak, eta 34 min to step 883
+step 660/1767 kl 0.6620 ce 1.4797 gnorm 0.64 lr 3.00e-05 | 7,496 tok/s, 26.2 GiB peak, eta 32 min to step 883
+step 670/1767 kl 0.7435 ce 1.7295 gnorm 0.68 lr 3.00e-05 | 7,493 tok/s, 26.2 GiB peak, eta 31 min to step 883
+step 680/1767 kl 0.6157 ce 1.3803 gnorm 0.61 lr 3.00e-05 | 7,495 tok/s, 26.2 GiB peak, eta 30 min to step 883
+step 690/1767 kl 0.5823 ce 1.2872 gnorm 0.63 lr 3.00e-05 | 7,494 tok/s, 26.2 GiB peak, eta 28 min to step 883
+step 700/1767 kl 0.7433 ce 1.6199 gnorm 0.65 lr 3.00e-05 | 7,493 tok/s, 26.2 GiB peak, eta 27 min to step 883
+step 710/1767 kl 0.5781 ce 1.3301 gnorm 0.63 lr 3.00e-05 | 7,493 tok/s, 26.2 GiB peak, eta 25 min to step 883
+step 720/1767 kl 0.6262 ce 1.4712 gnorm 0.66 lr 3.00e-05 | 7,496 tok/s, 26.2 GiB peak, eta 24 min to step 883
+step 730/1767 kl 0.5517 ce 1.3126 gnorm 0.61 lr 3.00e-05 | 7,498 tok/s, 26.2 GiB peak, eta 22 min to step 883
+step 740/1767 kl 0.6754 ce 1.5671 gnorm 0.71 lr 3.00e-05 | 7,499 tok/s, 26.2 GiB peak, eta 21 min to step 883
+step 750/1767 kl 0.6305 ce 1.3334 gnorm 0.65 lr 3.00e-05 | 7,499 tok/s, 26.2 GiB peak, eta 19 min to step 883
+step 760/1767 kl 0.6514 ce 1.4338 gnorm 0.64 lr 3.00e-05 | 7,500 tok/s, 26.2 GiB peak, eta 18 min to step 883
+step 770/1767 kl 0.6281 ce 1.4831 gnorm 0.63 lr 3.00e-05 | 7,502 tok/s, 26.2 GiB peak, eta 16 min to step 883
+step 780/1767 kl 0.5914 ce 1.3244 gnorm 0.63 lr 3.00e-05 | 7,503 tok/s, 26.2 GiB peak, eta 15 min to step 883
+step 790/1767 kl 0.6081 ce 1.4424 gnorm 0.64 lr 3.00e-05 | 7,505 tok/s, 26.2 GiB peak, eta 14 min to step 883
+step 800/1767 kl 0.7477 ce 1.5745 gnorm 0.67 lr 3.00e-05 | 7,505 tok/s, 26.2 GiB peak, eta 12 min to step 883
+step 810/1767 kl 0.6824 ce 1.5394 gnorm 0.63 lr 3.00e-05 | 7,505 tok/s, 26.2 GiB peak, eta 11 min to step 883
+step 820/1767 kl 0.7309 ce 1.5798 gnorm 0.69 lr 3.00e-05 | 7,507 tok/s, 26.2 GiB peak, eta 9 min to step 883
+step 830/1767 kl 0.5965 ce 1.3380 gnorm 0.64 lr 3.00e-05 | 7,507 tok/s, 26.2 GiB peak, eta 8 min to step 883
+step 840/1767 kl 0.7084 ce 1.6565 gnorm 0.71 lr 3.00e-05 | 7,506 tok/s, 26.2 GiB peak, eta 6 min to step 883
+step 850/1767 kl 0.6328 ce 1.4846 gnorm 0.63 lr 3.00e-05 | 7,507 tok/s, 26.2 GiB peak, eta 5 min to step 883
+step 860/1767 kl 0.6820 ce 1.4555 gnorm 0.67 lr 3.00e-05 | 7,508 tok/s, 26.2 GiB peak, eta 3 min to step 883
+step 870/1767 kl 0.6252 ce 1.4570 gnorm 0.61 lr 3.00e-05 | 7,509 tok/s, 26.2 GiB peak, eta 2 min to step 883
+step 880/1767 kl 0.6314 ce 1.4603 gnorm 0.66 lr 3.00e-05 | 7,509 tok/s, 26.2 GiB peak, eta 0 min to step 883
+step 883 held-out {'kl': 0.16031, 'ppl': 1.436, 'self_ppl_32': 1.5217}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.42s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.42s/it]
+paused at step 883/1767: eval checkpoint ../models/kd15_w3840_step883, state ../models/kd15_w3840_state
+segment took 64.8 min
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  23%|██▎       | 77/338 [00:00<00:00, 740.85it/s]Loading weights:  66%|██████▌   | 222/338 [00:00<00:00, 1148.56it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 1237.02it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 5259.18it/s]
+token budget 115,000,000: 211339 of 343739 examples, by source {'tulu_general': 47796, 'tulu_safety': 10118, 'tulu_math': 17275, 'tulu_if': 18254, 'tulu_code': 10013, 'smol_general': 36786, 'smol_if': 10361, 'smol_math': 11345, 'metamath': 32461, 'fineweb_edu': 6800, 'own_teacher': 10130}
+student trainable 0.650B | corpus 211339 examples, 115.0M tokens (80.5M with loss), 28272 rows of 4096 (fill 99.3%), 1767 steps
+resumed at step 883/1767
+/home/shadeform/venv/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+step 884/1767 kl 0.5197 ce 1.1742 gnorm 0.62 lr 3.00e-05 | 5,745 tok/s, 26.2 GiB peak, eta 84 min to step 1325
+step 885/1767 kl 0.7661 ce 1.8042 gnorm 0.72 lr 3.00e-05 | 6,494 tok/s, 26.2 GiB peak, eta 74 min to step 1325
+step 886/1767 kl 0.6328 ce 1.3857 gnorm 0.65 lr 3.00e-05 | 6,826 tok/s, 26.2 GiB peak, eta 70 min to step 1325
+step 890/1767 kl 0.6130 ce 1.3830 gnorm 0.61 lr 3.00e-05 | 7,194 tok/s, 26.2 GiB peak, eta 66 min to step 1325
+step 900/1767 kl 0.6689 ce 1.4952 gnorm 0.63 lr 3.00e-05 | 7,331 tok/s, 26.2 GiB peak, eta 63 min to step 1325
+step 910/1767 kl 0.7464 ce 1.8506 gnorm 0.66 lr 3.00e-05 | 7,380 tok/s, 26.2 GiB peak, eta 61 min to step 1325
+step 920/1767 kl 0.7443 ce 1.7106 gnorm 0.65 lr 3.00e-05 | 7,419 tok/s, 26.2 GiB peak, eta 60 min to step 1325
+step 930/1767 kl 0.5232 ce 1.2122 gnorm 0.61 lr 3.00e-05 | 7,437 tok/s, 26.2 GiB peak, eta 58 min to step 1325
+step 940/1767 kl 0.6108 ce 1.5179 gnorm 0.59 lr 3.00e-05 | 7,446 tok/s, 26.2 GiB peak, eta 56 min to step 1325
+step 950/1767 kl 0.6318 ce 1.4097 gnorm 0.59 lr 3.00e-05 | 7,455 tok/s, 26.2 GiB peak, eta 55 min to step 1325
+step 960/1767 kl 0.6716 ce 1.5560 gnorm 0.67 lr 3.00e-05 | 7,459 tok/s, 26.2 GiB peak, eta 53 min to step 1325
+step 970/1767 kl 0.5997 ce 1.3492 gnorm 0.64 lr 3.00e-05 | 7,465 tok/s, 26.2 GiB peak, eta 52 min to step 1325
+step 980/1767 kl 0.6679 ce 1.6640 gnorm 0.65 lr 3.00e-05 | 7,465 tok/s, 26.2 GiB peak, eta 50 min to step 1325
+step 990/1767 kl 0.6127 ce 1.3437 gnorm 0.67 lr 3.00e-05 | 7,472 tok/s, 26.2 GiB peak, eta 49 min to step 1325
+step 1000/1767 kl 0.5986 ce 1.3897 gnorm 0.67 lr 3.00e-05 | 7,470 tok/s, 26.2 GiB peak, eta 48 min to step 1325
+step 1010/1767 kl 0.5786 ce 1.3469 gnorm 0.59 lr 3.00e-05 | 7,477 tok/s, 26.2 GiB peak, eta 46 min to step 1325
+step 1020/1767 kl 0.6102 ce 1.4087 gnorm 0.62 lr 3.00e-05 | 7,477 tok/s, 26.2 GiB peak, eta 45 min to step 1325
+step 1030/1767 kl 0.5212 ce 1.1933 gnorm 0.61 lr 3.00e-05 | 7,478 tok/s, 26.2 GiB peak, eta 43 min to step 1325
+step 1040/1767 kl 0.5066 ce 1.1000 gnorm 0.60 lr 3.00e-05 | 7,483 tok/s, 26.2 GiB peak, eta 42 min to step 1325
+step 1050/1767 kl 0.6226 ce 1.4424 gnorm 0.65 lr 3.00e-05 | 7,487 tok/s, 26.2 GiB peak, eta 40 min to step 1325
+step 1060/1767 kl 0.6592 ce 1.4680 gnorm 0.62 lr 3.00e-05 | 7,488 tok/s, 26.2 GiB peak, eta 39 min to step 1325
+step 1070/1767 kl 0.6519 ce 1.6446 gnorm 0.61 lr 3.00e-05 | 7,489 tok/s, 26.2 GiB peak, eta 37 min to step 1325
+step 1080/1767 kl 0.5408 ce 1.3104 gnorm 0.61 lr 3.00e-05 | 7,493 tok/s, 26.2 GiB peak, eta 36 min to step 1325
+step 1090/1767 kl 0.5433 ce 1.2844 gnorm 0.61 lr 3.00e-05 | 7,497 tok/s, 26.2 GiB peak, eta 34 min to step 1325
+step 1100/1767 kl 0.6461 ce 1.5516 gnorm 0.63 lr 3.00e-05 | 7,499 tok/s, 26.2 GiB peak, eta 33 min to step 1325
+step 1110/1767 kl 0.6461 ce 1.5181 gnorm 0.62 lr 3.00e-05 | 7,496 tok/s, 26.2 GiB peak, eta 31 min to step 1325
+step 1120/1767 kl 0.6348 ce 1.5279 gnorm 0.61 lr 3.00e-05 | 7,495 tok/s, 26.2 GiB peak, eta 30 min to step 1325
+step 1130/1767 kl 0.5634 ce 1.3574 gnorm 0.60 lr 3.00e-05 | 7,492 tok/s, 26.2 GiB peak, eta 28 min to step 1325
+step 1140/1767 kl 0.6211 ce 1.4944 gnorm 0.73 lr 3.00e-05 | 7,494 tok/s, 26.2 GiB peak, eta 27 min to step 1325
+step 1150/1767 kl 0.5855 ce 1.3807 gnorm 0.60 lr 3.00e-05 | 7,496 tok/s, 26.2 GiB peak, eta 26 min to step 1325
+step 1160/1767 kl 0.6893 ce 1.6024 gnorm 0.70 lr 3.00e-05 | 7,497 tok/s, 26.2 GiB peak, eta 24 min to step 1325
+step 1170/1767 kl 0.6389 ce 1.4901 gnorm 0.63 lr 3.00e-05 | 7,499 tok/s, 26.2 GiB peak, eta 23 min to step 1325
+step 1180/1767 kl 0.5166 ce 1.2500 gnorm 0.61 lr 3.00e-05 | 7,498 tok/s, 26.2 GiB peak, eta 21 min to step 1325
+step 1190/1767 kl 0.6740 ce 1.5124 gnorm 0.70 lr 3.00e-05 | 7,497 tok/s, 26.2 GiB peak, eta 20 min to step 1325
+step 1200/1767 kl 0.6747 ce 1.5324 gnorm 0.63 lr 3.00e-05 | 7,498 tok/s, 26.2 GiB peak, eta 18 min to step 1325
+step 1210/1767 kl 0.5066 ce 1.1553 gnorm 0.59 lr 3.00e-05 | 7,497 tok/s, 26.2 GiB peak, eta 17 min to step 1325
+step 1220/1767 kl 0.7364 ce 1.6120 gnorm 0.73 lr 3.00e-05 | 7,498 tok/s, 26.2 GiB peak, eta 15 min to step 1325
+step 1230/1767 kl 0.6796 ce 1.5291 gnorm 0.62 lr 3.00e-05 | 7,496 tok/s, 26.2 GiB peak, eta 14 min to step 1325
+step 1240/1767 kl 0.6318 ce 1.4656 gnorm 0.66 lr 3.00e-05 | 7,494 tok/s, 26.2 GiB peak, eta 12 min to step 1325
+step 1250/1767 kl 0.6066 ce 1.4248 gnorm 0.62 lr 3.00e-05 | 7,494 tok/s, 26.2 GiB peak, eta 11 min to step 1325
+step 1260/1767 kl 0.5482 ce 1.2731 gnorm 0.61 lr 3.00e-05 | 7,495 tok/s, 26.2 GiB peak, eta 9 min to step 1325
+step 1270/1767 kl 0.5730 ce 1.5057 gnorm 0.60 lr 3.00e-05 | 7,494 tok/s, 26.2 GiB peak, eta 8 min to step 1325
+step 1280/1767 kl 0.6033 ce 1.5154 gnorm 0.59 lr 3.00e-05 | 7,492 tok/s, 26.2 GiB peak, eta 7 min to step 1325
+step 1290/1767 kl 0.5816 ce 1.3841 gnorm 0.66 lr 3.00e-05 | 7,491 tok/s, 26.2 GiB peak, eta 5 min to step 1325
+step 1300/1767 kl 0.5333 ce 1.2812 gnorm 0.63 lr 3.00e-05 | 7,492 tok/s, 26.2 GiB peak, eta 4 min to step 1325
+step 1310/1767 kl 0.5409 ce 1.2735 gnorm 0.68 lr 3.00e-05 | 7,494 tok/s, 26.2 GiB peak, eta 2 min to step 1325
+step 1320/1767 kl 0.6871 ce 1.6448 gnorm 0.77 lr 3.00e-05 | 7,493 tok/s, 26.2 GiB peak, eta 1 min to step 1325
+step 1325 held-out {'kl': 0.15069, 'ppl': 1.4282, 'self_ppl_32': 1.5093}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.15s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.15s/it]
+paused at step 1325/1767: eval checkpoint ../models/kd15_w3840_step1325, state ../models/kd15_w3840_state
+segment took 64.9 min
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<00:35,  9.56it/s]Loading weights:  57%|█████▋    | 191/338 [00:00<00:00, 1100.88it/s]Loading weights:  96%|█████████▌| 323/338 [00:00<00:00, 1190.78it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 1077.91it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 5419.61it/s]
+token budget 115,000,000: 211339 of 343739 examples, by source {'tulu_general': 47796, 'tulu_safety': 10118, 'tulu_math': 17275, 'tulu_if': 18254, 'tulu_code': 10013, 'smol_general': 36786, 'smol_if': 10361, 'smol_math': 11345, 'metamath': 32461, 'fineweb_edu': 6800, 'own_teacher': 10130}
+student trainable 0.650B | corpus 211339 examples, 115.0M tokens (80.5M with loss), 28272 rows of 4096 (fill 99.3%), 1767 steps
+resumed at step 1325/1767
+/home/shadeform/venv/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+step 1326/1767 kl 0.6666 ce 1.7636 gnorm 0.59 lr 3.00e-05 | 5,305 tok/s, 26.2 GiB peak, eta 91 min to step 1767
+step 1327/1767 kl 0.5519 ce 1.4030 gnorm 0.55 lr 3.00e-05 | 6,232 tok/s, 26.2 GiB peak, eta 77 min to step 1767
+step 1328/1767 kl 0.5347 ce 1.3414 gnorm 0.62 lr 3.00e-05 | 6,718 tok/s, 26.2 GiB peak, eta 71 min to step 1767
+step 1330/1767 kl 0.5366 ce 1.1955 gnorm 0.62 lr 3.00e-05 | 6,978 tok/s, 26.2 GiB peak, eta 68 min to step 1767
+step 1340/1767 kl 0.5113 ce 1.3720 gnorm 0.55 lr 3.00e-05 | 7,253 tok/s, 26.2 GiB peak, eta 64 min to step 1767
+step 1350/1767 kl 0.7100 ce 1.6124 gnorm 0.61 lr 3.00e-05 | 7,313 tok/s, 26.2 GiB peak, eta 62 min to step 1767
+step 1360/1767 kl 0.5664 ce 1.3769 gnorm 0.59 lr 3.00e-05 | 7,353 tok/s, 26.2 GiB peak, eta 60 min to step 1767
+step 1370/1767 kl 0.5854 ce 1.2926 gnorm 0.63 lr 3.00e-05 | 7,382 tok/s, 26.2 GiB peak, eta 59 min to step 1767
+step 1380/1767 kl 0.5881 ce 1.4956 gnorm 0.67 lr 3.00e-05 | 7,412 tok/s, 26.2 GiB peak, eta 57 min to step 1767
+step 1390/1767 kl 0.6185 ce 1.5859 gnorm 0.61 lr 3.00e-05 | 7,425 tok/s, 26.2 GiB peak, eta 55 min to step 1767
+step 1400/1767 kl 0.6318 ce 1.4490 gnorm 0.58 lr 3.00e-05 | 7,438 tok/s, 26.2 GiB peak, eta 54 min to step 1767
+step 1410/1767 kl 0.4886 ce 1.1489 gnorm 0.57 lr 3.00e-05 | 7,452 tok/s, 26.2 GiB peak, eta 52 min to step 1767
+step 1420/1767 kl 0.6141 ce 1.5436 gnorm 0.63 lr 2.94e-05 | 7,455 tok/s, 26.2 GiB peak, eta 51 min to step 1767
+step 1430/1767 kl 0.4242 ce 1.0072 gnorm 0.52 lr 2.86e-05 | 7,458 tok/s, 26.2 GiB peak, eta 49 min to step 1767
+step 1440/1767 kl 0.5105 ce 1.1839 gnorm 0.60 lr 2.77e-05 | 7,463 tok/s, 26.2 GiB peak, eta 48 min to step 1767
+step 1450/1767 kl 0.6248 ce 1.6053 gnorm 0.61 lr 2.69e-05 | 7,465 tok/s, 26.2 GiB peak, eta 46 min to step 1767
+step 1460/1767 kl 0.5582 ce 1.2818 gnorm 0.60 lr 2.60e-05 | 7,465 tok/s, 26.2 GiB peak, eta 45 min to step 1767
+step 1470/1767 kl 0.5741 ce 1.4164 gnorm 0.62 lr 2.52e-05 | 7,463 tok/s, 26.2 GiB peak, eta 43 min to step 1767
+step 1480/1767 kl 0.6096 ce 1.5255 gnorm 0.60 lr 2.43e-05 | 7,463 tok/s, 26.2 GiB peak, eta 42 min to step 1767
+step 1490/1767 kl 0.6189 ce 1.4276 gnorm 0.63 lr 2.35e-05 | 7,463 tok/s, 26.2 GiB peak, eta 41 min to step 1767
+step 1500/1767 kl 0.5837 ce 1.4512 gnorm 0.59 lr 2.26e-05 | 7,466 tok/s, 26.2 GiB peak, eta 39 min to step 1767
+step 1510/1767 kl 0.5530 ce 1.3534 gnorm 0.55 lr 2.18e-05 | 7,466 tok/s, 26.2 GiB peak, eta 38 min to step 1767
+step 1520/1767 kl 0.5351 ce 1.2511 gnorm 0.58 lr 2.09e-05 | 7,467 tok/s, 26.2 GiB peak, eta 36 min to step 1767
+step 1530/1767 kl 0.5225 ce 1.3049 gnorm 0.58 lr 2.01e-05 | 7,471 tok/s, 26.2 GiB peak, eta 35 min to step 1767
+step 1540/1767 kl 0.5575 ce 1.2786 gnorm 0.57 lr 1.92e-05 | 7,474 tok/s, 26.2 GiB peak, eta 33 min to step 1767
+step 1550/1767 kl 0.6383 ce 1.6010 gnorm 0.58 lr 1.84e-05 | 7,474 tok/s, 26.2 GiB peak, eta 32 min to step 1767
+step 1560/1767 kl 0.5076 ce 1.2577 gnorm 0.56 lr 1.75e-05 | 7,475 tok/s, 26.2 GiB peak, eta 30 min to step 1767
+step 1570/1767 kl 0.5557 ce 1.4379 gnorm 0.56 lr 1.67e-05 | 7,473 tok/s, 26.2 GiB peak, eta 29 min to step 1767
+step 1580/1767 kl 0.5678 ce 1.4298 gnorm 0.57 lr 1.58e-05 | 7,472 tok/s, 26.2 GiB peak, eta 27 min to step 1767
+step 1590/1767 kl 0.5128 ce 1.2774 gnorm 0.55 lr 1.50e-05 | 7,470 tok/s, 26.2 GiB peak, eta 26 min to step 1767
+step 1600/1767 kl 0.5037 ce 1.2394 gnorm 0.53 lr 1.42e-05 | 7,471 tok/s, 26.2 GiB peak, eta 24 min to step 1767
+step 1610/1767 kl 0.5668 ce 1.4118 gnorm 0.56 lr 1.33e-05 | 7,474 tok/s, 26.2 GiB peak, eta 23 min to step 1767
+step 1620/1767 kl 0.5880 ce 1.4748 gnorm 0.64 lr 1.25e-05 | 7,475 tok/s, 26.2 GiB peak, eta 21 min to step 1767
+step 1630/1767 kl 0.5668 ce 1.5279 gnorm 0.55 lr 1.16e-05 | 7,475 tok/s, 26.2 GiB peak, eta 20 min to step 1767
+step 1640/1767 kl 0.5528 ce 1.3852 gnorm 0.56 lr 1.08e-05 | 7,475 tok/s, 26.2 GiB peak, eta 19 min to step 1767
+step 1650/1767 kl 0.5010 ce 1.3169 gnorm 0.55 lr 9.92e-06 | 7,473 tok/s, 26.2 GiB peak, eta 17 min to step 1767
+step 1660/1767 kl 0.5630 ce 1.4104 gnorm 0.56 lr 9.07e-06 | 7,473 tok/s, 26.2 GiB peak, eta 16 min to step 1767
+step 1670/1767 kl 0.5480 ce 1.4116 gnorm 0.56 lr 8.22e-06 | 7,475 tok/s, 26.2 GiB peak, eta 14 min to step 1767
+step 1680/1767 kl 0.5684 ce 1.4896 gnorm 0.56 lr 7.37e-06 | 7,476 tok/s, 26.2 GiB peak, eta 13 min to step 1767
+step 1690/1767 kl 0.5483 ce 1.3985 gnorm 0.54 lr 6.53e-06 | 7,475 tok/s, 26.2 GiB peak, eta 11 min to step 1767
+step 1700/1767 kl 0.5192 ce 1.3500 gnorm 0.54 lr 5.68e-06 | 7,474 tok/s, 26.2 GiB peak, eta 10 min to step 1767
+step 1710/1767 kl 0.6019 ce 1.4695 gnorm 0.57 lr 4.83e-06 | 7,476 tok/s, 26.2 GiB peak, eta 8 min to step 1767
+step 1720/1767 kl 0.6346 ce 1.5523 gnorm 0.58 lr 3.98e-06 | 7,477 tok/s, 26.2 GiB peak, eta 7 min to step 1767
+step 1730/1767 kl 0.5625 ce 1.3988 gnorm 0.53 lr 3.14e-06 | 7,478 tok/s, 26.2 GiB peak, eta 5 min to step 1767
+step 1740/1767 kl 0.6126 ce 1.5455 gnorm 0.58 lr 2.29e-06 | 7,479 tok/s, 26.2 GiB peak, eta 4 min to step 1767
+step 1750/1767 kl 0.5546 ce 1.3345 gnorm 0.57 lr 1.44e-06 | 7,478 tok/s, 26.2 GiB peak, eta 2 min to step 1767
+step 1760/1767 kl 0.5193 ce 1.3800 gnorm 0.52 lr 5.93e-07 | 7,479 tok/s, 26.2 GiB peak, eta 1 min to step 1767
+step 1767 held-out {'kl': 0.13899, 'ppl': 1.4052, 'self_ppl_32': 1.4834}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.44s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.44s/it]
+finished: ../models/kd15_w3840
+segment took 64.9 min

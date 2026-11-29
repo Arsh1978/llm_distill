@@ -1,0 +1,19 @@
+{
+  "tag": "T20_3b_q4",
+  "model_dir": "../models/gguf/qwen3b-Q4_K_M.gguf",
+  "n": 20,
+  "accuracy": 0.95,
+  "accuracy_by_category": {
+    "math": 0.95
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 5.447,
+  "total_eval_s": 108.9,
+  "retried": 0,
+  "runaway": 0,
+  "params": 3085938688,
+  "peak_ram_gb": 0.77,
+  "dtype": "GGUF qwen3b-Q4_K_M (llama.cpp)",
+  "threads": 12
+}

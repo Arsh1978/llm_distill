@@ -1,0 +1,21 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+leak index: 4352 eval questions -> 92011 13-grams (12 template-only grams removed), 755 short questions, 51 too short to check (< 6 words)
+tulu_general     0.4M tokens, {'candidates': 1081, 'kept': 803, 'non_ascii': 162, 'too_long_or_bad': 110, 'duplicate': 5, 'leak': 1, 'tokens': 400443, 'loss_tokens': 187255}  (0.2 min)
+tulu_safety      0.0M tokens, {'candidates': 164, 'kept': 160, 'non_ascii': 1, 'duplicate': 2, 'too_long_or_bad': 1, 'tokens': 40048, 'loss_tokens': 28696}  (0.3 min)
+tulu_math        0.3M tokens, {'candidates': 292, 'kept': 284, 'too_long_or_bad': 7, 'leak': 1, 'tokens': 251165, 'loss_tokens': 191470}  (0.5 min)
+tulu_if          0.2M tokens, {'candidates': 376, 'kept': 375, 'non_ascii': 1, 'tokens': 150403, 'loss_tokens': 117138}  (0.6 min)
+tulu_code        0.1M tokens, {'candidates': 166, 'kept': 161, 'too_long_or_bad': 5, 'tokens': 80019, 'loss_tokens': 51816}  (0.7 min)
+smol_general     0.6M tokens, {'candidates': 630, 'kept': 588, 'too_long_or_bad': 38, 'duplicate': 4, 'tokens': 551665, 'loss_tokens': 426842}  (0.8 min)
+smol_if          0.2M tokens, {'candidates': 1347, 'leak': 626, 'kept': 713, 'duplicate': 8, 'tokens': 150460, 'loss_tokens': 87505}  (0.9 min)
+smol_math        0.1M tokens, {'candidates': 187, 'kept': 187, 'tokens': 100019, 'loss_tokens': 79856}  (1.0 min)
+metamath         0.2M tokens, {'candidates': 580, 'kept': 575, 'leak': 2, 'duplicate': 3, 'tokens': 150009, 'loss_tokens': 99281}  (1.0 min)
+fineweb_edu      0.1M tokens, {'candidates': 134, 'kept': 140, 'too_short': 3, 'tokens': 100545, 'loss_tokens': 100405}  (1.1 min)
+own_teacher      5.0M tokens, {'candidates': 18496, 'kept': 16560, 'leak': 1930, 'duplicate': 2, 'non_ascii': 4, 'tokens': 5001015, 'loss_tokens': 3689639}  (1.2 min)
+{
+  "examples": 20546,
+  "tokens": 6975791,
+  "loss_tokens": 5059903,
+  "scale": 0.01,
+  "max_len": 2048,
+  "minutes": 1.2
+}

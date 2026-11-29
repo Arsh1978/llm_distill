@@ -1,0 +1,17 @@
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  35%|███▌      | 119/338 [00:00<00:00, 1176.81it/s]Loading weights:  80%|████████  | 272/338 [00:00<00:00, 1383.33it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 1400.35it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 6775.03it/s]
+student trainable 0.650B | corpus 20546 examples, 7.0M tokens (5.1M with loss), 1712 rows of 4096 (fill 99.5%), 107 steps
+  [PASS] A1 1-turn chat encoder == v1 encoder: 300/300 identical
+  [PASS] A2 2-turn chat: tokens with loss decode to 'Hi.<|im_end|>Bye!<|im_end|>' (want 'Hi.<|im_end|>Bye!<|im_end|>')
+  [PASS] A3 2-turn chat: ids decode to the exact chat-template text
+  [PASS] A4 raw text: every next token is a target
+  [PASS] B  multi-turn: our CE vs HF loss (relative diff): 1.678e-07 (must be < 1e-04)
+/home/shadeform/venv/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+  [PASS] C1 flex_attention padded row (13 examples + 21 pad) vs sdpa alone, fp32: 3.975e-05 (must be < 1e-04)
+  [PASS] C2 flex_attention padded row (3 examples + 467 pad) vs sdpa alone, fp32: 5.652e-05 (must be < 1e-04)
+  [PASS] D1 flex_attention vs sdpa loss, fp32 (relative diff): 9.831e-07 (must be < 1e-05)
+  [PASS] D2 flex_attention vs sdpa grad, last layer down_proj, fp32 (relative norm diff): 8.894e-06 (must be < 1e-03)
+  [PASS] D2 flex_attention vs sdpa grad, first layer q_proj, fp32 (relative norm diff): 5.789e-04 (must be < 1e-03)
+  [PASS] E  resume: weights True, optimizer True, scheduler True
+SELFTEST PASSED

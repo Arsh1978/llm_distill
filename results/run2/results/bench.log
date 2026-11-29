@@ -1,0 +1,6 @@
+2026-11-28 20:42:37 B0 inputs
+2026-11-28 20:43:18 B1 Q8_0 for 3B and ours (same llama-quantize as the Q4 files)
+2026-11-28 20:44:36 B4 GPU speed: one request at a time, ctx 4096, 256 generated tokens
+2026-11-28 20:49:23 B2 vLLM full precision, rif700
+2026-11-28 20:56:48 B3 llama.cpp, two servers in parallel
+2026-11-28 21:29:13 BENCH DONE

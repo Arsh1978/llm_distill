@@ -1,0 +1,22 @@
+{
+  "tag": "V_rif_kd15_s1325",
+  "model_dir": "../models/kd15_w3840_step1325",
+  "n": 700,
+  "accuracy": 0.471,
+  "accuracy_by_category": {
+    "instruction": 0.44,
+    "logic": 0.555,
+    "math": 0.547,
+    "multistep": 0.27
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.165,
+  "total_eval_s": 115.2,
+  "retried": 52,
+  "runaway": 46,
+  "params": 883111424,
+  "peak_ram_gb": 1.71,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

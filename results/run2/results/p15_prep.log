@@ -1,0 +1,6 @@
+2026-11-29 08:32:49 P1 self-calibration: the 1.5B's own answers -> ../data/self_calib_1p5b.jsonl
+2026-11-29 08:32:49 P2 prune 1.5B MLP 8960 -> 3840 (Minitron + LS compensation, self calibration)
+2026-11-29 08:32:49 P3 stage B: pruned model before any recovery (vLLM, rif700)
+2026-11-29 08:32:49 P4 selftest (small test corpus, flex_attention)
+2026-11-29 08:35:17 P5 smoke: 20 steps, 115M-token budget
+2026-11-29 08:38:53 P15 PREP DONE

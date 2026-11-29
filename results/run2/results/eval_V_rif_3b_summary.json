@@ -1,0 +1,22 @@
+{
+  "tag": "V_rif_3b",
+  "model_dir": "../models/qwen2.5-3b-instruct",
+  "n": 700,
+  "accuracy": 0.713,
+  "accuracy_by_category": {
+    "instruction": 0.596,
+    "logic": 0.715,
+    "math": 0.907,
+    "multistep": 0.71
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.197,
+  "total_eval_s": 137.9,
+  "retried": 11,
+  "runaway": 10,
+  "params": 3085938688,
+  "peak_ram_gb": 1.72,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

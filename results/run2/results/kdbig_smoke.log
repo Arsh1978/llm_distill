@@ -1,0 +1,15 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  22%|██▏       | 95/434 [00:00<00:00, 881.66it/s]Loading weights:  42%|████▏     | 184/434 [00:00<00:00, 861.75it/s]Loading weights:  63%|██████▎   | 275/434 [00:00<00:00, 879.21it/s]Loading weights:  84%|████████▍ | 365/434 [00:00<00:00, 869.18it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 903.12it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 4460.47it/s]
+student trainable 1.416B | corpus 343739 examples, 187.2M tokens (131.1M with loss), 46030 rows of 4096 (fill 99.3%), 2877 steps
+step 0 held-out {'kl': 0.22503, 'ppl': 1.3749, 'self_ppl_32': 1.468}
+/home/shadeform/venv/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+step 1/2877 kl 0.9649 ce 1.8041 gnorm 2.85 lr 1.20e-06 | 2,856 tok/s, 37.5 GiB peak, eta 7 min to step 20
+step 2/2877 kl 1.2110 ce 2.0240 gnorm 14.73 lr 1.80e-06 | 3,755 tok/s, 40.3 GiB peak, eta 5 min to step 20
+step 3/2877 kl 1.0914 ce 1.8648 gnorm 3.18 lr 2.40e-06 | 4,239 tok/s, 40.3 GiB peak, eta 4 min to step 20
+step 10/2877 kl 1.1210 ce 1.9478 gnorm 1.57 lr 6.60e-06 | 5,043 tok/s, 40.3 GiB peak, eta 2 min to step 20
+step 20/2877 kl 1.0393 ce 1.8827 gnorm 1.15 lr 1.26e-05 | 5,264 tok/s, 40.3 GiB peak, eta 0 min to step 20
+step 20 held-out {'kl': 0.1645, 'ppl': 1.4421, 'self_ppl_32': 1.5709}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.33s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.33s/it]
+paused at step 20/2877: eval checkpoint ../models/kdbig_smoke_step20, state ../models/kdbig_smoke_state
+segment took 4.8 min

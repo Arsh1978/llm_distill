@@ -1,0 +1,20 @@
+{
+  "experiment": "width_minitron8192_ls_self",
+  "description": "same + bias-free least-squares compensation of down_proj (FASP/SlimGPT-style)",
+  "source": "qwen2.5-3b-instruct",
+  "params_before": 3085938688,
+  "params_after": 2463084544,
+  "params_removed_pct": 20.18,
+  "num_layers": 36,
+  "intermediate_size": 8192,
+  "baseline_heldout_ppl": 5.5823,
+  "heldout_ppl": 13.1648,
+  "baseline_self_heldout_ppl": 1.215,
+  "self_heldout_ppl": 1.386,
+  "calibration": "self",
+  "calib_examples": 128,
+  "seq_len": 512,
+  "minutes": 1.1,
+  "importance": "minitron",
+  "ls_compensation": true
+}

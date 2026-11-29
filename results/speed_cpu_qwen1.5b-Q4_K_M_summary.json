@@ -1,0 +1,26 @@
+{
+  "tag": "cpu_qwen1.5b-Q4_K_M",
+  "model": "../models/gguf/qwen1.5b-Q4_K_M.gguf",
+  "n_ctx": 4096,
+  "build": "b12808-ed2153e70",
+  "n_gen_per_request": 256,
+  "short": {
+    "n_prompt": 97.0,
+    "ttft_s": 0.7326,
+    "prompt_tok_s": 140.135,
+    "gen_tok_s": 23.935,
+    "total_s": 11.356
+  },
+  "long": {
+    "n_prompt": 1060.0,
+    "ttft_s": 7.7083,
+    "prompt_tok_s": 138.575,
+    "gen_tok_s": 21.99,
+    "total_s": 19.27
+  },
+  "all_gen_tok_s_median": 22.3,
+  "peak_rss_gb": 2.327,
+  "peak_wset_gb": 2.365,
+  "cpu_percent_mean": 589.0,
+  "logical_cpus": 12
+}

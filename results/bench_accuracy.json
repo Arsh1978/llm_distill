@@ -1,0 +1,132 @@
+{
+  "accuracy": {
+    "3B / full precision (vLLM)": {
+      "instruction": 59.6,
+      "math": 90.7,
+      "logic": 71.5,
+      "multistep": 71.0,
+      "overall": 71.3,
+      "runaway": 10,
+      "rescore_changed": 0
+    },
+    "Ours / full precision (vLLM)": {
+      "instruction": 56.0,
+      "math": 72.0,
+      "logic": 63.0,
+      "multistep": 45.0,
+      "overall": 59.9,
+      "runaway": 25,
+      "rescore_changed": 1
+    },
+    "1.5B / full precision (vLLM)": {
+      "instruction": 40.0,
+      "math": 74.7,
+      "logic": 62.5,
+      "multistep": 49.0,
+      "overall": 55.1,
+      "runaway": 7,
+      "rescore_changed": 1
+    },
+    "3B / Q8_0": {
+      "instruction": 59.2,
+      "math": 88.7,
+      "logic": 74.5,
+      "multistep": 73.0,
+      "overall": 71.9,
+      "runaway": 5,
+      "rescore_changed": 2
+    },
+    "Ours / Q8_0": {
+      "instruction": 52.8,
+      "math": 73.3,
+      "logic": 66.0,
+      "multistep": 42.0,
+      "overall": 59.4,
+      "runaway": 18,
+      "rescore_changed": 1
+    },
+    "3B / Q4_K_M": {
+      "instruction": 58.0,
+      "math": 85.3,
+      "logic": 76.5,
+      "multistep": 67.0,
+      "overall": 70.4,
+      "runaway": 5,
+      "rescore_changed": 1
+    },
+    "Ours / Q4_K_M": {
+      "instruction": 50.8,
+      "math": 75.3,
+      "logic": 69.0,
+      "multistep": 50.0,
+      "overall": 61.1,
+      "runaway": 24,
+      "rescore_changed": 0
+    },
+    "1.5B / Q4_K_M": {
+      "instruction": 38.4,
+      "math": 72.0,
+      "logic": 63.5,
+      "multistep": 43.0,
+      "overall": 53.4,
+      "runaway": 8,
+      "rescore_changed": 0
+    },
+    "Ours / Q4_K_M (full rerun)": {
+      "instruction": 50.8,
+      "math": 76.0,
+      "logic": 67.5,
+      "multistep": 50.0,
+      "overall": 60.9,
+      "runaway": 24,
+      "rescore_changed": 0
+    }
+  },
+  "q4_rerun_check": {
+    "n_shared": 550,
+    "answers_changed": 66,
+    "old_score": 61.82,
+    "rerun_score": 61.45,
+    "mcnemar": {
+      "a_only": 34,
+      "b_only": 32,
+      "p": 0.9022
+    }
+  },
+  "mcnemar": {
+    "ours vs 1.5B, full precision": {
+      "a_only": 134,
+      "b_only": 101,
+      "p": 0.0366
+    },
+    "ours vs 1.5B, Q4_K_M": {
+      "a_only": 148,
+      "b_only": 94,
+      "p": 0.0006
+    },
+    "ours full precision vs ours Q4_K_M": {
+      "a_only": 74,
+      "b_only": 83,
+      "p": 0.5233
+    },
+    "3B full precision vs 3B Q4_K_M": {
+      "a_only": 75,
+      "b_only": 69,
+      "p": 0.6771
+    }
+  },
+  "knowledge_arc150": {
+    "3B": {
+      "full": 83.3,
+      "q4": 79.3
+    },
+    "Ours": {
+      "full": 63.3,
+      "q4": 62.7
+    },
+    "1.5B": {
+      "full": 69.3,
+      "q4": 72.0
+    }
+  }
+}

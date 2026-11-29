@@ -1,0 +1,5 @@
+2026-11-28 13:52:51 G1 convert ours (kdbig_w4864) and official 1.5B -> f16 -> Q4_K_M
+2026-11-28 13:53:43 G2 ours f16 GGUF (engine check vs vLLM 60.6%)
+2026-11-28 14:04:51 G3 ours Q4_K_M
+2026-11-28 14:17:10 G4 official 1.5B Q4_K_M
+2026-11-28 14:24:25 GGUF2 DONE

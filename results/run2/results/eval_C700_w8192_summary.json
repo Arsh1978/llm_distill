@@ -1,0 +1,23 @@
+{
+  "tag": "C700_w8192",
+  "model_dir": "../models/rec_w8192",
+  "n": 700,
+  "accuracy": 0.619,
+  "accuracy_by_category": {
+    "instruction": 0.38,
+    "knowledge": 0.7,
+    "logic": 0.693,
+    "math": 0.833,
+    "multistep": 0.42
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.18,
+  "total_eval_s": 125.7,
+  "retried": 15,
+  "runaway": 14,
+  "params": 2463084544,
+  "peak_ram_gb": 1.72,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

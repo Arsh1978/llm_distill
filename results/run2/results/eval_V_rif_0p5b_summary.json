@@ -1,0 +1,22 @@
+{
+  "tag": "V_rif_0p5b",
+  "model_dir": "../models/qwen2.5-0.5b-instruct",
+  "n": 700,
+  "accuracy": 0.361,
+  "accuracy_by_category": {
+    "instruction": 0.296,
+    "logic": 0.47,
+    "math": 0.433,
+    "multistep": 0.2
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.07,
+  "total_eval_s": 49.2,
+  "retried": 34,
+  "runaway": 30,
+  "params": 494032768,
+  "peak_ram_gb": 1.72,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

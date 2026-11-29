@@ -1,0 +1,4 @@
+2026-11-27 20:19:05 R5 llama-server 3B Q4_K_M
+2026-11-27 20:19:27 R5 eval 3B Q4_K_M (700 + 50)
+2026-11-27 20:26:38 R6 llama-server 3B f16 GGUF (engine check: llama.cpp vs vLLM at the same precision)
+2026-11-27 20:36:27 REFS DONE

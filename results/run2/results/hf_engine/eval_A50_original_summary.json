@@ -1,0 +1,22 @@
+{
+  "tag": "A50_original",
+  "model_dir": "../models/qwen2.5-3b-instruct",
+  "n": 50,
+  "accuracy": 0.88,
+  "accuracy_by_category": {
+    "knowledge_if": 1.0,
+    "logic": 0.733,
+    "math": 1.0,
+    "multistep": 0.8
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.38,
+  "total_eval_s": 19.0,
+  "retried": 0,
+  "runaway": 0,
+  "params": 3085938688,
+  "peak_ram_gb": 2.47,
+  "dtype": "float32",
+  "threads": 12
+}

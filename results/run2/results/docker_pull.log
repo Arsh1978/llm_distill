@@ -1,0 +1,64 @@
+server-cuda: Pulling from ggml-org/llama.cpp
+5a7813e071bf: Pulling fs layer
+a102f36d092c: Pulling fs layer
+05ec76e31584: Pulling fs layer
+398182656c47: Pulling fs layer
+73389fbd088f: Pulling fs layer
+cbb9175a9bc5: Pulling fs layer
+3d6ab8c799cd: Pulling fs layer
+7209097bfb98: Pulling fs layer
+545a3ada5b6b: Pulling fs layer
+398182656c47: Waiting
+f5368c03f726: Pulling fs layer
+73389fbd088f: Waiting
+7209097bfb98: Waiting
+cbb9175a9bc5: Waiting
+76dcb5080fd7: Pulling fs layer
+6228895f5ade: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+f5368c03f726: Waiting
+545a3ada5b6b: Waiting
+3d6ab8c799cd: Waiting
+6228895f5ade: Waiting
+4f4fb700ef54: Waiting
+76dcb5080fd7: Waiting
+a102f36d092c: Verifying Checksum
+a102f36d092c: Download complete
+398182656c47: Download complete
+5a7813e071bf: Verifying Checksum
+5a7813e071bf: Download complete
+73389fbd088f: Verifying Checksum
+73389fbd088f: Download complete
+3d6ab8c799cd: Verifying Checksum
+3d6ab8c799cd: Download complete
+7209097bfb98: Download complete
+545a3ada5b6b: Verifying Checksum
+545a3ada5b6b: Download complete
+05ec76e31584: Verifying Checksum
+05ec76e31584: Download complete
+5a7813e071bf: Pull complete
+a102f36d092c: Pull complete
+05ec76e31584: Pull complete
+398182656c47: Pull complete
+73389fbd088f: Pull complete
+76dcb5080fd7: Verifying Checksum
+76dcb5080fd7: Download complete
+6228895f5ade: Verifying Checksum
+6228895f5ade: Download complete
+4f4fb700ef54: Verifying Checksum
+4f4fb700ef54: Download complete
+f5368c03f726: Verifying Checksum
+f5368c03f726: Download complete
+cbb9175a9bc5: Verifying Checksum
+cbb9175a9bc5: Download complete
+cbb9175a9bc5: Pull complete
+3d6ab8c799cd: Pull complete
+7209097bfb98: Pull complete
+545a3ada5b6b: Pull complete
+f5368c03f726: Pull complete
+76dcb5080fd7: Pull complete
+6228895f5ade: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:c94503b4e7839fcacebc7fd04b7cef66376dc15a38e50e221e73871241a12982
+Status: Downloaded newer image for ghcr.io/ggml-org/llama.cpp:server-cuda
+ghcr.io/ggml-org/llama.cpp:server-cuda

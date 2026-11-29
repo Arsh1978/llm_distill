@@ -1,0 +1,23 @@
+{
+  "tag": "G700_ours_q4",
+  "model_dir": "../models/gguf/ours44-kd-Q4_K_M.gguf",
+  "n": 700,
+  "accuracy": 0.62,
+  "accuracy_by_category": {
+    "instruction": 0.493,
+    "knowledge": 0.627,
+    "logic": 0.687,
+    "math": 0.753,
+    "multistep": 0.5
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 14.694,
+  "total_eval_s": 10285.6,
+  "retried": 17,
+  "runaway": 14,
+  "params": 1726984192,
+  "peak_ram_gb": 1.0,
+  "dtype": "GGUF ours44-kd-Q4_K_M (llama.cpp)",
+  "threads": 12
+}

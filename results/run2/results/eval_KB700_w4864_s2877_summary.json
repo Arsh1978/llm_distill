@@ -1,0 +1,23 @@
+{
+  "tag": "KB700_w4864_s2877",
+  "model_dir": "../models/kdbig_w4864",
+  "n": 700,
+  "accuracy": 0.606,
+  "accuracy_by_category": {
+    "instruction": 0.553,
+    "knowledge": 0.633,
+    "logic": 0.627,
+    "math": 0.713,
+    "multistep": 0.45
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 0.148,
+  "total_eval_s": 103.9,
+  "retried": 16,
+  "runaway": 15,
+  "params": 1726984192,
+  "peak_ram_gb": 1.74,
+  "dtype": "float16 (vLLM)",
+  "threads": 12
+}

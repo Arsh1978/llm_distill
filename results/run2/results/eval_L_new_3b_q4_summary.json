@@ -1,0 +1,20 @@
+{
+  "tag": "L_new_3b_q4",
+  "model_dir": "../models/gguf/qwen3b-Q4_K_M.gguf",
+  "n": 150,
+  "accuracy": 0.673,
+  "accuracy_by_category": {
+    "instruction": 0.63,
+    "logic": 0.76
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 14.617,
+  "total_eval_s": 2192.5,
+  "retried": 5,
+  "runaway": 2,
+  "params": 3085938688,
+  "peak_ram_gb": 0.99,
+  "dtype": "GGUF qwen3b-Q4_K_M (llama.cpp)",
+  "threads": 12
+}

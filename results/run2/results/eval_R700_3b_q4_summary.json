@@ -1,0 +1,23 @@
+{
+  "tag": "R700_3b_q4",
+  "model_dir": "../models/gguf/qwen3b-Q4_K_M.gguf",
+  "n": 700,
+  "accuracy": 0.731,
+  "accuracy_by_category": {
+    "instruction": 0.553,
+    "knowledge": 0.793,
+    "logic": 0.767,
+    "math": 0.853,
+    "multistep": 0.67
+  },
+  "avg_ttft_s": null,
+  "avg_tok_per_s": null,
+  "avg_total_s": 9.004,
+  "total_eval_s": 6302.6,
+  "retried": 3,
+  "runaway": 3,
+  "params": 3085938688,
+  "peak_ram_gb": 1.0,
+  "dtype": "GGUF qwen3b-Q4_K_M (llama.cpp)",
+  "threads": 12
+}
