@@ -73,7 +73,16 @@ Model weights are not stored in git. Section [Models and checksums](#models-and-
 
 **Downloading the official models.** `python scripts/download_models.py` downloads all three into `models/` (pinned revisions where we have them). Add `3b`, `1.5b` or `0.5b` to download only some.
 
-**Getting our models.** Our weights are not uploaded anywhere public yet. They can be regenerated with the pipelines (see [Reproducing everything](#reproducing-everything)), and every file we produced is listed with its sha256 in `checksums/SHA256SUMS.txt` and its size in bytes in `checksums/SIZES.txt`. Each hash was computed twice: on the GPU server that made the file, and again on the laptop after download or after an independent local rebuild. All of them matched. To check your files:
+**Getting our models.** Our models are on Hugging Face: **<https://huggingface.co/Arsh1978/qwen2.5-3b-compressed-kd>**. The repo holds both compressed models as Q4_K_M and Q8_0 GGUF files and as bf16 safetensors folders, plus the unmodified official 3B, 1.5B and 0.5B at Q4_K_M for side by side comparison. Download them into `models/` with:
+
+```bash
+python scripts/download_our_models.py           # Q4_K_M files of our two models and the three originals (5.0 GB)
+python scripts/download_our_models.py q8 hf     # everything: adds the Q8_0 GGUFs and the safetensors folders (13 GB)
+```
+
+The script puts each file where the rest of the repo expects it (`models/gguf/`, `models/kdbig_w4864/`, `models/kd15_w3840/`) and checks every file against `checksums/SHA256SUMS.txt`. Run it with `-h` for the other options.
+
+The models can also be regenerated with the pipelines (see [Reproducing everything](#reproducing-everything)). Every file we produced is listed with its sha256 in `checksums/SHA256SUMS.txt` and its size in bytes in `checksums/SIZES.txt`. Each hash was computed twice: on the GPU server that made the file, and again on the laptop after download or after an independent local rebuild. All of them matched. To check your files by hand:
 
 ```bash
 cd models
@@ -96,7 +105,7 @@ The main files:
 Run one of the models on a CPU and ask it a question (no GPU needed):
 
 1. Install Python 3.11 or 3.12, then `pip install -r requirements.txt`.
-2. Get a GGUF file into `models/gguf/` (build it with `pipelines/laptop_build_gguf.sh`, or use one you already have) and check it against `checksums/SHA256SUMS.txt`.
+2. Run `python scripts/download_our_models.py` to download the GGUF files into `models/gguf/` from Hugging Face and check them (or build them yourself with `pipelines/laptop_build_gguf.sh`).
 3. Download the llama.cpp release b12808 for your system from <https://github.com/ggml-org/llama.cpp/releases/tag/b12808> and start its server:
    ```bash
    llama-server -m models/gguf/ours15-kd-Q4_K_M.gguf -t 6 -c 4096 --port 8090
@@ -121,7 +130,7 @@ The answers go to `results/eval_my_run.jsonl` and the scores to `results/eval_my
 
 1. `pip install -r requirements.txt` (the demo itself only needs `psutil` and `requests`; `lm-eval` is used to check IFEval answers).
 2. Download the llama.cpp release b12808 for your system from <https://github.com/ggml-org/llama.cpp/releases/tag/b12808> and unzip it into `tools/llama-b12808-cpu/` (or point to it with `--llama-bin`).
-3. Put the GGUF files you want to try into `models/gguf/` (see [Models and checksums](#models-and-checksums)). The demo shows every known file it finds, from the original 3B at f16, Q8_0 and Q4_K_M to ours44-kd, ours15-kd and the official 1.5B and 0.5B.
+3. Run `python scripts/download_our_models.py` (add `q8` for the Q8_0 files). It downloads the original 3B, ours44-kd, ours15-kd and the official 1.5B and 0.5B into `models/gguf/` and checks them. The demo shows every known file it finds in that folder, so f16 or Q8_0 files you built yourself appear too.
 
 **Run it:**
 
@@ -144,6 +153,45 @@ Then open <http://127.0.0.1:7860>. Options: `--threads` (CPU threads per model, 
 | Stop, Unload all models | Stop cancels the answers in progress. Unload frees the memory of every loaded model. |
 
 Each model runs in its own `llama-server` process on a local port (8101 and up), started the first time you use it. When a third model is needed, the least recently used one is stopped. Decoding is the same as in the benchmark: Qwen's chat template, greedy, repetition penalty 1.05, no prompt cache. On our laptop (Ryzen 5 5600U, 6 threads) the demo measured 11.2 tokens/s for the original 3B at Q4_K_M, 18.5 for ours44-kd at Q4_K_M and 40.1 for ours15-kd at Q4_K_M on short questions. The benchmark tables below give 12.4, 18.0 and 32.1 tokens/s as medians over short and long prompts; for ours15-kd, `llama-bench` alone gives 41.0. Server logs go to `demo/logs/`.
+
+### Demo API
+
+The web page uses a small HTTP API on the same port, which you can also call directly. It needs no API key and listens only on `127.0.0.1`.
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/models` | The models found in `models/gguf/`, with file size, benchmark accuracy, CPU speed and whether each is loaded |
+| `GET /api/examples` | The 32 example questions with their expected answers |
+| `POST /api/generate` | Asks one model a question and streams the answer as server-sent events |
+| `POST /api/unload` | Stops every loaded model and frees its memory |
+
+`POST /api/generate` takes a JSON body with `model` (a key from `/api/models`, such as `ours44-kd-Q4_K_M`), `prompt`, and optionally `max_tokens` (default 1024) and `example_id` (to have the answer checked). It returns a stream of `data: {...}` lines: `status` messages while the model loads, one `token` event per piece of text, and a final `done` event with the measurements (`ttft_s`, `total_s`, `gen_tok_s`, `prompt_tok_s`, `gen_tokens`, `peak_ram_gb`, `cpu_percent` and more) and, for example questions, the check result. Errors come as an `error` event.
+
+Example requests (start the demo first; in Windows cmd, write the JSON with `\"` instead of the single quotes):
+
+```bash
+curl http://127.0.0.1:7860/api/models
+
+curl -N http://127.0.0.1:7860/api/generate -H "Content-Type: application/json" \
+     -d '{"model": "ours15-kd-Q4_K_M", "prompt": "A shop sells pens at 3 for $4. How much do 12 pens cost? End with Final answer: <number>", "max_tokens": 256}'
+
+curl -X POST http://127.0.0.1:7860/api/unload
+```
+
+The end of the stream from that request on our laptop:
+
+```
+data: {"type": "token", "text": "."}
+
+data: {"type": "done", "metrics": {"ttft_s": 0.19, "total_s": 4.14, "prompt_tokens": 57, "prompt_tok_s": 345.7, "gen_tokens": 139, "gen_tok_s": 35.0, "stopped_at_limit": false, "load_s": 1.1, "peak_ram_gb": 1.11, "cpu_percent": 593, "cpu_cores": 12}, "check": null}
+```
+
+To use a model from your own code without the demo, start `llama-server` as in [Quick start](#quick-start) and use its OpenAI compatible endpoint:
+
+```bash
+curl http://127.0.0.1:8090/v1/chat/completions -H "Content-Type: application/json" \
+     -d '{"messages": [{"role": "user", "content": "What is 17 * 23?"}], "temperature": 0, "repeat_penalty": 1.05}'
+```
 
 ## How the work was done
 
@@ -481,6 +529,7 @@ python rescore.py A50                                                           
 |---|---|
 | `common.py` | Shared paths (`models/`, `data/`, `results/`) and model loading |
 | `download_models.py` | Downloads the official 3B, 1.5B and 0.5B |
+| `download_our_models.py` | Downloads our compressed models and the reference GGUF files from Hugging Face and checks their sha256 |
 | `inspect_model.py` | Prints a model's config, module tree and parameter count |
 | `analyze_architecture.py` | Parameter breakdown by component |
 | `build_eval_set.py`, `build_eval_set_700.py`, `build_eval_set_rif700.py` | Build the three question sets from public test splits with fixed seeds |

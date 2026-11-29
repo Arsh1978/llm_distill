@@ -302,6 +302,8 @@ ours15-kd already reaches 0.59 GB. The next steps aim to make it better and to p
 
 ## 10. How to try the models
 
+The models are on Hugging Face at <https://huggingface.co/Arsh1978/qwen2.5-3b-compressed-kd>, and `python scripts/download_our_models.py` downloads them into `models/` and checks their sha256.
+
 The local demo (`demo/app.py`) runs any of the GGUF files on the CPU and compares two models side by side on the same question: for example the original 3B against ours44-kd, both at Q4_K_M. It streams both answers, shows time to first token, generation speed, total time, peak RAM and CPU use for each, and marks answers to the 32 built-in benchmark questions as correct or wrong with the benchmark's own scoring rules.
 
 ```bash
